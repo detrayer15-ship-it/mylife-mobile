@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <!-- Deep Obsidian Indigo to Cosmic Sapphire -->
+    <linearGradient id="mlBg" x1="20" y1="12" x2="236" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="46%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#082f49"/>
+    </linearGradient>
+
+    <!-- Luminous Cyan-Violet Core Glow -->
+    <radialGradient id="mlAura" cx="128" cy="116" r="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52"/>
+      <stop offset="52%" stop-color="#6366f1" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Signature M + Pulse Gradient -->
+    <linearGradient id="mlMark" x1="52" y1="54" x2="204" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+
+    <!-- Warm Gold-Amber Spark Accent -->
+    <linearGradient id="mlSpark" x1="168" y1="42" x2="204" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+
+    <!-- Outer Glass Rim -->
+    <linearGradient id="mlRim" x1="16" y1="16" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <filter id="mlGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#38bdf8" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded Squircle App Base -->
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#mlBg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#mlAura)"/>
+
+  <!-- Subtle Top Specular Glass Reflection -->
+  <path d="M68 16 H188 C216 16 236 36 236 64 V78 C192 52 64 52 20 78 V64 C20 36 40 16 68 16 Z" fill="#ffffff" fill-opacity="0.09"/>
+
+  <!-- Subtle Inner Orbital Halo -->
+  <circle cx="128" cy="130" r="76" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2.5"/>
+
+  <!-- Bold Geometric MyLife Monogram (M + Rising Horizon Peak) -->
+  <path d="M62 184 V84 C62 74 74 69 81 76 L128 124 L175 76 C182 69 194 74 194 84 V184"
+        stroke="url(#mlMark)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" filter="url(#mlGlow)"/>
+
+  <!-- Emerald-Cyan Horizon Life Pulse Dot -->
+  <circle cx="128" cy="176" r="12" fill="#34d399"/>
+  <circle cx="128" cy="176" r="21" stroke="#34d399" stroke-opacity="0.35" stroke-width="3"/>
+
+  <!-- Signature Studio 3.0 Star Sparkle -->
+  <path d="M192 44 L196.5 55.5 L208 60 L196.5 64.5 L192 76 L187.5 64.5 L176 60 L187.5 55.5 Z" fill="url(#mlSpark)"/>
+
+  <!-- Crisp Glass Rim Border -->
+  <rect x="10.5" y="10.5" width="235" height="235" rx="57.5" stroke="url(#mlRim)" stroke-width="5"/>
+</svg>
