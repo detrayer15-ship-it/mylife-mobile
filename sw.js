@@ -1,14 +1,16 @@
 /* ============================================================================
- * MyLife Studio 3.0 — 100% Offline-First + Video BG Service Worker (v2)
- * Auto-caches app shell + brand_video_dark.mp4 on first QR open!
+ * MyLife Studio 3.0 — Auto-Updating + 100% Offline Service Worker (v4)
+ * - HTML: Network-first (2.5s timeout) -> installed app auto-updates without QR!
+ * - Media (GTA 6 video & Overmono MP3 & icons): Cache-first + Range support!
  * ============================================================================ */
-const CACHE_NAME = 'mylife-studio3-cloud-v3';
+const CACHE_NAME = 'mylife-studio3-cloud-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './mylife_logo_3.svg',
   './app-icon.png',
+  './apple-touch-icon.png',
   './gta6_bg.mp4',
   './gta6_focus.mp3'
 ];
@@ -31,7 +33,15 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
     await self.clients.claim();
+    const clients = await self.clients.matchAll({ type: 'window' });
+    clients.forEach((c) => c.postMessage({ type: 'MYLIFE_UPDATED', ver: CACHE_NAME }));
   })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'FORCE_UPDATE') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -40,13 +50,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Handle video & audio Range requests from offline cache cleanly on iOS Safari
+  // Video & Audio Range requests from offline cache
   if ((url.pathname.endsWith('.mp4') || url.pathname.endsWith('.mp3')) && req.headers.has('range')) {
     event.respondWith((async () => {
-      try {
-        const net = await fetch(req);
-        if (net && (net.ok || net.status === 206)) return net;
-      } catch (e) {}
       const cache = await caches.open(CACHE_NAME);
       const isMp3 = url.pathname.endsWith('.mp3');
       const full = await cache.match(isMp3 ? './gta6_focus.mp3' : './gta6_bg.mp4');
@@ -66,22 +72,42 @@ self.addEventListener('fetch', (event) => {
           }
         });
       }
-      return new Response('', { status: 503 });
+      return fetch(req).catch(() => new Response('', { status: 503 }));
     })());
     return;
   }
 
+  // Network-First for HTML so installed app updates automatically!
+  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  if (isHtml) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 2500);
+        const fresh = await fetch(req, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(t);
+        if (fresh && fresh.ok) {
+          cache.put('./index.html', fresh.clone()).catch(() => {});
+          return fresh;
+        }
+      } catch (e) {}
+      return (await cache.match('./index.html')) || (await cache.match('./')) || new Response('Offline', { status: 200 });
+    })());
+    return;
+  }
+
+  // Cache-first for static media/icons
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(req, { ignoreSearch: true });
-    const netPromise = fetch(req).then((res) => {
-      if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
-      return res;
-    }).catch(() => null);
-
     if (cached) return cached;
-    const net = await netPromise;
-    if (net) return net;
-    return (await cache.match('./index.html')) || new Response('MyLife Offline', { status: 200 });
+    try {
+      const net = await fetch(req);
+      if (net && net.ok) cache.put(req, net.clone()).catch(() => {});
+      return net;
+    } catch (e) {
+      return new Response('', { status: 503 });
+    }
   })());
 });
