@@ -285,9 +285,9 @@
   </style>
 </head>
 <body>
-  <!-- Live Video Wallpaper (GTA 6 / Studio Dark Video) -->
+  <!-- Live GTA 6 Video Wallpaper (from E:\My life\Видео\home.mp4) -->
   <div class="bg-video-wrap" id="bgVideoWrap">
-    <video id="bgVideo" src="./brand_video_dark.mp4" autoplay muted loop playsinline preload="auto"></video>
+    <video id="bgVideo" src="./gta6_bg.mp4" autoplay muted loop playsinline preload="auto"></video>
   </div>
   <div class="bg-scrim"></div>
 
@@ -371,7 +371,7 @@
 
   <input type="file" id="customVideoInp" accept="video/*" style="display:none;" onchange="App.loadCustomVideo(this.files[0])">
   <input type="file" id="customAudioInp" accept="audio/*" style="display:none;" onchange="App.loadCustomAudio(this.files[0])">
-  <audio id="customFocusAudio" loop playsinline></audio>
+  <audio id="customFocusAudio" src="./gta6_focus.mp3" loop playsinline preload="auto"></audio>
 
   <script>
   (function () {
@@ -463,23 +463,26 @@
       return {
         start() {
           if (playing) return;
-          if (customAudioUrl) {
-            const a = document.getElementById('customFocusAudio');
-            if (a) { a.src = customAudioUrl; a.play().catch(() => {}); playing = true; return; }
-          }
-          try {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!ctx) {
-              ctx = new AC();
-              master = ctx.createGain();
-              master.gain.value = 0.55;
-              master.connect(ctx.destination);
-            }
-            if (ctx.state === 'suspended') ctx.resume();
+          const a = document.getElementById('customFocusAudio');
+          if (a) {
+            if (customAudioUrl && a.src !== customAudioUrl) a.src = customAudioUrl;
+            a.volume = 0.72;
+            const p = a.play();
             playing = true;
-            playChord();
-            stepTimer = setInterval(playChord, 5400);
-          } catch (e) {}
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                // Fallback to offline Web Audio synth if audio blocked
+                try {
+                  const AC = window.AudioContext || window.webkitAudioContext;
+                  if (!ctx) { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); }
+                  if (ctx.state === 'suspended') ctx.resume();
+                  playChord();
+                  stepTimer = setInterval(playChord, 5400);
+                } catch (e) {}
+              });
+            }
+            return;
+          }
         },
         stop() {
           playing = false;
@@ -593,10 +596,10 @@
 
     async function preCacheAllOffline() {
       if (!('caches' in window)) { cachePct = 100; renderInstallBanner(); return; }
-      const urls = ['./', './index.html', './manifest.json', './mylife_logo_3.svg', './app-icon.png', './brand_video_dark.mp4'];
+      const urls = ['./', './index.html', './manifest.json', './mylife_logo_3.svg', './app-icon.png', './gta6_bg.mp4', './gta6_focus.mp3'];
       let ok = 0;
       try {
-        const cache = await caches.open('mylife-studio3-cloud-v2');
+        const cache = await caches.open('mylife-studio3-cloud-v3');
         for (const u of urls) {
           const hit = await cache.match(u);
           if (!hit) {
@@ -878,7 +881,7 @@
       resetDefaultVideo: async () => {
         await saveMediaBlob('bg_video', null);
         const vid = document.getElementById('bgVideo');
-        if (vid) { vid.src = './brand_video_dark.mp4'; vid.play().catch(() => {}); }
+        if (vid) { vid.src = './gta6_bg.mp4'; vid.play().catch(() => {}); }
       },
       loadCustomAudio: async (file) => {
         if (!file) return;
