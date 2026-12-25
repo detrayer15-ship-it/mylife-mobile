@@ -1,0 +1,25 @@
+{
+  "name": "MyLife Studio 3.0",
+  "short_name": "MyLife",
+  "description": "Персональная система MyLife — работает 100% оффлайн и онлайн без ПК",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "icons": [
+    {
+      "src": "./mylife_logo_3.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
