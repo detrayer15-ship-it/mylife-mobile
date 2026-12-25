@@ -2,14 +2,15 @@
  * MyLife Studio 3.0 — 100% Offline-First + Video BG Service Worker (v2)
  * Auto-caches app shell + brand_video_dark.mp4 on first QR open!
  * ============================================================================ */
-const CACHE_NAME = 'mylife-studio3-cloud-v2';
+const CACHE_NAME = 'mylife-studio3-cloud-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './mylife_logo_3.svg',
   './app-icon.png',
-  './brand_video_dark.mp4'
+  './gta6_bg.mp4',
+  './gta6_focus.mp3'
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,15 +40,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Handle video Range requests from offline cache cleanly on iOS Safari
-  if (url.pathname.endsWith('.mp4') && req.headers.has('range')) {
+  // Handle video & audio Range requests from offline cache cleanly on iOS Safari
+  if ((url.pathname.endsWith('.mp4') || url.pathname.endsWith('.mp3')) && req.headers.has('range')) {
     event.respondWith((async () => {
       try {
         const net = await fetch(req);
         if (net && (net.ok || net.status === 206)) return net;
       } catch (e) {}
       const cache = await caches.open(CACHE_NAME);
-      const full = await cache.match('./brand_video_dark.mp4');
+      const isMp3 = url.pathname.endsWith('.mp3');
+      const full = await cache.match(isMp3 ? './gta6_focus.mp3' : './gta6_bg.mp4');
       if (full) {
         const buf = await full.arrayBuffer();
         const m = /bytes=(\d+)-(\d*)/.exec(req.headers.get('range') || '');
@@ -57,7 +59,7 @@ self.addEventListener('fetch', (event) => {
         return new Response(chunk, {
           status: 206,
           headers: {
-            'Content-Type': 'video/mp4',
+            'Content-Type': isMp3 ? 'audio/mpeg' : 'video/mp4',
             'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`,
             'Content-Length': String(chunk.byteLength),
             'Accept-Ranges': 'bytes'
