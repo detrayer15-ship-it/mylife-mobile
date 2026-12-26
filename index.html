@@ -181,35 +181,77 @@
     .dtab { height: 50px; border-radius: 17px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 0.64rem; font-weight: 800; cursor: pointer; }
     .dtab svg { width: 20px; height: 20px; stroke-width: 2.1; }
     .dtab.active { background: linear-gradient(135deg, rgba(79,70,229,0.34), rgba(56,189,248,0.26)); color: #7dd3fc; box-shadow: inset 0 0 0 1px rgba(125,211,252,0.32); }
-    .dtab.center-music { background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(236,72,153,0.24)); color: #f5d0fe; border: 1px solid rgba(232,121,249,0.28); }
-    .dtab.center-music.active { background: linear-gradient(135deg, #6366f1, #ec4899); color: #ffffff; box-shadow: 0 8px 22px rgba(236,72,153,0.45); border-color: transparent; }
+    .dtab.center-music { background: rgba(29,185,84,0.18); color: #4ade80; border: 1px solid rgba(29,185,84,0.34); }
+    .dtab.center-music.active { background: #1DB954; color: #05130a; box-shadow: 0 8px 22px rgba(29,185,84,0.45); border-color: transparent; }
     html[data-theme="light"] .dtab.active { background: rgba(79,70,229,0.12); color: #4f46e5; }
-    html[data-theme="light"] .dtab.center-music.active { background: linear-gradient(135deg, #4f46e5, #db2777); color: #ffffff; }
+    html[data-theme="light"] .dtab.center-music.active { background: #1DB954; color: #ffffff; }
 
-    /* Music Player & Floating Mini-Player */
+    /* Pure Spotify-Style Music Player & Mini-Player */
     .mini-music {
       position: fixed; left: 14px; right: 14px; bottom: calc(var(--safe-bot) + 78px);
       max-width: 532px; margin: 0 auto; z-index: 48; display: none;
-      align-items: center; gap: 10px; padding: 8px 12px; border-radius: 18px;
-      background: rgba(15,23,42,0.88); border: 1px solid rgba(165,180,252,0.32);
-      box-shadow: 0 14px 32px rgba(0,0,0,0.48); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      color: #f8fafc; cursor: pointer;
+      align-items: center; gap: 10px; padding: 8px 12px 10px; border-radius: 14px;
+      background: rgba(18,18,18,0.92); border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.55); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      color: #ffffff; cursor: pointer; overflow: hidden;
     }
     .mini-music.show { display: flex; animation: fadeUp 0.2s ease; }
     body.pure-mode .mini-music { opacity: 0; pointer-events: none; }
-    .m-art { width: 42px; height: 42px; border-radius: 11px; object-fit: cover; flex-shrink: 0; background: linear-gradient(135deg,#4f46e5,#ec4899); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; overflow: hidden; }
+    .mini-music-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px; background: rgba(255,255,255,0.15); }
+    .mini-music-prog > i { display: block; height: 100%; width: 0%; background: #1DB954; transition: width 0.25s linear; }
+
+    .sp-search-wrap {
+      display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.95); color: #121212; margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    .sp-search-wrap svg { width: 19px; height: 19px; flex-shrink: 0; color: #121212; }
+    .sp-search-inp {
+      flex: 1; min-width: 0; border: none; background: transparent; color: #121212;
+      font-size: 0.92rem; font-weight: 700; outline: none;
+    }
+    .sp-search-inp::placeholder { color: #535353; font-weight: 600; }
+    .sp-clear-btn { border: none; background: transparent; color: #535353; font-size: 1rem; font-weight: 800; cursor: pointer; padding: 0 2px; display: none; }
+    .sp-clear-btn.show { display: inline-block; }
+
+    .sp-now {
+      padding: 18px 16px 16px; border-radius: 18px; margin-bottom: 14px;
+      background: linear-gradient(180deg, rgba(24,24,24,0.88), rgba(12,12,12,0.92));
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+    .sp-cover {
+      width: 204px; height: 204px; border-radius: 12px; margin: 0 auto 14px;
+      overflow: hidden; background: #282828;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center; font-size: 3rem;
+    }
+    .sp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sp-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .sp-meta-txt { flex: 1; min-width: 0; }
+    .sp-title { font-size: 1.12rem; font-weight: 900; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-artist { font-size: 0.82rem; font-weight: 600; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .sp-heart { border: none; background: transparent; color: #b3b3b3; font-size: 1.35rem; cursor: pointer; padding: 4px; line-height: 1; }
+    .sp-heart.liked { color: #1DB954; }
+    .sp-seek { width: 100%; accent-color: #1DB954; height: 4px; cursor: pointer; margin: 4px 0; }
+    .sp-times { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 700; color: #b3b3b3; margin-bottom: 10px; }
+    .sp-ctrls { display: flex; align-items: center; justify-content: space-between; max-width: 290px; margin: 0 auto; }
+    .sp-icon-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent; color: #b3b3b3; font-size: 1.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .sp-icon-btn.on { color: #1DB954; }
+    .sp-icon-btn.main { color: #ffffff; font-size: 1.3rem; }
+    .sp-play-btn { width: 58px; height: 58px; border-radius: 50%; border: none; background: #ffffff; color: #000000; font-size: 1.35rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+
+    .sp-list { display: flex; flex-direction: column; gap: 4px; }
+    .m-art { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #282828; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; overflow: hidden; }
     .m-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .m-track-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 7px; cursor: pointer; }
-    .m-track-row.playing { border-color: rgba(232,121,249,0.55); background: rgba(99,102,241,0.2); }
+    .m-track-row { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 10px; background: rgba(18,18,18,0.72); border: 1px solid transparent; cursor: pointer; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .m-track-row.playing { background: rgba(29,185,84,0.16); border-color: rgba(29,185,84,0.38); }
     .m-track-info { flex: 1; min-width: 0; }
-    .m-track-t { font-size: 0.84rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .m-track-a { font-size: 0.71rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .m-now-card { text-align: center; padding: 18px 16px; border-radius: 22px; background: radial-gradient(ellipse at 50% 0%, rgba(236,72,153,0.28), rgba(15,23,42,var(--alpha)) 68%); border: 1px solid rgba(232,121,249,0.3); margin-bottom: 12px; }
-    .m-now-cover { width: 112px; height: 112px; border-radius: 22px; margin: 0 auto 10px; overflow: hidden; background: linear-gradient(135deg,#6366f1,#ec4899); box-shadow: 0 14px 32px rgba(236,72,153,0.35); display: flex; align-items: center; justify-content: center; font-size: 2.6rem; }
-    .m-now-cover img { width: 100%; height: 100%; object-fit: cover; }
-    .m-ctrl-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
-    .m-circle-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .m-circle-btn.play { width: 54px; height: 54px; background: linear-gradient(135deg,#6366f1,#ec4899); border: none; font-size: 1.25rem; box-shadow: 0 10px 26px rgba(236,72,153,0.48); }
+    .m-track-t { font-size: 0.88rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-track-row.playing .m-track-t { color: #1DB954; }
+    .m-track-a { font-size: 0.74rem; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .m-circle-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent; color: #ffffff; font-size: 1rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
   </style>
 </head>
 <body>
@@ -283,15 +325,15 @@
     </main>
   </div>
 
-  <!-- Floating Mini-Player Bar -->
+  <!-- Floating Spotify Mini-Player Bar -->
   <div class="mini-music" id="miniMusicBar" onclick="App.go('music')">
-    <div class="m-art" id="miniMusicArt">🎵</div>
+    <div class="m-art" id="miniMusicArt" style="width:40px;height:40px;">🎵</div>
     <div class="m-track-info">
-      <div class="m-track-t" id="miniMusicTitle">Не играет</div>
-      <div class="m-track-a" id="miniMusicArtist">—</div>
+      <div class="m-track-t" id="miniMusicTitle"></div>
+      <div class="m-track-a" id="miniMusicArtist"></div>
     </div>
-    <button type="button" class="m-circle-btn" style="width:36px;height:36px;font-size:0.9rem;" onclick="event.stopPropagation(); App.musicToggle()" id="miniMusicPlayBtn">▶</button>
-    <button type="button" class="m-circle-btn" style="width:34px;height:34px;font-size:0.85rem;" onclick="event.stopPropagation(); App.musicNext()">⏭</button>
+    <button type="button" class="m-circle-btn" onclick="event.stopPropagation(); App.musicToggle()" id="miniMusicPlayBtn">▶</button>
+    <div class="mini-music-prog"><i id="miniMusicProgFill"></i></div>
   </div>
 
   <nav class="dock">
@@ -367,11 +409,25 @@
       query: '',
       searching: false,
       results: [],
-      localTracks: [{ id: 'builtin_gta6', title: 'GTA 6 Pause Menu Music', artist: 'Overmono (Оффлайн)', url: './gta6_focus.mp3', art: './apple-touch-icon.png', offline: true }],
+      liked: [],
+      feedLoaded: false,
       current: null,
       playing: false,
+      shuffle: false,
+      repeat: false,
       queue: []
     };
+    try {
+      const savedLiked = JSON.parse(localStorage.getItem('mylife_sp_liked_v1') || '[]');
+      if (Array.isArray(savedLiked)) musicState.liked = savedLiked;
+    } catch (e) {}
+    let spSearchDebounce = null;
+    const fmtSec = (s) => {
+      if (!Number.isFinite(s) || s < 0) return '0:00';
+      const m = Math.floor(s / 60), r = Math.floor(s % 60);
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    };
+    const isLiked = (id) => musicState.liked.some((x) => x.id === id);
     let customBgType = 'video'; // 'video' | 'image'
 
     /* Audio Engine (Real GTA 6 Overmono MP3 + offline synth fallback) */
@@ -881,56 +937,86 @@
       `;
     }
 
+    function renderMusicNow() {
+      const wrap = document.getElementById('spNowWrap');
+      if (!wrap) return;
+      const cur = musicState.current;
+      if (!cur) { wrap.innerHTML = ''; return; }
+      const audio = document.getElementById('musicPlayerAudio');
+      const curT = audio && Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      const durT = audio && Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 30;
+      const liked = isLiked(cur.id);
+      wrap.innerHTML = `
+        <div class="sp-now">
+          <div class="sp-cover">${cur.art ? `<img src="${esc(cur.art)}" alt="">` : '🎵'}</div>
+          <div class="sp-meta-row">
+            <div class="sp-meta-txt">
+              <div class="sp-title">${esc(cur.title)}</div>
+              <div class="sp-artist">${esc(cur.artist)}</div>
+            </div>
+            <button type="button" class="sp-heart ${liked ? 'liked' : ''}" onclick="App.toggleLikeCurrent()">${liked ? '♥' : '♡'}</button>
+          </div>
+          <input type="range" id="spSeekBar" class="sp-seek" min="0" max="${Math.ceil(durT)}" value="${Math.floor(curT)}" oninput="App.musicSeek(this.value)">
+          <div class="sp-times"><span id="spTimeCur">${fmtSec(curT)}</span><span id="spTimeDur">${fmtSec(durT)}</span></div>
+          <div class="sp-ctrls">
+            <button type="button" class="sp-icon-btn ${musicState.shuffle ? 'on' : ''}" onclick="App.toggleShuffle()">🔀</button>
+            <button type="button" class="sp-icon-btn main" onclick="App.musicPrev()">⏮</button>
+            <button type="button" class="sp-play-btn" onclick="App.musicToggle()">${musicState.playing ? '❚❚' : '▶'}</button>
+            <button type="button" class="sp-icon-btn main" onclick="App.musicNext()">⏭</button>
+            <button type="button" class="sp-icon-btn ${musicState.repeat ? 'on' : ''}" onclick="App.toggleRepeat()">🔁</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMusicList() {
+      const box = document.getElementById('spTrackList');
+      if (!box) return;
+      const cur = musicState.current;
+      const list = musicState.query ? musicState.results : (musicState.results.length ? musicState.results : musicState.liked);
+      if (musicState.searching) {
+        box.innerHTML = `<div style="text-align:center;padding:24px;font-size:0.86rem;color:#b3b3b3;">⏳ …</div>`;
+        return;
+      }
+      box.innerHTML = list.map((tr, i) => {
+        const active = cur && cur.id === tr.id;
+        const liked = isLiked(tr.id);
+        return `
+          <div class="m-track-row ${active ? 'playing' : ''}" onclick="App.playTrackFromList(${i})">
+            <div class="m-art">${tr.art ? `<img src="${esc(tr.art)}" alt="">` : '🎵'}</div>
+            <div class="m-track-info">
+              <div class="m-track-t">${esc(tr.title)}</div>
+              <div class="m-track-a">${esc(tr.artist)}</div>
+            </div>
+            <button type="button" class="sp-heart ${liked ? 'liked' : ''}" style="font-size:1.15rem;" onclick="event.stopPropagation(); App.toggleLikeTrack(${i})">${liked ? '♥' : '♡'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderMusic() {
       const el = document.getElementById('p_music');
       if (!el) return;
-      const cur = musicState.current;
-      const list = musicState.results.length ? musicState.results : musicState.localTracks;
-      el.innerHTML = `
-        <div class="m-now-card">
-          <div class="m-now-cover">${cur && cur.art ? `<img src="${esc(cur.art)}" alt="">` : '🎵'}</div>
-          <div style="font-size:1.05rem;font-weight:900;color:#fff;">${cur ? esc(cur.title) : 'MyLife Музыка'}</div>
-          <div style="font-size:0.78rem;color:rgba(226,232,240,0.8);margin-top:3px;">${cur ? esc(cur.artist) : 'Ищи треки в интернете или слушай оффлайн'}</div>
-          <div class="m-ctrl-row">
-            <button type="button" class="m-circle-btn" onclick="App.musicPrev()">⏮</button>
-            <button type="button" class="m-circle-btn play" onclick="App.musicToggle()">${musicState.playing ? '⏸' : '▶'}</button>
-            <button type="button" class="m-circle-btn" onclick="App.musicNext()">⏭</button>
+      if (!document.getElementById('musicSearchInp')) {
+        el.innerHTML = `
+          <div class="sp-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="musicSearchInp" class="sp-search-inp" type="search" autocomplete="off" placeholder="Что хочешь послушать?" value="${esc(musicState.query)}" oninput="App.onMusicInput(this.value)" onkeydown="if(event.key==='Enter'){this.blur();App.searchMusicOnline();}">
+            <button type="button" id="spClearBtn" class="sp-clear-btn ${musicState.query ? 'show' : ''}" onclick="App.clearMusicSearch()">✕</button>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="sec-head">
-            <span class="sec-title">🔍 Поиск музыки в интернете</span>
-            <button type="button" class="btn" onclick="document.getElementById('musicUploadInp').click()">📁 Свой MP3</button>
-          </div>
-          <div class="inp-row">
-            <input id="musicSearchInp" class="inp" value="${esc(musicState.query)}" placeholder="Название трека или артист (The Weeknd, Overmono...)" onkeydown="if(event.key==='Enter')App.searchMusicOnline()">
-            <button type="button" class="btn primary" onclick="App.searchMusicOnline()">Найти</button>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-            <button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;" onclick="App.quickMusic('Overmono')">Overmono</button>
-            <button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;" onclick="App.quickMusic('The Weeknd')">The Weeknd</button>
-            <button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;" onclick="App.quickMusic('Lo-Fi Study Beats')">Lo-Fi Учёба</button>
-            <button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;" onclick="App.quickMusic('Miyagi')">Miyagi</button>
-          </div>
-          ${musicState.searching ? `<div style="text-align:center;padding:18px;font-size:0.84rem;color:var(--muted);">⏳ Ищу треки в сети…</div>` : `
-            <div style="font-size:0.72rem;font-weight:800;color:var(--muted);margin-bottom:8px;">
-              ${musicState.results.length ? `Найдено в сети (${musicState.results.length})` : `Мои оффлайн-треки (${musicState.localTracks.length})`}
-              ${musicState.results.length ? ` • <a href="#" style="color:#7dd3fc;" onclick="event.preventDefault(); App.clearMusicSearch()">Показать мои оффлайн</a>` : ''}
-            </div>
-            ${list.map((tr, i) => `
-              <div class="m-track-row ${cur && cur.id === tr.id ? 'playing' : ''}" onclick="App.playTrackFromList(${i})">
-                <div class="m-art">${tr.art ? `<img src="${esc(tr.art)}" alt="">` : '🎵'}</div>
-                <div class="m-track-info">
-                  <div class="m-track-t">${esc(tr.title)}</div>
-                  <div class="m-track-a">${esc(tr.artist)}${tr.offline ? ' • Оффлайн ✓' : ''}</div>
-                </div>
-                <span style="font-size:0.9rem;font-weight:800;color:#e879f9;">${cur && cur.id === tr.id && musicState.playing ? '❚❚' : '▶'}</span>
-              </div>
-            `).join('')}
-          `}
-        </div>
-      `;
+          <div id="spNowWrap"></div>
+          <div id="spTrackList" class="sp-list"></div>
+        `;
+      } else {
+        const cb = document.getElementById('spClearBtn');
+        if (cb) cb.classList.toggle('show', Boolean(musicState.query));
+      }
+      renderMusicNow();
+      renderMusicList();
+      if (!musicState.feedLoaded && !musicState.query && navigator.onLine) {
+        musicState.feedLoaded = true;
+        App.loadSpotifyFeed();
+      }
     }
 
     function updateMiniMusic() {
@@ -941,9 +1027,22 @@
       if (!cur) return;
       const t = document.getElementById('miniMusicTitle'); if (t) t.textContent = cur.title;
       const a = document.getElementById('miniMusicArtist'); if (a) a.textContent = cur.artist;
-      const p = document.getElementById('miniMusicPlayBtn'); if (p) p.textContent = musicState.playing ? '⏸' : '▶';
+      const p = document.getElementById('miniMusicPlayBtn'); if (p) p.textContent = musicState.playing ? '❚❚' : '▶';
       const art = document.getElementById('miniMusicArt');
       if (art) art.innerHTML = cur.art ? `<img src="${esc(cur.art)}" alt="">` : '🎵';
+    }
+
+    function tickMusicProgress() {
+      const audio = document.getElementById('musicPlayerAudio');
+      if (!audio || !musicState.current) return;
+      const curT = audio.currentTime || 0;
+      const durT = (Number.isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 30;
+      const seek = document.getElementById('spSeekBar');
+      if (seek) { seek.max = Math.ceil(durT); seek.value = Math.floor(curT); }
+      const cEl = document.getElementById('spTimeCur'); if (cEl) cEl.textContent = fmtSec(curT);
+      const dEl = document.getElementById('spTimeDur'); if (dEl) dEl.textContent = fmtSec(durT);
+      const fill = document.getElementById('miniMusicProgFill');
+      if (fill) fill.style.width = Math.min(100, (curT / durT) * 100).toFixed(1) + '%';
     }
 
     function renderAll() {
@@ -1010,48 +1109,107 @@
         data.videoOn = true; save(false); applyVisualPrefs();
         alert('✅ Ваш фон сохранён в памяти телефона! Он будет включаться автоматически даже после блокировки экрана.');
       },
+      onMusicInput: (val) => {
+        musicState.query = val;
+        const cb = document.getElementById('spClearBtn');
+        if (cb) cb.classList.toggle('show', Boolean(val));
+        clearTimeout(spSearchDebounce);
+        if (!val.trim()) {
+          musicState.results = [];
+          renderMusicList();
+          if (navigator.onLine) App.loadSpotifyFeed();
+          return;
+        }
+        spSearchDebounce = setTimeout(() => App.searchMusicOnline(), 360);
+      },
+      loadSpotifyFeed: async () => {
+        if (!navigator.onLine) return;
+        try {
+          const resp = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=20&term=' + encodeURIComponent('Top Hits 2025'));
+          const j = await resp.json();
+          if (!musicState.query) {
+            musicState.results = (j.results || []).filter((x) => x.previewUrl).map((x) => ({
+              id: 'it_' + x.trackId,
+              title: x.trackName || '',
+              artist: x.artistName || '',
+              url: x.previewUrl,
+              art: (x.artworkUrl100 || '').replace('100x100', '600x600')
+            }));
+            renderMusicList();
+          }
+        } catch (e) {}
+      },
       searchMusicOnline: async () => {
         const inp = document.getElementById('musicSearchInp');
         const q = (inp ? inp.value : musicState.query).trim();
         musicState.query = q;
-        if (!q) return;
-        if (!navigator.onLine) { alert('⚡ Для поиска новой музыки нужен интернет. Ваши сохранённые треки работают оффлайн!'); return; }
-        musicState.searching = true; renderMusic();
+        if (!q || !navigator.onLine) return;
+        musicState.searching = true; renderMusicList();
+        let found = [];
         try {
-          const resp = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=18&term=' + encodeURIComponent(q));
+          const resp = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=25&term=' + encodeURIComponent(q));
           const j = await resp.json();
-          musicState.results = (j.results || []).filter((x) => x.previewUrl).map((x) => ({
+          found = (j.results || []).filter((x) => x.previewUrl).map((x) => ({
             id: 'it_' + x.trackId,
-            title: x.trackName || 'Трек',
-            artist: x.artistName || 'Исполнитель',
+            title: x.trackName || '',
+            artist: x.artistName || '',
             url: x.previewUrl,
-            art: (x.artworkUrl100 || '').replace('100x100', '300x300'),
-            offline: false
+            art: (x.artworkUrl100 || '').replace('100x100', '600x600')
           }));
-        } catch (e) {
-          musicState.results = [];
+        } catch (e) {}
+        if (!found.length) {
+          try {
+            const r2 = await fetch('https://discoveryprovider.audius.co/v1/tracks/search?app_name=mylife&query=' + encodeURIComponent(q));
+            const j2 = await r2.json();
+            found = (j2.data || []).slice(0, 20).map((x) => ({
+              id: 'au_' + x.id,
+              title: x.title || '',
+              artist: (x.user && x.user.name) || '',
+              url: 'https://discoveryprovider.audius.co/v1/tracks/' + encodeURIComponent(x.id) + '/stream?app_name=mylife',
+              art: (x.artwork && (x.artwork['480x480'] || x.artwork['150x150'])) || ''
+            }));
+          } catch (e) {}
         }
-        musicState.searching = false; renderMusic();
+        musicState.results = found;
+        musicState.searching = false;
+        renderMusicList();
       },
-      quickMusic: (q) => { musicState.query = q; App.searchMusicOnline(); },
-      clearMusicSearch: () => { musicState.results = []; musicState.query = ''; renderMusic(); },
-      addLocalMusicFiles: async (files) => {
-        const arr = Array.from(files || []);
-        for (const f of arr) {
-          const id = 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          await saveMediaBlob('track_' + id, f);
-          const name = f.name.replace(/\.[^.]+$/, '');
-          musicState.localTracks.unshift({ id, title: name, artist: 'С телефона (Оффлайн)', url: URL.createObjectURL(f), art: './apple-touch-icon.png', offline: true });
-        }
-        await saveMediaBlob('local_track_meta', musicState.localTracks.filter((x) => x.id !== 'builtin_gta6').map((x) => ({ id: x.id, title: x.title, artist: x.artist })));
+      clearMusicSearch: () => {
+        musicState.query = '';
         musicState.results = [];
-        renderMusic();
+        const inp = document.getElementById('musicSearchInp'); if (inp) { inp.value = ''; inp.focus(); }
+        const cb = document.getElementById('spClearBtn'); if (cb) cb.classList.remove('show');
+        renderMusicList();
+        if (navigator.onLine) App.loadSpotifyFeed();
       },
-      playTrackFromList: (idx) => {
-        const list = musicState.results.length ? musicState.results : musicState.localTracks;
+      toggleLikeTrack: (idx) => {
+        const list = musicState.query ? musicState.results : (musicState.results.length ? musicState.results : musicState.liked);
         const tr = list[idx];
         if (!tr) return;
-        musicState.queue = list;
+        if (isLiked(tr.id)) musicState.liked = musicState.liked.filter((x) => x.id !== tr.id);
+        else musicState.liked.unshift(tr);
+        try { localStorage.setItem('mylife_sp_liked_v1', JSON.stringify(musicState.liked.slice(0, 100))); } catch (e) {}
+        renderMusicNow(); renderMusicList();
+      },
+      toggleLikeCurrent: () => {
+        const cur = musicState.current;
+        if (!cur) return;
+        if (isLiked(cur.id)) musicState.liked = musicState.liked.filter((x) => x.id !== cur.id);
+        else musicState.liked.unshift(cur);
+        try { localStorage.setItem('mylife_sp_liked_v1', JSON.stringify(musicState.liked.slice(0, 100))); } catch (e) {}
+        renderMusicNow(); renderMusicList();
+      },
+      toggleShuffle: () => { musicState.shuffle = !musicState.shuffle; renderMusicNow(); },
+      toggleRepeat: () => { musicState.repeat = !musicState.repeat; renderMusicNow(); },
+      musicSeek: (val) => {
+        const audio = document.getElementById('musicPlayerAudio');
+        if (audio) { audio.currentTime = Number(val) || 0; tickMusicProgress(); }
+      },
+      playTrackFromList: (idx) => {
+        const list = musicState.query ? musicState.results : (musicState.results.length ? musicState.results : musicState.liked);
+        const tr = list[idx];
+        if (!tr) return;
+        musicState.queue = list.slice();
         const audio = document.getElementById('musicPlayerAudio');
         if (!audio) return;
         if (musicState.current && musicState.current.id === tr.id) {
@@ -1066,14 +1224,14 @@
             navigator.mediaSession.metadata = new MediaMetadata({
               title: tr.title,
               artist: tr.artist,
-              artwork: [{ src: tr.art || './apple-touch-icon.png', sizes: '300x300', type: 'image/png' }]
+              artwork: [{ src: tr.art || './apple-touch-icon.png', sizes: '600x600', type: 'image/jpeg' }]
             });
             navigator.mediaSession.setActionHandler('play', () => App.musicToggle());
             navigator.mediaSession.setActionHandler('pause', () => App.musicToggle());
             navigator.mediaSession.setActionHandler('nexttrack', () => App.musicNext());
             navigator.mediaSession.setActionHandler('previoustrack', () => App.musicPrev());
           }
-          renderAll();
+          renderMusicNow(); renderMusicList(); updateMiniMusic();
         }).catch(() => {});
       },
       musicToggle: () => {
@@ -1082,19 +1240,35 @@
         if (!musicState.current) { App.playTrackFromList(0); return; }
         if (audio.paused) { audio.play().catch(() => {}); musicState.playing = true; }
         else { audio.pause(); musicState.playing = false; }
-        renderAll();
+        renderMusicNow(); renderMusicList(); updateMiniMusic();
       },
       musicNext: () => {
-        const q = musicState.queue.length ? musicState.queue : musicState.localTracks;
+        const q = musicState.queue.length ? musicState.queue : (musicState.results.length ? musicState.results : musicState.liked);
         if (!q.length) return;
-        const idx = q.findIndex((x) => musicState.current && x.id === musicState.current.id);
-        App.playTrackFromList((idx + 1) % q.length);
+        if (musicState.repeat && musicState.current) {
+          const audio = document.getElementById('musicPlayerAudio');
+          if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+        }
+        const curIdx = q.findIndex((x) => musicState.current && x.id === musicState.current.id);
+        const nextIdx = musicState.shuffle && q.length > 1 ? Math.floor(Math.random() * q.length) : (curIdx + 1) % q.length;
+        const tr = q[nextIdx];
+        if (!tr) return;
+        const audio = document.getElementById('musicPlayerAudio');
+        if (!audio) return;
+        musicState.current = tr; audio.src = tr.url;
+        audio.play().then(() => { musicState.playing = true; renderMusicNow(); renderMusicList(); updateMiniMusic(); }).catch(() => {});
       },
       musicPrev: () => {
-        const q = musicState.queue.length ? musicState.queue : musicState.localTracks;
+        const q = musicState.queue.length ? musicState.queue : (musicState.results.length ? musicState.results : musicState.liked);
         if (!q.length) return;
-        const idx = q.findIndex((x) => musicState.current && x.id === musicState.current.id);
-        App.playTrackFromList((idx - 1 + q.length) % q.length);
+        const curIdx = q.findIndex((x) => musicState.current && x.id === musicState.current.id);
+        const prevIdx = (curIdx - 1 + q.length) % q.length;
+        const tr = q[prevIdx];
+        if (!tr) return;
+        const audio = document.getElementById('musicPlayerAudio');
+        if (!audio) return;
+        musicState.current = tr; audio.src = tr.url;
+        audio.play().then(() => { musicState.playing = true; renderMusicNow(); renderMusicList(); updateMiniMusic(); }).catch(() => {});
       },
       loadCustomAudio: async (file) => {
         if (!file) return;
@@ -1282,13 +1456,6 @@
       }
       const aBlob = await loadMediaBlob('focus_audio');
       if (aBlob) customAudioUrl = URL.createObjectURL(aBlob);
-      const metas = await loadMediaBlob('local_track_meta');
-      if (Array.isArray(metas)) {
-        for (const m of metas) {
-          const tb = await loadMediaBlob('track_' + m.id);
-          if (tb) musicState.localTracks.push({ id: m.id, title: m.title, artist: m.artist, url: URL.createObjectURL(tb), art: './apple-touch-icon.png', offline: true });
-        }
-      }
     })();
 
     // Auto-resume custom video wallpaper immediately whenever phone wakes up / unlocks screen!
@@ -1301,7 +1468,12 @@
     document.addEventListener('visibilitychange', resumeBgOnWake);
     window.addEventListener('pageshow', resumeBgOnWake);
     window.addEventListener('focus', resumeBgOnWake);
-    document.getElementById('musicPlayerAudio')?.addEventListener('ended', () => App.musicNext());
+    const mpAudio = document.getElementById('musicPlayerAudio');
+    if (mpAudio) {
+      mpAudio.addEventListener('ended', () => App.musicNext());
+      mpAudio.addEventListener('timeupdate', tickMusicProgress);
+      mpAudio.addEventListener('loadedmetadata', tickMusicProgress);
+    }
 
     setInterval(updateClocks, 1000);
     setInterval(() => pullCloud(false), 15000);
