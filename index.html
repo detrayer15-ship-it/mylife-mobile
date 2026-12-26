@@ -304,7 +304,7 @@
 
     let data = {
       theme: 'dark', opacity: 54, videoOn: true, focusMusicOn: true, installDismissed: false,
-      tasks: DEFAULT_TASKS, doneByDate: {}, events: [], notes: [], errors: [],
+      tasks: DEFAULT_TASKS, doneByDate: {}, focusMinsByDate: {}, events: [], notes: [], errors: [],
       mathDone: 0, mathTotal: 4203, entBest: 82,
       goal: { title: 'Главная цель Копилки', saved: 25000, target: 150000 },
       aiMsgs: [], updatedAt: 0
@@ -380,8 +380,11 @@
               source: 'phone',
               tasks: data.tasks,
               doneByDate: data.doneByDate,
+              focusMinsByDate: data.focusMinsByDate || {},
               events: data.events,
               notes: data.notes,
+              errorBank: (data.errors || []).map((e) => ({ id: e.id, subject: e.subject || 'ЕНТ', topic: e.topic || 'Ошибка', question: e.text || e.question || '', mastered: false })),
+              goal: data.goal,
               mathDone: data.mathDone,
               mathTotal: data.mathTotal,
               updatedAt: data.updatedAt
@@ -408,7 +411,17 @@
           if (manual || remTs > (data.updatedAt || 0)) {
             if (Array.isArray(rem.tasks) && rem.tasks.length) data.tasks = rem.tasks;
             if (rem.doneByDate && typeof rem.doneByDate === 'object') data.doneByDate = Object.assign({}, data.doneByDate, rem.doneByDate);
+            if (rem.focusMinsByDate && typeof rem.focusMinsByDate === 'object') {
+              data.focusMinsByDate = data.focusMinsByDate || {};
+              for (const [k, v] of Object.entries(rem.focusMinsByDate)) {
+                data.focusMinsByDate[k] = Math.max(Number(data.focusMinsByDate[k] || 0), Number(v || 0));
+              }
+            }
             if (Array.isArray(rem.events) && rem.events.length) data.events = rem.events;
+            if (Array.isArray(rem.errorBank) && rem.errorBank.length) {
+              data.errors = rem.errorBank.slice(0, 40).map((e) => ({ id: e.id || ('er_' + Math.random()), text: e.question || e.topic || e.text || 'Задача' }));
+            }
+            if (rem.goal && typeof rem.goal.saved === 'number') data.goal = Object.assign({}, data.goal, rem.goal);
             if (typeof rem.mathDone === 'number' && rem.mathDone > data.mathDone) data.mathDone = rem.mathDone;
             data.updatedAt = Math.max(data.updatedAt || 0, remTs);
             try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) {}
@@ -879,9 +892,9 @@
         const inp = document.getElementById('newErrInp'), v = inp ? inp.value.trim() : '';
         if (!v) return;
         data.errors.unshift({ id: 'er_' + Date.now(), text: v });
-        save(false); renderMore();
+        save(true); renderMore();
       },
-      delErr: (id) => { data.errors = data.errors.filter((e) => e.id !== id); save(false); renderMore(); },
+      delErr: (id) => { data.errors = data.errors.filter((e) => e.id !== id); save(true); renderMore(); },
       addEvent: () => {
         const inp = document.getElementById('newEvInp'), v = inp ? inp.value.trim() : '';
         if (!v) return;
@@ -900,7 +913,7 @@
         const inp = document.getElementById('addMoneyInp'), val = Number(inp ? inp.value : 0);
         if (!val) return;
         data.goal.saved = Math.max(0, data.goal.saved + val);
-        save(false); renderMore();
+        save(true); renderMore();
       },
       setPomo: (m) => { clearInterval(pomo.timer); pomo = { mins: m, secLeft: m * 60, running: false, minimized: false, timer: null }; renderFocus(); },
       toggleFocusMusicPref: () => { data.focusMusicOn = !data.focusMusicOn; save(false); renderFocus(); },
@@ -935,6 +948,13 @@
         document.getElementById('lockOverlay')?.classList.add('open');
       },
       exitFocusLock: () => {
+        const elapsedMins = Math.floor(((pomo.mins * 60) - pomo.secLeft) / 60);
+        if (elapsedMins >= 1) {
+          const iso = todayIso();
+          data.focusMinsByDate = data.focusMinsByDate || {};
+          data.focusMinsByDate[iso] = Number(data.focusMinsByDate[iso] || 0) + elapsedMins;
+          save(true);
+        }
         clearInterval(pomo.timer); pomo.running = false; pomo.minimized = false;
         FocusAudio.stop(); releaseWake();
         document.getElementById('lockOverlay')?.classList.remove('open');
