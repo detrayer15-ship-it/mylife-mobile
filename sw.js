@@ -3,7 +3,7 @@
  * - HTML: Network-first (2.5s timeout) -> installed app auto-updates without QR!
  * - Media (GTA 6 video & Overmono MP3 & icons): Cache-first + Range support!
  * ============================================================================ */
-const CACHE_NAME = 'mylife-studio3-cloud-v8';
+const CACHE_NAME = 'mylife-studio3-cloud-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,15 @@ const CORE_ASSETS = [
   './app-icon.png',
   './apple-touch-icon.png',
   './gta6_bg.mp4',
-  './gta6_focus.mp3'
+  './gta6_focus.mp3',
+  './voice/welcome.mp3',
+  './voice/focus_start.mp3',
+  './voice/focus_end.mp3',
+  './voice/task_done.mp3',
+  './voice/all_done.mp3',
+  './voice/reminder.mp3',
+  './voice/detrayer_ready.mp3',
+  './voice/goal_up.mp3'
 ];
 
 self.addEventListener('install', (event) => {
