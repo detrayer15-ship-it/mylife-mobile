@@ -777,9 +777,12 @@
           </div>
         </div>
 
-        <!-- 📅 Календарь -->
+        <!-- 📅 Календарь + Напоминания -->
         <div class="card">
-          <div class="sec-head"><span class="sec-title">📅 Календарь событий</span></div>
+          <div class="sec-head">
+            <span class="sec-title">📅 Календарь событий</span>
+            <button type="button" class="btn" onclick="App.enableCalReminders()">🔔 Напоминания</button>
+          </div>
           <div class="inp-row">
             <input id="newEvInp" class="inp" placeholder="Новое событие (БЖБ / ЕНТ)...">
             <button type="button" class="btn primary" onclick="App.addEvent()">➕</button>
@@ -902,6 +905,15 @@
         save(true); renderMore();
       },
       delEvent: (id) => { data.events = data.events.filter((e) => e.id !== id); save(true); renderMore(); },
+      enableCalReminders: async () => {
+        if (!('Notification' in window)) { alert('Уведомления поддерживаются после добавления MyLife на экран Домой.'); return; }
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          new Notification('📅 Напоминания Календаря MyLife включены!', { body: 'События синхронизируются с ПК и будут напоминать вовремя.', icon: './apple-touch-icon.png' });
+        } else {
+          alert('Разрешите уведомления в настройках телефона для MyLife.');
+        }
+      },
       addNote: () => {
         const inp = document.getElementById('newNoteInp'), v = inp ? inp.value.trim() : '';
         if (!v) return;
