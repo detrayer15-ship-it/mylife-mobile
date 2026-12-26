@@ -899,9 +899,12 @@
         <div class="card">
           <div class="sec-head"><span class="sec-title">💳 Копилка</span></div>
           <div style="font-size:1.25rem;font-weight:900;color:#fde047;margin-bottom:8px;">${data.goal.saved.toLocaleString('ru-RU')} ₸ / ${data.goal.target.toLocaleString('ru-RU')} ₸</div>
-          <div class="inp-row" style="margin:0;">
-            <input id="addMoneyInp" type="number" class="inp" placeholder="Сумма (+5000)">
-            <button type="button" class="btn primary" onclick="App.addMoney()">+ Пополнить</button>
+          <div class="inp-row" style="margin-bottom:8px;">
+            <input id="addMoneyInp" type="number" min="1" class="inp" placeholder="Сумма (₸)">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn emerald" onclick="App.adjustMoney(1)">+ Пополнить</button>
+            <button type="button" class="btn danger" onclick="App.adjustMoney(-1)">− Снять</button>
           </div>
         </div>
 
@@ -1342,13 +1345,15 @@
         save(true); renderMore();
       },
       delNote: (id) => { data.notes = data.notes.filter((n) => n.id !== id); save(true); renderMore(); },
-      addMoney: () => {
-        const inp = document.getElementById('addMoneyInp'), val = Number(inp ? inp.value : 0);
+      adjustMoney: (sign) => {
+        const inp = document.getElementById('addMoneyInp'), val = Math.abs(Number(inp ? inp.value : 0));
         if (!val) return;
-        data.goal.saved = Math.max(0, data.goal.saved + val);
-        playVoice('goal_up');
+        const delta = sign < 0 ? -val : val;
+        data.goal.saved = Math.max(0, (data.goal.saved || 0) + delta);
+        if (delta > 0) playVoice('goal_up');
         save(true); renderMore();
       },
+      addMoney: () => App.adjustMoney(1),
       setPomo: (m) => { clearInterval(pomo.timer); pomo = { mins: m, secLeft: m * 60, running: false, minimized: false, timer: null }; renderFocus(); },
       toggleFocusMusicPref: () => { data.focusMusicOn = !data.focusMusicOn; save(false); renderFocus(); },
       toggleFocusMusic: () => { if (FocusAudio.isPlaying()) FocusAudio.stop(); else FocusAudio.start(); updateLockMusicUi(); },
