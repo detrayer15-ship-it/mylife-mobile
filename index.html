@@ -937,15 +937,27 @@
           </div>`).join('')}
         </div>
 
-        <!-- 🎬 Видео/Фото фон & Авто-обновление -->
+        <!-- ⚙️ Настройки и Инструменты -->
         <div class="card">
-          <div class="sec-head"><span class="sec-title">⚙️ Фон (Видео/Фото), Фокус и Обновление</span></div>
+          <div class="sec-head">
+            <span class="sec-title">⚙️ Настройки и Инструменты</span>
+            <span style="font-size:0.72rem;font-weight:800;color:#7dd3fc;">v11</span>
+          </div>
+          <div class="slider-row" style="margin-bottom:10px;">
+            <span style="font-size:0.76rem;font-weight:700;color:var(--muted);">🎛 Стекло</span>
+            <input type="range" min="20" max="90" value="${data.opacity}" oninput="App.setOpacity(this.value)">
+            <span id="opLbl" style="font-size:0.76rem;font-weight:800;min-width:34px;text-align:right;">${data.opacity}%</span>
+          </div>
           <div class="qgrid" style="margin-top:0;">
-            <button type="button" class="btn primary" onclick="document.getElementById('customVideoInp').click()">🎞️ Поставить свой фон</button>
+            <button type="button" class="btn primary" onclick="document.getElementById('customVideoInp').click()">🎞️ Свой фон (Видео/Фото)</button>
             <button type="button" class="btn" onclick="App.toggleVideo()">🎥 Фон: ${data.videoOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
-            <button type="button" class="btn emerald" onclick="App.go('focus')">🔒 Раздел Фокус</button>
+            <button type="button" class="btn" onclick="App.toggleTheme()">${data.theme === 'light' ? '☀️ Тема: Светлая' : '🌙 Тема: Тёмная'}</button>
             <button type="button" class="btn" onclick="App.toggleVoice()">🔊 Голос: ${data.voiceOn !== false ? 'ВКЛ' : 'ВЫКЛ'}</button>
-            <button type="button" class="btn" onclick="App.forceAppUpdate()">🔄 Обновить приложение</button>
+            <button type="button" class="btn" onclick="App.promptKey()">🔑 Ключ Detrayer AI</button>
+            <button type="button" class="btn emerald" onclick="App.go('focus')">🔒 Раздел Фокус</button>
+            <button type="button" class="btn" onclick="App.syncCloud(true)">☁️ Синхронизация</button>
+            <button type="button" class="btn" onclick="App.exportMobileBackup()">📥 Бэкап JSON</button>
+            <button type="button" class="btn primary" style="grid-column:1/-1;" onclick="App.forceAppUpdate()">🔄 Проверить и обновить приложение</button>
           </div>
         </div>
       `;
@@ -1098,6 +1110,14 @@
       dismissInstall: () => { data.installDismissed = true; save(false); renderInstallBanner(); },
       triggerInstall: async () => { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); deferredInstallPrompt = null; renderInstallBanner(); },
       syncCloud: async (manual) => { await pullCloud(manual); await pushCloud(); },
+      exportMobileBackup: () => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'mylife-phone-backup-' + todayIso() + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      },
       forceAppUpdate: async () => {
         try {
           if ('serviceWorker' in navigator) {
