@@ -46,9 +46,10 @@
       overflow: hidden; font-variant-numeric: tabular-nums;
     }
 
-    /* Live GTA 6 Video Wallpaper */
+    /* Live GTA 6 / Custom Video or Photo Wallpaper */
     .bg-video-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% -10%, #1e1b4b 0%, #070b16 62%); }
-    .bg-video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.35s ease; }
+    .bg-video-wrap video, .bg-video-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.35s ease; }
+    .bg-video-wrap img { display: none; position: absolute; inset: 0; }
     .bg-scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(7,11,22,0.34) 0%, rgba(7,11,22,0.52) 100%); transition: opacity 0.3s ease; }
     body.pure-mode .shell, body.pure-mode .dock { opacity: 0; pointer-events: none; transform: scale(0.98); }
     body.pure-mode .bg-scrim { opacity: 0.2; }
@@ -174,17 +175,48 @@
     .msg.user { align-self: flex-end; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; }
     .msg.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
 
-    /* Floating Glass Bottom Dock */
-    .dock { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bot) + 6px); max-width: 536px; margin: 0 auto; height: 64px; padding: 6px 8px; border-radius: 24px; background: rgba(11,17,32,0.78); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 18px 40px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.12); backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: center; z-index: 50; transition: opacity 0.28s ease, transform 0.28s ease; }
-    html[data-theme="light"] .dock { background: rgba(255,255,255,0.88); border-color: rgba(15,23,42,0.1); }
+    /* Floating Glass Bottom Dock + Glowing Center Music Button */
+    .dock { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bot) + 6px); max-width: 536px; margin: 0 auto; height: 64px; padding: 6px 8px; border-radius: 24px; background: rgba(11,17,32,0.82); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 18px 40px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.12); backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: center; z-index: 50; transition: opacity 0.28s ease, transform 0.28s ease; }
+    html[data-theme="light"] .dock { background: rgba(255,255,255,0.9); border-color: rgba(15,23,42,0.1); }
     .dtab { height: 50px; border-radius: 17px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 0.64rem; font-weight: 800; cursor: pointer; }
     .dtab svg { width: 20px; height: 20px; stroke-width: 2.1; }
     .dtab.active { background: linear-gradient(135deg, rgba(79,70,229,0.34), rgba(56,189,248,0.26)); color: #7dd3fc; box-shadow: inset 0 0 0 1px rgba(125,211,252,0.32); }
+    .dtab.center-music { background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(236,72,153,0.24)); color: #f5d0fe; border: 1px solid rgba(232,121,249,0.28); }
+    .dtab.center-music.active { background: linear-gradient(135deg, #6366f1, #ec4899); color: #ffffff; box-shadow: 0 8px 22px rgba(236,72,153,0.45); border-color: transparent; }
     html[data-theme="light"] .dtab.active { background: rgba(79,70,229,0.12); color: #4f46e5; }
+    html[data-theme="light"] .dtab.center-music.active { background: linear-gradient(135deg, #4f46e5, #db2777); color: #ffffff; }
+
+    /* Music Player & Floating Mini-Player */
+    .mini-music {
+      position: fixed; left: 14px; right: 14px; bottom: calc(var(--safe-bot) + 78px);
+      max-width: 532px; margin: 0 auto; z-index: 48; display: none;
+      align-items: center; gap: 10px; padding: 8px 12px; border-radius: 18px;
+      background: rgba(15,23,42,0.88); border: 1px solid rgba(165,180,252,0.32);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.48); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      color: #f8fafc; cursor: pointer;
+    }
+    .mini-music.show { display: flex; animation: fadeUp 0.2s ease; }
+    body.pure-mode .mini-music { opacity: 0; pointer-events: none; }
+    .m-art { width: 42px; height: 42px; border-radius: 11px; object-fit: cover; flex-shrink: 0; background: linear-gradient(135deg,#4f46e5,#ec4899); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; overflow: hidden; }
+    .m-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .m-track-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 7px; cursor: pointer; }
+    .m-track-row.playing { border-color: rgba(232,121,249,0.55); background: rgba(99,102,241,0.2); }
+    .m-track-info { flex: 1; min-width: 0; }
+    .m-track-t { font-size: 0.84rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-track-a { font-size: 0.71rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .m-now-card { text-align: center; padding: 18px 16px; border-radius: 22px; background: radial-gradient(ellipse at 50% 0%, rgba(236,72,153,0.28), rgba(15,23,42,var(--alpha)) 68%); border: 1px solid rgba(232,121,249,0.3); margin-bottom: 12px; }
+    .m-now-cover { width: 112px; height: 112px; border-radius: 22px; margin: 0 auto 10px; overflow: hidden; background: linear-gradient(135deg,#6366f1,#ec4899); box-shadow: 0 14px 32px rgba(236,72,153,0.35); display: flex; align-items: center; justify-content: center; font-size: 2.6rem; }
+    .m-now-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .m-ctrl-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+    .m-circle-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .m-circle-btn.play { width: 54px; height: 54px; background: linear-gradient(135deg,#6366f1,#ec4899); border: none; font-size: 1.25rem; box-shadow: 0 10px 26px rgba(236,72,153,0.48); }
   </style>
 </head>
 <body>
-  <div class="bg-video-wrap"><video id="bgVideo" src="./gta6_bg.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+  <div class="bg-video-wrap">
+    <video id="bgVideo" src="./gta6_bg.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+    <img id="bgPhoto" alt="Фон">
+  </div>
   <div class="bg-scrim"></div>
 
   <!-- Pure Cinema Mode -->
@@ -244,10 +276,22 @@
       <div id="installCardWrap"></div>
       <section id="p_home" class="page active"></section>
       <section id="p_myday" class="page"></section>
+      <section id="p_music" class="page"></section>
       <section id="p_ai" class="page"></section>
       <section id="p_focus" class="page"></section>
       <section id="p_more" class="page"></section>
     </main>
+  </div>
+
+  <!-- Floating Mini-Player Bar -->
+  <div class="mini-music" id="miniMusicBar" onclick="App.go('music')">
+    <div class="m-art" id="miniMusicArt">🎵</div>
+    <div class="m-track-info">
+      <div class="m-track-t" id="miniMusicTitle">Не играет</div>
+      <div class="m-track-a" id="miniMusicArtist">—</div>
+    </div>
+    <button type="button" class="m-circle-btn" style="width:36px;height:36px;font-size:0.9rem;" onclick="event.stopPropagation(); App.musicToggle()" id="miniMusicPlayBtn">▶</button>
+    <button type="button" class="m-circle-btn" style="width:34px;height:34px;font-size:0.85rem;" onclick="event.stopPropagation(); App.musicNext()">⏭</button>
   </div>
 
   <nav class="dock">
@@ -259,13 +303,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       <span>My Day</span>
     </button>
+    <button type="button" class="dtab center-music" data-t="music" onclick="App.go('music')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Музыка</span>
+    </button>
     <button type="button" class="dtab" data-t="ai" onclick="App.go('ai')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8Z"/></svg>
       <span>Detrayer</span>
-    </button>
-    <button type="button" class="dtab" data-t="focus" onclick="App.go('focus')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      <span>Фокус</span>
     </button>
     <button type="button" class="dtab" data-t="more" onclick="App.go('more')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -273,9 +317,11 @@
     </button>
   </nav>
 
-  <input type="file" id="customVideoInp" accept="video/*" style="display:none;" onchange="App.loadCustomVideo(this.files[0])">
+  <input type="file" id="customVideoInp" accept="video/*,image/*" style="display:none;" onchange="App.loadCustomWallpaper(this.files[0])">
   <input type="file" id="customAudioInp" accept="audio/*" style="display:none;" onchange="App.loadCustomAudio(this.files[0])">
+  <input type="file" id="musicUploadInp" accept="audio/*" multiple style="display:none;" onchange="App.addLocalMusicFiles(this.files); this.value='';">
   <audio id="customFocusAudio" src="./gta6_focus.mp3" loop playsinline preload="auto"></audio>
+  <audio id="musicPlayerAudio" playsinline preload="auto"></audio>
 
   <script>
   (function () {
@@ -317,6 +363,16 @@
 
     let tab = 'home', aiBusy = false, deferredInstallPrompt = null, cachePct = 0, customAudioUrl = '', wakeLock = null, holdTimer = null, holdStart = 0;
     let pomo = { mins: 50, secLeft: 50 * 60, running: false, minimized: false, timer: null };
+    let musicState = {
+      query: '',
+      searching: false,
+      results: [],
+      localTracks: [{ id: 'builtin_gta6', title: 'GTA 6 Pause Menu Music', artist: 'Overmono (Оффлайн)', url: './gta6_focus.mp3', art: './apple-touch-icon.png', offline: true }],
+      current: null,
+      playing: false,
+      queue: []
+    };
+    let customBgType = 'video'; // 'video' | 'image'
 
     /* Audio Engine (Real GTA 6 Overmono MP3 + offline synth fallback) */
     const FocusAudio = (() => {
@@ -452,7 +508,13 @@
       const alpha = Math.max(0.2, Math.min(0.92, (Number(data.opacity) || 54) / 100));
       document.documentElement.style.setProperty('--alpha', alpha.toFixed(2));
       const vid = document.getElementById('bgVideo');
-      if (vid) {
+      const img = document.getElementById('bgPhoto');
+      if (customBgType === 'image' && img && img.src) {
+        if (vid) { vid.style.display = 'none'; vid.pause(); }
+        img.style.display = data.videoOn ? 'block' : 'none';
+      } else if (vid) {
+        if (img) img.style.display = 'none';
+        vid.style.display = 'block';
         vid.style.opacity = data.videoOn ? '1' : '0';
         if (data.videoOn) vid.play().catch(() => {}); else vid.pause();
       }
@@ -806,17 +868,82 @@
           </div>`).join('')}
         </div>
 
-        <!-- 🎬 Видео-фон & Авто-обновление -->
+        <!-- 🎬 Видео/Фото фон & Авто-обновление -->
         <div class="card">
-          <div class="sec-head"><span class="sec-title">⚙️ Фон, Синхронизация и Обновление</span></div>
+          <div class="sec-head"><span class="sec-title">⚙️ Фон (Видео/Фото), Фокус и Обновление</span></div>
           <div class="qgrid" style="margin-top:0;">
-            <button type="button" class="btn primary" onclick="App.forceAppUpdate()">🔄 Обновить приложение</button>
-            <button type="button" class="btn emerald" onclick="App.syncCloud(true)">☁️ Синхр. с ПК</button>
-            <button type="button" class="btn" onclick="document.getElementById('customVideoInp').click()">🎞️ Видео с телефона</button>
+            <button type="button" class="btn primary" onclick="document.getElementById('customVideoInp').click()">🎞️ Поставить свой фон</button>
             <button type="button" class="btn" onclick="App.toggleVideo()">🎥 Фон: ${data.videoOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
+            <button type="button" class="btn emerald" onclick="App.go('focus')">🔒 Раздел Фокус</button>
+            <button type="button" class="btn" onclick="App.forceAppUpdate()">🔄 Обновить приложение</button>
           </div>
         </div>
       `;
+    }
+
+    function renderMusic() {
+      const el = document.getElementById('p_music');
+      if (!el) return;
+      const cur = musicState.current;
+      const list = musicState.results.length ? musicState.results : musicState.localTracks;
+      el.innerHTML = `
+        <div class="m-now-card">
+          <div class="m-now-cover">${cur && cur.art ? `<img src="${esc(cur.art)}" alt="">` : '🎵'}</div>
+          <div style="font-size:1.05rem;font-weight:900;color:#fff;">${cur ? esc(cur.title) : 'MyLife Музыка'}</div>
+          <div style="font-size:0.78rem;color:rgba(226,232,240,0.8);margin-top:3px;">${cur ? esc(cur.artist) : 'Ищи треки в интернете или слушай оффлайн'}</div>
+          <div class="m-ctrl-row">
+            <button type="button" class="m-circle-btn" onclick="App.musicPrev()">⏮</button>
+            <button type="button" class="m-circle-btn play" onclick="App.musicToggle()">${musicState.playing ? '⏸' : '▶'}</button>
+            <button type="button" class="m-circle-btn" onclick="App.musicNext()">⏭</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <span class="sec-title">🔍 Поиск музыки в интернете</span>
+            <button type="button" class="btn" onclick="document.getElementById('musicUploadInp').click()">📁 Свой MP3</button>
+          </div>
+          <div class="inp-row">
+            <input id="musicSearchInp" class="inp" value="${esc(musicState.query)}" placeholder="Название трека или артист (The Weeknd, Overmono...)" onkeydown="if(event.key==='Enter')App.searchMusicOnline()">
+            <button type="button" class="btn primary" onclick="App.searchMusicOnline()">Найти</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;" onclick="App.quickMusic('Overmono')">Overmono</button>
+            <button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;" onclick="App.quickMusic('The Weeknd')">The Weeknd</button>
+            <button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;" onclick="App.quickMusic('Lo-Fi Study Beats')">Lo-Fi Учёба</button>
+            <button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;" onclick="App.quickMusic('Miyagi')">Miyagi</button>
+          </div>
+          ${musicState.searching ? `<div style="text-align:center;padding:18px;font-size:0.84rem;color:var(--muted);">⏳ Ищу треки в сети…</div>` : `
+            <div style="font-size:0.72rem;font-weight:800;color:var(--muted);margin-bottom:8px;">
+              ${musicState.results.length ? `Найдено в сети (${musicState.results.length})` : `Мои оффлайн-треки (${musicState.localTracks.length})`}
+              ${musicState.results.length ? ` • <a href="#" style="color:#7dd3fc;" onclick="event.preventDefault(); App.clearMusicSearch()">Показать мои оффлайн</a>` : ''}
+            </div>
+            ${list.map((tr, i) => `
+              <div class="m-track-row ${cur && cur.id === tr.id ? 'playing' : ''}" onclick="App.playTrackFromList(${i})">
+                <div class="m-art">${tr.art ? `<img src="${esc(tr.art)}" alt="">` : '🎵'}</div>
+                <div class="m-track-info">
+                  <div class="m-track-t">${esc(tr.title)}</div>
+                  <div class="m-track-a">${esc(tr.artist)}${tr.offline ? ' • Оффлайн ✓' : ''}</div>
+                </div>
+                <span style="font-size:0.9rem;font-weight:800;color:#e879f9;">${cur && cur.id === tr.id && musicState.playing ? '❚❚' : '▶'}</span>
+              </div>
+            `).join('')}
+          `}
+        </div>
+      `;
+    }
+
+    function updateMiniMusic() {
+      const bar = document.getElementById('miniMusicBar');
+      if (!bar) return;
+      const cur = musicState.current;
+      bar.classList.toggle('show', Boolean(cur) && tab !== 'music');
+      if (!cur) return;
+      const t = document.getElementById('miniMusicTitle'); if (t) t.textContent = cur.title;
+      const a = document.getElementById('miniMusicArtist'); if (a) a.textContent = cur.artist;
+      const p = document.getElementById('miniMusicPlayBtn'); if (p) p.textContent = musicState.playing ? '⏸' : '▶';
+      const art = document.getElementById('miniMusicArt');
+      if (art) art.innerHTML = cur.art ? `<img src="${esc(cur.art)}" alt="">` : '🎵';
     }
 
     function renderAll() {
@@ -827,9 +954,11 @@
       document.querySelectorAll('.dtab').forEach((b) => b.classList.toggle('active', b.dataset.t === tab));
       if (tab === 'home') renderHome();
       if (tab === 'myday') renderMyDay();
+      if (tab === 'music') renderMusic();
       if (tab === 'ai') renderAi();
       if (tab === 'focus') renderFocus();
       if (tab === 'more') renderMore();
+      updateMiniMusic();
     }
 
     function updateLockMusicUi() {
@@ -864,12 +993,108 @@
         } catch (e) {}
         location.reload();
       },
-      loadCustomVideo: async (file) => {
+      loadCustomWallpaper: async (file) => {
         if (!file) return;
-        await saveMediaBlob('bg_video', file);
-        const vid = document.getElementById('bgVideo');
-        if (vid) { vid.src = URL.createObjectURL(file); vid.play().catch(() => {}); }
+        const isImg = file.type && file.type.startsWith('image/');
+        customBgType = isImg ? 'image' : 'video';
+        await saveMediaBlob('bg_media', file);
+        await saveMediaBlob('bg_type', customBgType);
+        const url = URL.createObjectURL(file);
+        if (isImg) {
+          const img = document.getElementById('bgPhoto');
+          if (img) img.src = url;
+        } else {
+          const vid = document.getElementById('bgVideo');
+          if (vid) { vid.src = url; vid.play().catch(() => {}); }
+        }
         data.videoOn = true; save(false); applyVisualPrefs();
+        alert('✅ Ваш фон сохранён в памяти телефона! Он будет включаться автоматически даже после блокировки экрана.');
+      },
+      searchMusicOnline: async () => {
+        const inp = document.getElementById('musicSearchInp');
+        const q = (inp ? inp.value : musicState.query).trim();
+        musicState.query = q;
+        if (!q) return;
+        if (!navigator.onLine) { alert('⚡ Для поиска новой музыки нужен интернет. Ваши сохранённые треки работают оффлайн!'); return; }
+        musicState.searching = true; renderMusic();
+        try {
+          const resp = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=18&term=' + encodeURIComponent(q));
+          const j = await resp.json();
+          musicState.results = (j.results || []).filter((x) => x.previewUrl).map((x) => ({
+            id: 'it_' + x.trackId,
+            title: x.trackName || 'Трек',
+            artist: x.artistName || 'Исполнитель',
+            url: x.previewUrl,
+            art: (x.artworkUrl100 || '').replace('100x100', '300x300'),
+            offline: false
+          }));
+        } catch (e) {
+          musicState.results = [];
+        }
+        musicState.searching = false; renderMusic();
+      },
+      quickMusic: (q) => { musicState.query = q; App.searchMusicOnline(); },
+      clearMusicSearch: () => { musicState.results = []; musicState.query = ''; renderMusic(); },
+      addLocalMusicFiles: async (files) => {
+        const arr = Array.from(files || []);
+        for (const f of arr) {
+          const id = 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          await saveMediaBlob('track_' + id, f);
+          const name = f.name.replace(/\.[^.]+$/, '');
+          musicState.localTracks.unshift({ id, title: name, artist: 'С телефона (Оффлайн)', url: URL.createObjectURL(f), art: './apple-touch-icon.png', offline: true });
+        }
+        await saveMediaBlob('local_track_meta', musicState.localTracks.filter((x) => x.id !== 'builtin_gta6').map((x) => ({ id: x.id, title: x.title, artist: x.artist })));
+        musicState.results = [];
+        renderMusic();
+      },
+      playTrackFromList: (idx) => {
+        const list = musicState.results.length ? musicState.results : musicState.localTracks;
+        const tr = list[idx];
+        if (!tr) return;
+        musicState.queue = list;
+        const audio = document.getElementById('musicPlayerAudio');
+        if (!audio) return;
+        if (musicState.current && musicState.current.id === tr.id) {
+          App.musicToggle();
+          return;
+        }
+        musicState.current = tr;
+        audio.src = tr.url;
+        audio.play().then(() => {
+          musicState.playing = true;
+          if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: tr.title,
+              artist: tr.artist,
+              artwork: [{ src: tr.art || './apple-touch-icon.png', sizes: '300x300', type: 'image/png' }]
+            });
+            navigator.mediaSession.setActionHandler('play', () => App.musicToggle());
+            navigator.mediaSession.setActionHandler('pause', () => App.musicToggle());
+            navigator.mediaSession.setActionHandler('nexttrack', () => App.musicNext());
+            navigator.mediaSession.setActionHandler('previoustrack', () => App.musicPrev());
+          }
+          renderAll();
+        }).catch(() => {});
+      },
+      musicToggle: () => {
+        const audio = document.getElementById('musicPlayerAudio');
+        if (!audio) return;
+        if (!musicState.current) { App.playTrackFromList(0); return; }
+        if (audio.paused) { audio.play().catch(() => {}); musicState.playing = true; }
+        else { audio.pause(); musicState.playing = false; }
+        renderAll();
+      },
+      musicNext: () => {
+        const q = musicState.queue.length ? musicState.queue : musicState.localTracks;
+        if (!q.length) return;
+        const idx = q.findIndex((x) => musicState.current && x.id === musicState.current.id);
+        App.playTrackFromList((idx + 1) % q.length);
+      },
+      musicPrev: () => {
+        const q = musicState.queue.length ? musicState.queue : musicState.localTracks;
+        if (!q.length) return;
+        const idx = q.findIndex((x) => musicState.current && x.id === musicState.current.id);
+        App.playTrackFromList((idx - 1 + q.length) % q.length);
       },
       loadCustomAudio: async (file) => {
         if (!file) return;
@@ -1038,12 +1263,45 @@
       });
     }
 
+    // Restore saved custom wallpaper (video OR photo) & saved local MP3 tracks from IndexedDB
     (async () => {
-      const vBlob = await loadMediaBlob('bg_video');
-      if (vBlob) { const vid = document.getElementById('bgVideo'); if (vid) { vid.src = URL.createObjectURL(vBlob); vid.play().catch(() => {}); } }
+      const mType = await loadMediaBlob('bg_type');
+      const mBlob = (await loadMediaBlob('bg_media')) || (await loadMediaBlob('bg_video'));
+      if (mBlob) {
+        const url = URL.createObjectURL(mBlob);
+        if (mType === 'image' || (mBlob.type && mBlob.type.startsWith('image/'))) {
+          customBgType = 'image';
+          const img = document.getElementById('bgPhoto');
+          if (img) img.src = url;
+        } else {
+          customBgType = 'video';
+          const vid = document.getElementById('bgVideo');
+          if (vid) { vid.src = url; vid.play().catch(() => {}); }
+        }
+        applyVisualPrefs();
+      }
       const aBlob = await loadMediaBlob('focus_audio');
       if (aBlob) customAudioUrl = URL.createObjectURL(aBlob);
+      const metas = await loadMediaBlob('local_track_meta');
+      if (Array.isArray(metas)) {
+        for (const m of metas) {
+          const tb = await loadMediaBlob('track_' + m.id);
+          if (tb) musicState.localTracks.push({ id: m.id, title: m.title, artist: m.artist, url: URL.createObjectURL(tb), art: './apple-touch-icon.png', offline: true });
+        }
+      }
     })();
+
+    // Auto-resume custom video wallpaper immediately whenever phone wakes up / unlocks screen!
+    function resumeBgOnWake() {
+      if (!document.hidden && data.videoOn && customBgType === 'video') {
+        const vid = document.getElementById('bgVideo');
+        if (vid && vid.paused) vid.play().catch(() => {});
+      }
+    }
+    document.addEventListener('visibilitychange', resumeBgOnWake);
+    window.addEventListener('pageshow', resumeBgOnWake);
+    window.addEventListener('focus', resumeBgOnWake);
+    document.getElementById('musicPlayerAudio')?.addEventListener('ended', () => App.musicNext());
 
     setInterval(updateClocks, 1000);
     setInterval(() => pullCloud(false), 15000);
