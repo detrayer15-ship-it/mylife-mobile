@@ -391,7 +391,7 @@
     ];
 
     let data = {
-      theme: 'dark', opacity: 54, videoOn: true, focusMusicOn: true, installDismissed: false,
+      theme: 'dark', opacity: 54, videoOn: true, focusMusicOn: true, voiceOn: true, installDismissed: false,
       tasks: DEFAULT_TASKS, doneByDate: {}, focusMinsByDate: {}, events: [], notes: [], errors: [],
       mathDone: 0, mathTotal: 4203, entBest: 82,
       goal: { title: 'Главная цель Копилки', saved: 25000, target: 150000 },
@@ -429,6 +429,16 @@
     };
     const isLiked = (id) => musicState.liked.some((x) => x.id === id);
     let customBgType = 'video'; // 'video' | 'image'
+    let voiceAudio = null, aiVoiceDone = false;
+    function playVoice(name) {
+      if (data.voiceOn === false || !name) return;
+      try {
+        if (voiceAudio) { voiceAudio.pause(); voiceAudio.currentTime = 0; }
+        voiceAudio = new Audio('./voice/' + name + '.mp3');
+        voiceAudio.volume = 0.9;
+        voiceAudio.play().catch(() => {});
+      } catch (e) {}
+    }
 
     /* Audio Engine (Real GTA 6 Overmono MP3 + offline synth fallback) */
     const FocusAudio = (() => {
@@ -931,6 +941,7 @@
             <button type="button" class="btn primary" onclick="document.getElementById('customVideoInp').click()">🎞️ Поставить свой фон</button>
             <button type="button" class="btn" onclick="App.toggleVideo()">🎥 Фон: ${data.videoOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
             <button type="button" class="btn emerald" onclick="App.go('focus')">🔒 Раздел Фокус</button>
+            <button type="button" class="btn" onclick="App.toggleVoice()">🔊 Голос: ${data.voiceOn !== false ? 'ВКЛ' : 'ВЫКЛ'}</button>
             <button type="button" class="btn" onclick="App.forceAppUpdate()">🔄 Обновить приложение</button>
           </div>
         </div>
@@ -1071,7 +1082,12 @@
     function releaseWake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
 
     window.App = {
-      go: (t) => { tab = t; renderAll(); },
+      go: (t) => {
+        tab = t;
+        if (t === 'ai' && !aiVoiceDone) { aiVoiceDone = true; playVoice('detrayer_ready'); }
+        renderAll();
+      },
+      toggleVoice: () => { data.voiceOn = data.voiceOn === false; save(false); if (data.voiceOn) playVoice('welcome'); renderMore(); },
       toggleTheme: () => { data.theme = data.theme === 'light' ? 'dark' : 'light'; save(false); renderAll(); },
       togglePure: () => { document.body.classList.toggle('pure-mode'); updateClocks(); },
       toggleVideo: () => { data.videoOn = !data.videoOn; save(false); applyVisualPrefs(); if (tab === 'more') renderMore(); },
@@ -1278,8 +1294,13 @@
       },
       toggleTask: (id) => {
         const k = todayIso(), s = new Set(data.doneByDate[k] || []);
-        if (s.has(id)) s.delete(id); else s.add(id);
+        const wasDone = s.has(id);
+        if (wasDone) s.delete(id); else s.add(id);
         data.doneByDate[k] = Array.from(s);
+        if (!wasDone) {
+          if (data.tasks.length > 0 && s.size >= data.tasks.length) playVoice('all_done');
+          else playVoice('task_done');
+        }
         save(true); renderAll();
       },
       addTask: () => {
@@ -1289,7 +1310,7 @@
         save(true); renderMyDay();
       },
       delTask: (id) => { data.tasks = data.tasks.filter((t) => t.id !== id); save(true); renderMyDay(); },
-      addMath: (n) => { data.mathDone = Math.min(data.mathTotal, (data.mathDone || 0) + n); save(true); renderMore(); },
+      addMath: (n) => { data.mathDone = Math.min(data.mathTotal, (data.mathDone || 0) + n); playVoice('goal_up'); save(true); renderMore(); },
       addErr: () => {
         const inp = document.getElementById('newErrInp'), v = inp ? inp.value.trim() : '';
         if (!v) return;
@@ -1308,6 +1329,7 @@
         if (!('Notification' in window)) { alert('Уведомления поддерживаются после добавления MyLife на экран Домой.'); return; }
         const perm = await Notification.requestPermission();
         if (perm === 'granted') {
+          playVoice('reminder');
           new Notification('📅 Напоминания Календаря MyLife включены!', { body: 'События синхронизируются с ПК и будут напоминать вовремя.', icon: './apple-touch-icon.png' });
         } else {
           alert('Разрешите уведомления в настройках телефона для MyLife.');
@@ -1324,6 +1346,7 @@
         const inp = document.getElementById('addMoneyInp'), val = Number(inp ? inp.value : 0);
         if (!val) return;
         data.goal.saved = Math.max(0, data.goal.saved + val);
+        playVoice('goal_up');
         save(true); renderMore();
       },
       setPomo: (m) => { clearInterval(pomo.timer); pomo = { mins: m, secLeft: m * 60, running: false, minimized: false, timer: null }; renderFocus(); },
@@ -1336,6 +1359,7 @@
         document.getElementById('miniFocusPill')?.classList.remove('show');
         const fmt = () => `${pad2(Math.floor(pomo.secLeft / 60))}:${pad2(pomo.secLeft % 60)}`;
         const lt = document.getElementById('lockTimer'); if (lt) lt.textContent = fmt();
+        playVoice('focus_start');
         if (data.focusMusicOn) FocusAudio.start();
         updateLockMusicUi(); requestWake();
         pomo.timer = setInterval(() => {
@@ -1345,7 +1369,7 @@
             const l1 = document.getElementById('lockTimer'); if (l1) l1.textContent = str;
             const l2 = document.getElementById('miniFocusTime'); if (l2) l2.textContent = str;
             const l3 = document.getElementById('pomoDig'); if (l3) l3.textContent = str;
-          } else { App.exitFocusLock(); }
+          } else { playVoice('focus_end'); App.exitFocusLock(); }
         }, 1000);
       },
       minimizeFocus: () => {
