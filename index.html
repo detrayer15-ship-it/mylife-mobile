@@ -558,10 +558,11 @@
     function getDoneSet() { return new Set(data.doneByDate[todayIso()] || []); }
     function getNextInfoloiga() {
       const now = Date.now();
-      for (let i = 0; i < 16; i++) {
-        const sun = new Date(2026, 11, 27 + i * 7, 21, 0, 0);
-        if (sun.getTime() > now) {
-          const diff = Math.floor((sun.getTime() - now) / 1000);
+      const dates = [new Date(2026, 11, 27, 21, 0, 0)];
+      for (let w = 2; w <= 16; w++) dates.push(new Date(2027, 0, 10 + (w - 2) * 7, 21, 0, 0));
+      for (let i = 0; i < dates.length; i++) {
+        if (dates[i].getTime() > now) {
+          const diff = Math.floor((dates[i].getTime() - now) / 1000);
           const d = Math.floor(diff / 86400), h = Math.floor((diff % 86400) / 3600);
           return { week: i + 1, label: d > 0 ? `${d}д ${h}ч` : `${h}ч` };
         }
