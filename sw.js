@@ -3,7 +3,7 @@
  * - HTML: Network-first (2.5s timeout) -> installed app auto-updates without QR!
  * - Media (GTA 6 video & Overmono MP3 & icons): Cache-first + Range support!
  * ============================================================================ */
-const CACHE_NAME = 'mylife-cloud-v18';
+const CACHE_NAME = 'mylife-cloud-v19';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -58,12 +58,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Video & Audio Range requests from offline cache
+  // Video & Audio Range requests: match the ACTUAL requested file (never substitute gta6_bg.mp4!)
   if ((url.pathname.endsWith('.mp4') || url.pathname.endsWith('.mp3')) && req.headers.has('range')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const isMp3 = url.pathname.endsWith('.mp3');
-      const full = await cache.match(isMp3 ? './gta6_focus.mp3' : './gta6_bg.mp4');
+      const full = await cache.match(url.pathname, { ignoreSearch: true });
       if (full) {
         const buf = await full.arrayBuffer();
         const m = /bytes=(\d+)-(\d*)/.exec(req.headers.get('range') || '');
@@ -80,6 +80,7 @@ self.addEventListener('fetch', (event) => {
           }
         });
       }
+      // Stream directly from network for uncached videos (e.g. portal_intro.mp4)
       return fetch(req).catch(() => new Response('', { status: 503 }));
     })());
     return;
