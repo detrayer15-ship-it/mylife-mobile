@@ -1214,7 +1214,7 @@
       if (pocketUniversePromise) return pocketUniversePromise;
       pocketUniversePromise = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = './pocket_universe.js?v=15';
+        s.src = './pocket_universe.js?v=16';
         s.async = true;
         s.onload = () => (window.PocketUniverse ? resolve(window.PocketUniverse) : reject(new Error('No PocketUniverse')));
         s.onerror = () => { pocketUniversePromise = null; reject(new Error('Load error')); };
