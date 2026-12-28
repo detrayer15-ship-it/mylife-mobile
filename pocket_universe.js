@@ -15,6 +15,7 @@
 
   const LS_BEST = 'mylife_pocket_universe_best_v1';
   const LS_SHORTCUTS = 'mylife_app_shortcuts_v1';
+  const LS_MATH_TODAY = 'mylife_math_today_v1';
 
   const LIGHTING_MODES = [
     { id: 'sunrise', label: 'Рассвет', modeNum: 0, rimCss: 'rgba(253,186,116,0.9)' },
@@ -57,29 +58,28 @@
       vec2 fragPx = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
       vec2 d = (fragPx - uCenter) / max(1.0, uRadius);
       float r2 = dot(d, d);
+      float r = sqrt(r2);
 
-      // Outer atmospheric halo outside the sphere
-      if (r2 > 1.0) {
-        float dist = sqrt(r2) - 1.0;
-        if (dist > 0.45) discard;
-        float halo = exp(-dist * 7.2) * 0.62;
-        vec3 atmoCol = uMode > 1.5
-          ? vec3(0.18, 0.85, 0.72)
-          : (uMode > 0.5 ? vec3(0.22, 0.48, 0.96) : vec3(0.24, 0.66, 1.0));
+      // Compute atmospheric halo color for seamless rim blending
+      float distOut = max(0.0, r - 1.0);
+      if (distOut > 0.45) discard;
+      float halo = exp(-distOut * 7.2) * 0.62;
+      vec3 atmoCol = uMode > 1.5
+        ? vec3(0.18, 0.85, 0.72)
+        : (uMode > 0.5 ? vec3(0.22, 0.48, 0.96) : vec3(0.24, 0.66, 1.0));
+      float rightSide = smoothstep(0.55, 1.0, d.x / max(0.001, r)) * exp(-abs(d.y - 0.05) * 4.5);
+      float flare = exp(-distOut * 9.5) * rightSide * (uMode > 0.5 ? 0.35 : 0.95);
+      vec3 flareCol = uMode > 1.5 ? vec3(0.32, 0.96, 0.78) : vec3(1.0, 0.76, 0.45);
+      vec3 outerCol = atmoCol * halo + flareCol * flare;
+      float outerAlpha = clamp(halo + flare, 0.0, 1.0);
 
-        // Signature golden sunrise flare on the right limb (matching user photo)
-        float rightSide = smoothstep(0.55, 1.0, d.x / max(0.001, sqrt(r2))) * exp(-abs(d.y - 0.05) * 4.5);
-        float flare = exp(-dist * 9.5) * rightSide * (uMode > 0.5 ? 0.35 : 0.95);
-        vec3 flareCol = uMode > 1.5 ? vec3(0.32, 0.96, 0.78) : vec3(1.0, 0.76, 0.45);
-
-        vec3 col = atmoCol * halo + flareCol * flare;
-        float a = clamp(halo + flare, 0.0, 1.0);
-        gl_FragColor = vec4(col, a);
+      if (r >= 1.005) {
+        gl_FragColor = vec4(outerCol, outerAlpha);
         return;
       }
 
       // True 3D unit sphere normal
-      float nz = sqrt(max(0.0, 1.0 - r2));
+      float nz = sqrt(max(0.0, 1.0 - min(1.0, r2)));
       vec3 N = vec3(d.x, -d.y, nz);
 
       // Rotate around X (vertical tilt) then Y (planetary spin)
@@ -154,9 +154,11 @@
       vec3 sunRimCol = uMode > 1.5 ? vec3(0.35, 0.98, 0.82) : vec3(1.0, 0.82, 0.52);
       dayCol += sunRimCol * rightEdge * (uMode > 0.5 ? 0.5 : 1.15);
 
-      // Soft anti-aliased edge
-      float edgeAA = smoothstep(1.0, 0.982, sqrt(r2));
-      gl_FragColor = vec4(dayCol, edgeAA);
+      // Seamless anti-aliased blend from Earth sphere directly into glowing outer atmosphere (zero dark outline!)
+      float rimMix = smoothstep(0.975, 1.005, r);
+      vec3 finalCol = mix(dayCol, outerCol, rimMix);
+      float finalAlpha = mix(1.0, outerAlpha, rimMix);
+      gl_FragColor = vec4(finalCol, finalAlpha);
     }
   `;
 
@@ -315,9 +317,9 @@
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          // Use gl.LINEAR (not mipmap) to eliminate the 1px atan() derivative seam on the Pacific!
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          gl.generateMipmap(gl.TEXTURE_2D);
           texReady = true;
         }
       };
@@ -369,40 +371,42 @@
   }
 
   /* ---------------- Bridge Helpers (Phone PWA + Desktop) ---------------- */
+  function todayIsoLocal() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
   function getTodayMathSummary() {
     if (window.MathPrepStorage && typeof window.MathPrepStorage.getDailyStats === 'function') {
       const d = window.MathPrepStorage.getDailyStats('sary_kitap');
       return { done: d.todayDone, goal: d.dailyGoal };
     }
     try {
-      const raw = localStorage.getItem('mylife_cloud_studio3_v3');
+      const raw = localStorage.getItem(LS_MATH_TODAY);
       if (raw) {
-        const d = JSON.parse(raw);
-        const today = new Date().toISOString().slice(0, 10);
-        const todayCount = (d.mathTodayDate === today) ? (Number(d.mathTodayDone) || 0) : 0;
-        return { done: todayCount, goal: 45 };
+        const obj = JSON.parse(raw);
+        if (obj && obj.date === todayIsoLocal()) {
+          return { done: Math.max(0, Number(obj.count) || 0), goal: 45 };
+        }
       }
     } catch (e) {}
     return { done: 0, goal: 45 };
   }
 
   function quickAddMathOne() {
-    if (window.App && typeof window.App.addMath === 'function') {
-      try {
-        const raw = localStorage.getItem('mylife_cloud_studio3_v3');
-        if (raw) {
-          const d = JSON.parse(raw);
-          const today = new Date().toISOString().slice(0, 10);
-          d.mathTodayDone = (d.mathTodayDate === today ? (Number(d.mathTodayDone) || 0) : 0) + 1;
-          d.mathTodayDate = today;
-          localStorage.setItem('mylife_cloud_studio3_v3', JSON.stringify(d));
-        }
-      } catch (e) {}
-      window.App.addMath(1);
-    } else if (typeof window.switchSection === 'function') {
+    if (window.MathPrepStorage && typeof window.MathPrepStorage.getDailyStats === 'function') {
       close();
-      window.switchSection('math-prep-block');
+      if (typeof window.switchSection === 'function') window.switchSection('math-prep-block');
       return;
+    }
+    const today = todayIsoLocal();
+    const cur = getTodayMathSummary().done + 1;
+    try {
+      localStorage.setItem(LS_MATH_TODAY, JSON.stringify({ date: today, count: cur }));
+    } catch (e) {}
+    if (window.App && typeof window.App.addMath === 'function') {
+      try { window.App.addMath(1); } catch (e) {}
     }
     pulses.push({ x: width * 0.5, y: getEarthCenterY(), r: getEarthRadius() * 0.85, maxR: getEarthRadius() * 1.6, alpha: 0.92, color: 'rgba(52, 211, 153, 0.92)' });
     playChime(659.25, 0.18);
