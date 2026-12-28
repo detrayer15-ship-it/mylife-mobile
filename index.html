@@ -183,59 +183,16 @@
     .dtab.active { background: rgba(59,130,246,0.18); color: #60a5fa; }
     html[data-theme="light"] .dtab.active { background: rgba(59,130,246,0.12); color: #2563eb; }
 
-    /* Center Cosmic Portal Orb between tabs */
-    .dtab.center-orb {
-      width: 56px; height: 56px; margin: -14px auto 0; padding: 0; border-radius: 999px;
-      background: radial-gradient(circle at 32% 28%, #38bdf8 0%, #3b82f6 44%, #1e1b4b 100%);
-      color: #ffffff; border: 2.5px solid rgba(186,230,253,0.48);
-      box-shadow: 0 8px 24px rgba(30,64,175,0.48);
-      transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+    /* Clean Everyday Center Focus Tab in Bottom Dock */
+    .dtab.center-focus {
+      background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.34);
     }
-    html[data-theme="light"] .dtab.center-orb { border-color: #ffffff; }
-    .dtab.center-orb:active { transform: scale(0.9); }
-    .dtab.center-orb.open { transform: scale(1.08); }
-    .dtab.center-orb svg { width: 26px; height: 26px; stroke-width: 1.9; }
-
-    /* Quick Center Orb Sheet (190ms transform + opacity) */
-    .orb-backdrop {
-      position: fixed; inset: 0; z-index: 65; background: rgba(5,8,18,0.52);
-      display: flex; align-items: flex-end; justify-content: center;
-      padding: 12px 14px calc(var(--safe-bot) + 84px);
-      opacity: 0; pointer-events: none; transition: opacity 190ms ease;
+    .dtab.center-focus.active {
+      background: #3b82f6; color: #ffffff; border-color: transparent;
+      box-shadow: 0 6px 18px rgba(59,130,246,0.42);
     }
-    .orb-backdrop.open { opacity: 1; pointer-events: auto; }
-    .orb-sheet {
-      width: 100%; max-width: 480px; border-radius: 22px; padding: 16px;
-      background: #131c31; border: 1px solid rgba(255,255,255,0.14); color: var(--ink);
-      box-shadow: 0 20px 44px rgba(0,0,0,0.5);
-      transform: translateY(16px) scale(0.97); opacity: 0;
-      transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 190ms ease;
-    }
-    html[data-theme="light"] .orb-sheet { background: #ffffff; border-color: rgba(15,23,42,0.12); }
-    .orb-backdrop.open .orb-sheet { transform: translateY(0) scale(1); opacity: 1; }
-    .orb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .orb-btn {
-      display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px;
-      border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2);
-      color: var(--ink); font-size: 0.86rem; font-weight: 700; cursor: pointer; text-align: left;
-      transition: transform 180ms ease;
-    }
-    .orb-btn:active { transform: scale(0.97); }
-
-    /* Synchronous 9:16 Pre-Portal Video Layer (guarantees instant iOS/Android play inside tap gesture!) */
-    .pre-portal-overlay {
-      position: fixed; inset: 0; z-index: 298000; background: #020510;
-      opacity: 0; pointer-events: none; transition: opacity 420ms ease;
-    }
-    .pre-portal-overlay.open { opacity: 1; pointer-events: auto; }
-    .pre-portal-overlay video { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
-    .pre-portal-skip {
-      position: absolute; right: 16px; bottom: calc(22px + var(--safe-bot)); z-index: 299000;
-      min-height: 42px; padding: 0 18px; border-radius: 999px;
-      background: rgba(8,14,30,0.64); border: 1px solid rgba(186,230,253,0.36);
-      color: #f8fafc; font-size: 0.84rem; font-weight: 700;
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer;
-    }
+    html[data-theme="light"] .dtab.center-focus { background: rgba(59,130,246,0.1); color: #2563eb; border-color: rgba(37,99,235,0.24); }
+    html[data-theme="light"] .dtab.center-focus.active { background: #2563eb; color: #ffffff; }
 
     /* Apps Hub: Custom Shortcuts */
     .apps-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -331,26 +288,33 @@
     <button type="button" class="pure-exit" onclick="App.togglePure()">✨ Вернуть интерфейс</button>
   </div>
 
-  <!-- Fullscreen Focus Overlay (with Minimize + clean "Фокус" title) -->
+  <!-- Fullscreen Focus Overlay (with Minimize, Pause/Resume, +5m, reliable pointer Hold-to-Exit) -->
   <div class="lock-overlay" id="lockOverlay">
     <div class="lock-top-bar">
       <button type="button" class="lock-min-btn" onclick="App.minimizeFocus()">▾ Свернуть</button>
-      <span style="font-size:0.74rem;font-weight:800;color:#7dd3fc;">🔒 Фокус</span>
+      <span id="lockStatusLbl" style="font-size:0.78rem;font-weight:800;color:#7dd3fc;">⏱️ Фокус идёт</span>
     </div>
     <div>
       <div class="lock-timer" id="lockTimer">50:00</div>
-      <div class="lock-word">Фокус</div>
-      <div class="lock-music-bar" onclick="App.toggleFocusMusic()">
-        <span id="lockMusicIco">🎵</span>
-        <span id="lockMusicLbl">GTA 6 Overmono: ВКЛ</span>
+      <div class="lock-word" id="lockWord">Фокус</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px;">
+        <button type="button" id="lockPauseBtn" class="lock-min-btn" onclick="App.toggleFocusPause()">⏸ Пауза</button>
+        <button type="button" class="lock-min-btn" onclick="App.addFocusMins(5)">+5 мин</button>
+        <button type="button" class="lock-min-btn" onclick="App.toggleFocusMusic()">
+          <span id="lockMusicIco">🎵</span>
+          <span id="lockMusicLbl">Музыка</span>
+        </button>
       </div>
     </div>
-    <div>
-      <button type="button" class="hold-exit-btn"
-              onmousedown="App.startHoldExit()" onmouseup="App.cancelHoldExit()" onmouseleave="App.cancelHoldExit()"
-              ontouchstart="App.startHoldExit()" ontouchend="App.cancelHoldExit()" ontouchcancel="App.cancelHoldExit()">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <button type="button" class="hold-exit-btn" style="touch-action:none;-webkit-user-select:none;user-select:none;"
+              onpointerdown="event.preventDefault(); App.startHoldExit()"
+              onpointerup="App.cancelHoldExit()"
+              onpointerleave="App.cancelHoldExit()"
+              onpointercancel="App.cancelHoldExit()"
+              oncontextmenu="return false;">
         <span class="hold-fill" id="holdFill"></span>
-        <span style="position:relative;z-index:2;">⏹ Удерживай 3 сек для выхода</span>
+        <span style="position:relative;z-index:2;">⏹ Удерживай 2 сек для выхода</span>
       </button>
     </div>
   </div>
@@ -389,28 +353,6 @@
     </main>
   </div>
 
-  <!-- Synchronous 9:16 Portal Arrival Video Overlay (lazy src set only on center orb tap!) -->
-  <div id="prePortalOverlay" class="pre-portal-overlay">
-    <video id="prePortalVideo" muted playsinline webkit-playsinline preload="none"></video>
-    <button type="button" class="pre-portal-skip" onclick="App.skipPrePortal()">Пропустить ›</button>
-  </div>
-
-  <!-- Center Animated Circle Quick Sheet -->
-  <div id="orbBackdrop" class="orb-backdrop" onclick="if(event.target===this) App.closeOrb()">
-    <div class="orb-sheet" onclick="event.stopPropagation()">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <strong style="font-size:0.96rem;">Быстрый доступ</strong>
-        <button type="button" class="pill" onclick="App.closeOrb()">✕</button>
-      </div>
-      <div class="orb-grid">
-        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('apps')"><span>🔗</span><span>Приложения</span></button>
-        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('ai')"><span>✦</span><span>ИИ-помощник</span></button>
-        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('myday')"><span>☀️</span><span>Добавить задачу</span></button>
-        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('focus')"><span>⏱️</span><span>Фокус-таймер</span></button>
-      </div>
-    </div>
-  </div>
-
   <!-- Floating Spotify Mini-Player Bar -->
   <div class="mini-music" id="miniMusicBar" onclick="App.go('music')">
     <div class="m-art" id="miniMusicArt" style="width:40px;height:40px;">🎵</div>
@@ -431,11 +373,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       <span>Мой день</span>
     </button>
-    <button type="button" id="centerOrbBtn" class="dtab center-orb" onclick="App.toggleOrb()" aria-label="Карманная вселенная">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5.5"/>
-        <ellipse cx="12" cy="12" rx="10.5" ry="3.8" transform="rotate(-22 12 12)"/>
-      </svg>
+    <button type="button" class="dtab center-focus" data-t="focus" onclick="App.go('focus')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <span>Фокус</span>
     </button>
     <button type="button" class="dtab" data-t="music" onclick="App.go('music')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -492,7 +432,38 @@
     } catch (e) {}
 
     let tab = 'home', aiBusy = false, deferredInstallPrompt = null, cachePct = 0, customAudioUrl = '', wakeLock = null, holdTimer = null, holdStart = 0;
-    let pomo = { mins: 50, secLeft: 50 * 60, running: false, minimized: false, timer: null };
+    let pomo = { mins: 50, secLeft: 50 * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null };
+    const LS_FOCUS_SESSION = 'mylife_focus_session_v1';
+    function saveFocusSession() {
+      try {
+        if (pomo.running) {
+          localStorage.setItem(LS_FOCUS_SESSION, JSON.stringify({
+            mins: pomo.mins, secLeft: pomo.secLeft, running: true,
+            paused: pomo.paused, minimized: pomo.minimized,
+            endsAt: pomo.endsAt, startedAt: pomo.startedAt
+          }));
+        } else {
+          localStorage.removeItem(LS_FOCUS_SESSION);
+        }
+      } catch (e) {}
+    }
+    function syncFocusClock() {
+      if (!pomo.running) return;
+      if (!pomo.paused && pomo.endsAt > 0) {
+        pomo.secLeft = Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000));
+      }
+      const str = `${pad2(Math.floor(pomo.secLeft / 60))}:${pad2(pomo.secLeft % 60)}`;
+      const l1 = document.getElementById('lockTimer'); if (l1) l1.textContent = str;
+      const l2 = document.getElementById('miniFocusTime'); if (l2) l2.textContent = str;
+      const l3 = document.getElementById('pomoDig'); if (l3) l3.textContent = str;
+      const pb = document.getElementById('lockPauseBtn'); if (pb) pb.textContent = pomo.paused ? '▶ Продолжить' : '⏸ Пауза';
+      const st = document.getElementById('lockStatusLbl'); if (st) st.textContent = pomo.paused ? '⏸ Пауза' : '⏱️ Фокус идёт';
+      const lw = document.getElementById('lockWord'); if (lw) lw.textContent = pomo.paused ? 'Пауза' : 'Фокус';
+      if (!pomo.paused && pomo.secLeft <= 0) {
+        playVoice('focus_end');
+        App.exitFocusLock(true);
+      }
+    }
     let musicState = {
       query: '',
       searching: false,
@@ -528,26 +499,29 @@
       } catch (e) {}
     }
 
-    /* Audio Engine (Real GTA 6 Overmono MP3 + offline synth fallback) */
+    /* Audio Engine (Focus Music — never overlaps with regular music player) */
     const FocusAudio = (() => {
-      let playing = false;
       return {
         start() {
-          if (playing) return;
+          const mp = document.getElementById('musicPlayerAudio');
+          if (mp && !mp.paused) { try { mp.pause(); musicState.playing = false; updateMiniMusic(); } catch (e) {} }
           const a = document.getElementById('customFocusAudio');
           if (a) {
             if (customAudioUrl && a.src !== customAudioUrl) a.src = customAudioUrl;
-            a.volume = 0.75;
-            a.play().catch(() => {});
-            playing = true;
+            a.volume = 0.72;
+            const p = a.play();
+            if (p && typeof p.then === 'function') p.then(() => updateLockMusicUi()).catch(() => updateLockMusicUi());
           }
         },
         stop() {
-          playing = false;
           const a = document.getElementById('customFocusAudio');
           if (a) { try { a.pause(); } catch (e) {} }
+          updateLockMusicUi();
         },
-        isPlaying: () => playing
+        isPlaying: () => {
+          const a = document.getElementById('customFocusAudio');
+          return Boolean(a && !a.paused && !a.ended);
+        }
       };
     })();
 
@@ -915,21 +889,44 @@
 
     function renderFocus() {
       const el = document.getElementById('p_focus');
+      if (!el) return;
+      if (pomo.running && !pomo.paused && pomo.endsAt > 0) {
+        pomo.secLeft = Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000));
+      }
       const mm = pad2(Math.floor(pomo.secLeft / 60)), ss = pad2(pomo.secLeft % 60);
+      const focusToday = Number((data.focusMinsByDate && data.focusMinsByDate[todayIso()]) || 0);
+      const presets = [15, 25, 45, 50, 60];
+
       el.innerHTML = `
         <div class="card" style="text-align:center;">
-          <div class="kicker" style="margin-bottom:6px;">🔒 ФОКУС + OVERMONO GTA 6</div>
+          <div class="kicker" style="margin-bottom:6px;">⏱️ РЕЖИМ ФОКУСА • СЕГОДНЯ: ${focusToday} МИН</div>
           <div class="pomo-digits" id="pomoDig">${mm}:${ss}</div>
-          <div class="pomo-row" style="margin-bottom:12px;">
-            <button type="button" class="btn" onclick="App.setPomo(25)">25 мин</button>
-            <button type="button" class="btn" onclick="App.setPomo(50)">50 мин</button>
-            <button type="button" class="btn" onclick="App.setPomo(10)">10 мин</button>
-          </div>
-          <div class="pomo-row" style="margin-bottom:12px;">
-            <button type="button" class="btn primary" style="padding:12px 26px;font-size:0.9rem;" onclick="App.startFocusLock(pomo.mins)">🔒 Старт Фокус</button>
-          </div>
+
+          ${pomo.running ? `
+            <div style="font-size:0.8rem;font-weight:700;color:var(--accent);margin-bottom:12px;">
+              ${pomo.paused ? 'Таймер на паузе' : 'Сессия активна — время считается точно даже в фоне'}
+            </div>
+            <div class="pomo-row" style="margin-bottom:10px;">
+              <button type="button" class="btn primary" style="padding:12px 20px;" onclick="App.restoreFocus()">🔒 На весь экран</button>
+              <button type="button" class="btn" style="padding:12px 16px;" onclick="App.toggleFocusPause()">${pomo.paused ? '▶ Продолжить' : '⏸ Пауза'}</button>
+            </div>
+            <div class="pomo-row" style="margin-bottom:10px;">
+              <button type="button" class="btn" onclick="App.addFocusMins(5)">+5 мин</button>
+              <button type="button" class="btn danger" onclick="App.exitFocusLock(false)">⏹ Завершить</button>
+            </div>
+          ` : `
+            <div class="pomo-row" style="margin-bottom:12px;">
+              ${presets.map((m) => `
+                <button type="button" class="btn ${pomo.mins === m ? 'primary' : ''}" onclick="App.setPomo(${m})">${m} мин</button>
+              `).join('')}
+            </div>
+            <div class="pomo-row" style="margin-bottom:12px;">
+              <button type="button" class="btn primary" style="padding:13px 28px;font-size:0.94rem;width:100%;" onclick="App.startFocusLock()">🔒 Старт Фокус (${pomo.mins} мин)</button>
+            </div>
+          `}
+
           <div class="pomo-row">
-            <button type="button" class="btn" onclick="App.toggleFocusMusicPref()">🎵 Музыка: ${data.focusMusicOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
+            <button type="button" class="btn" onclick="App.toggleFocusMusicPref()">🎵 Фон-музыка: ${data.focusMusicOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
             <button type="button" class="btn" onclick="document.getElementById('customAudioInp').click()">📁 Свой MP3</button>
           </div>
         </div>
@@ -1229,63 +1226,7 @@
     async function requestWake() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
     function releaseWake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
 
-    let pocketUniversePromise = null;
-    let prePortalSkipped = false;
-    function loadPocketUniverseLazy() {
-      if (window.PocketUniverse) return Promise.resolve(window.PocketUniverse);
-      if (pocketUniversePromise) return pocketUniversePromise;
-      pocketUniversePromise = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = './pocket_universe.js?v=18';
-        s.async = true;
-        s.onload = () => (window.PocketUniverse ? resolve(window.PocketUniverse) : reject(new Error('No PocketUniverse')));
-        s.onerror = () => { pocketUniversePromise = null; reject(new Error('Load error')); };
-        document.head.appendChild(s);
-      });
-      return pocketUniversePromise;
-    }
-
     window.App = {
-      skipPrePortal: () => {
-        prePortalSkipped = true;
-        document.getElementById('prePortalOverlay')?.classList.remove('open');
-        const pv = document.getElementById('prePortalVideo');
-        if (pv) { try { pv.pause(); } catch (e) {} }
-        if (window.PocketUniverse && typeof window.PocketUniverse.skipVideo === 'function') {
-          window.PocketUniverse.skipVideo();
-        }
-      },
-      toggleOrb: () => {
-        // SYNCHRONOUSLY play 9:16 portal video inside the tap gesture so iOS Safari & Chrome never block it!
-        const ov = document.getElementById('prePortalOverlay');
-        const pv = document.getElementById('prePortalVideo');
-        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        prePortalSkipped = false;
-
-        if (ov && pv && !reduced) {
-          ov.classList.add('open');
-          if (!pv.getAttribute('src')) pv.src = './portal_intro.mp4';
-          try { pv.currentTime = 0; } catch (e) {}
-          const p = pv.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => { ov.classList.remove('open'); prePortalSkipped = true; });
-          }
-        } else {
-          prePortalSkipped = true;
-        }
-
-        loadPocketUniverseLazy().then((pu) => {
-          pu.open({ preVideo: (!prePortalSkipped && pv) ? pv : null, skipVideo: prePortalSkipped });
-        }).catch(() => {
-          ov?.classList.remove('open');
-          alert('Не удалось загрузить «Карманную вселенную»');
-        });
-      },
-      closeOrb: () => {
-        if (window.PocketUniverse) window.PocketUniverse.close();
-        document.getElementById('orbBackdrop')?.classList.remove('open');
-        document.getElementById('centerOrbBtn')?.classList.remove('open');
-      },
       addShortcutPrompt: () => {
         const name = (prompt('Название приложения или сервиса:') || '').trim();
         if (!name) return;
@@ -1314,7 +1255,6 @@
         renderApps();
       },
       go: (t) => {
-        App.closeOrb();
         tab = t;
         if (t === 'ai' && !aiVoiceDone) { aiVoiceDone = true; playVoice('detrayer_ready'); }
         renderAll();
@@ -1591,40 +1531,88 @@
         save(true); renderMore();
       },
       addMoney: () => App.adjustMoney(1),
-      setPomo: (m) => { clearInterval(pomo.timer); pomo = { mins: m, secLeft: m * 60, running: false, minimized: false, timer: null }; renderFocus(); },
+      setPomo: (m) => {
+        const mins = Math.max(1, Math.min(180, Number(m) || 50));
+        clearInterval(pomo.timer);
+        pomo = { mins, secLeft: mins * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null };
+        saveFocusSession();
+        renderFocus();
+      },
       toggleFocusMusicPref: () => { data.focusMusicOn = !data.focusMusicOn; save(false); renderFocus(); },
       toggleFocusMusic: () => { if (FocusAudio.isPlaying()) FocusAudio.stop(); else FocusAudio.start(); updateLockMusicUi(); },
-      startFocusLock: (mins) => {
+      startFocusLock: (minsArg) => {
+        const mins = Math.max(1, Math.min(180, Number(minsArg) || pomo.mins || 50));
         clearInterval(pomo.timer);
-        pomo = { mins: mins || 50, secLeft: (mins || 50) * 60, running: true, minimized: false, timer: null };
+        const now = Date.now();
+        pomo = {
+          mins,
+          secLeft: mins * 60,
+          running: true,
+          paused: false,
+          minimized: false,
+          startedAt: now,
+          endsAt: now + mins * 60 * 1000,
+          timer: null
+        };
+        saveFocusSession();
         document.getElementById('lockOverlay')?.classList.add('open');
         document.getElementById('miniFocusPill')?.classList.remove('show');
-        const fmt = () => `${pad2(Math.floor(pomo.secLeft / 60))}:${pad2(pomo.secLeft % 60)}`;
-        const lt = document.getElementById('lockTimer'); if (lt) lt.textContent = fmt();
+        syncFocusClock();
         playVoice('focus_start');
         if (data.focusMusicOn) FocusAudio.start();
-        updateLockMusicUi(); requestWake();
-        pomo.timer = setInterval(() => {
-          if (pomo.secLeft > 0) {
-            pomo.secLeft--;
-            const str = fmt();
-            const l1 = document.getElementById('lockTimer'); if (l1) l1.textContent = str;
-            const l2 = document.getElementById('miniFocusTime'); if (l2) l2.textContent = str;
-            const l3 = document.getElementById('pomoDig'); if (l3) l3.textContent = str;
-          } else { playVoice('focus_end'); App.exitFocusLock(); }
-        }, 1000);
+        updateLockMusicUi();
+        requestWake();
+        pomo.timer = setInterval(syncFocusClock, 250);
+        if (tab === 'focus') renderFocus();
+      },
+      toggleFocusPause: () => {
+        if (!pomo.running) return;
+        if (pomo.paused) {
+          pomo.paused = false;
+          pomo.endsAt = Date.now() + pomo.secLeft * 1000;
+          if (data.focusMusicOn) FocusAudio.start();
+          requestWake();
+        } else {
+          syncFocusClock();
+          pomo.paused = true;
+          pomo.endsAt = 0;
+          FocusAudio.stop();
+          releaseWake();
+        }
+        saveFocusSession();
+        syncFocusClock();
+        if (tab === 'focus') renderFocus();
+      },
+      addFocusMins: (delta) => {
+        if (!pomo.running) return;
+        const addSec = (Number(delta) || 5) * 60;
+        pomo.mins += (Number(delta) || 5);
+        pomo.secLeft += addSec;
+        if (!pomo.paused && pomo.endsAt > 0) pomo.endsAt += addSec * 1000;
+        saveFocusSession();
+        syncFocusClock();
       },
       minimizeFocus: () => {
+        if (!pomo.running) return;
         pomo.minimized = true;
+        saveFocusSession();
         document.getElementById('lockOverlay')?.classList.remove('open');
         document.getElementById('miniFocusPill')?.classList.add('show');
+        syncFocusClock();
+        if (tab === 'focus') renderFocus();
       },
       restoreFocus: () => {
+        if (!pomo.running) return;
         pomo.minimized = false;
+        saveFocusSession();
         document.getElementById('miniFocusPill')?.classList.remove('show');
         document.getElementById('lockOverlay')?.classList.add('open');
+        syncFocusClock();
       },
-      exitFocusLock: () => {
+      exitFocusLock: (finishedNaturally) => {
+        if (pomo.running && !pomo.paused && pomo.endsAt > 0) {
+          pomo.secLeft = Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000));
+        }
         const elapsedMins = Math.floor(((pomo.mins * 60) - pomo.secLeft) / 60);
         if (elapsedMins >= 1) {
           const iso = todayIso();
@@ -1632,8 +1620,12 @@
           data.focusMinsByDate[iso] = Number(data.focusMinsByDate[iso] || 0) + elapsedMins;
           save(true);
         }
-        clearInterval(pomo.timer); pomo.running = false; pomo.minimized = false;
-        FocusAudio.stop(); releaseWake();
+        clearInterval(pomo.timer);
+        const savedMins = pomo.mins || 50;
+        pomo = { mins: savedMins, secLeft: savedMins * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null };
+        saveFocusSession();
+        FocusAudio.stop();
+        releaseWake();
         document.getElementById('lockOverlay')?.classList.remove('open');
         document.getElementById('miniFocusPill')?.classList.remove('show');
         renderAll();
@@ -1641,10 +1633,10 @@
       startHoldExit: () => {
         holdStart = Date.now(); clearInterval(holdTimer);
         holdTimer = setInterval(() => {
-          const p = Math.min(100, ((Date.now() - holdStart) / 3000) * 100);
+          const p = Math.min(100, ((Date.now() - holdStart) / 2000) * 100);
           const f = document.getElementById('holdFill'); if (f) f.style.width = p + '%';
-          if (p >= 100) { clearInterval(holdTimer); if (f) f.style.width = '0%'; App.exitFocusLock(); }
-        }, 50);
+          if (p >= 100) { clearInterval(holdTimer); if (f) f.style.width = '0%'; App.exitFocusLock(false); }
+        }, 40);
       },
       cancelHoldExit: () => { clearInterval(holdTimer); const f = document.getElementById('holdFill'); if (f) f.style.width = '0%'; },
       quickAskHome: () => {
@@ -1724,13 +1716,36 @@
       if (aBlob) customAudioUrl = URL.createObjectURL(aBlob);
     })();
 
-    // Auto-resume custom video wallpaper immediately whenever phone wakes up / unlocks screen!
+    // Auto-resume custom video wallpaper AND resync Focus timer accurately on wake!
     function resumeBgOnWake() {
       if (!document.hidden && data.videoOn && customBgType === 'video') {
         const vid = document.getElementById('bgVideo');
         if (vid && vid.paused) vid.play().catch(() => {});
       }
+      if (pomo.running) {
+        syncFocusClock();
+        if (!pomo.paused) requestWake();
+      }
     }
+    // Restore active Focus session if the app reloaded while Focus was running!
+    try {
+      const savedF = JSON.parse(localStorage.getItem(LS_FOCUS_SESSION) || 'null');
+      if (savedF && savedF.running) {
+        pomo = Object.assign(pomo, savedF, { timer: null });
+        if (!pomo.paused && pomo.endsAt > 0) {
+          pomo.secLeft = Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000));
+        }
+        if (pomo.secLeft > 0) {
+          pomo.timer = setInterval(syncFocusClock, 250);
+          if (pomo.minimized) document.getElementById('miniFocusPill')?.classList.add('show');
+          else document.getElementById('lockOverlay')?.classList.add('open');
+          syncFocusClock();
+        } else {
+          localStorage.removeItem(LS_FOCUS_SESSION);
+          pomo.running = false;
+        }
+      }
+    } catch (e) {}
     document.addEventListener('visibilitychange', resumeBgOnWake);
     window.addEventListener('pageshow', resumeBgOnWake);
     window.addEventListener('focus', resumeBgOnWake);
