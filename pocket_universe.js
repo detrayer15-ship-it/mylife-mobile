@@ -1,11 +1,14 @@
 /* ============================================================================
- * 🌍 MY LIFE — КОСМИЧЕСКИЙ ПОРТАЛ 9:16 + ЖИВАЯ ВРАЩАЮЩАЯСЯ ЗЕМЛЯ И ПРИЛОЖЕНИЯ
- * - 100% ленивая загрузка: видео и фото подгружаются только после нажатия на кружок.
- * - Этап 1: полноэкранное 9:16 видео-прибытие через портал (portal_intro.mp4) с кнопкой «Пропустить».
- * - Этап 2: бесшовный переход в оживлённое фото Земли (portal_earth.jpg) с реальным
- *   плавным 3D-вращением, золотым рассветом, инерцией от пальца и живыми звёздами.
- * - Этап 3: парящая полупрозрачная панель со всеми приложениями My Life, счётчиком +1 есеп,
- *   музыкой, мини-игрой «Кольца», режимом «Дыхание 4-4-4», звездопадом и сменой освещения.
+ * 🌍 MY LIFE — КОСМИЧЕСКИЙ ПОРТАЛ 9:16 + НАСТОЯЩАЯ 3D WEBGL ЗЕМЛЯ И ПРИЛОЖЕНИЯ
+ * - 100% ленивая загрузка: запускается только после нажатия на центральный кружок.
+ * - Синхронный старт 9:16 видео на iOS/Android прямо в обработчике тапа.
+ * - Бесшовный переход в настоящий GPU-шейдер 3D-Земли (WebGL 1.0, 1024x512 Blue Marble):
+ *   • Настоящее 3D-вращение пальцем во все стороны (360°) с плавной инерцией
+ *   • Блики солнца на океанах, облака, голубая атмосфера и золотой рассвет справа
+ *   • Ночные огни городов на теневой стороне и полярное сияние
+ *   • Кнопка «🇰🇿 Казахстан» — плавный поворот глобуса к Петропавловску
+ * - Парящая панель всех приложений My Life, живой счётчик +1 есеп (из 45), музыка,
+ *   мини-игра «Проведи спутник через кольцо», «Дыхание 4-4-4» и звездопад.
  * ============================================================================ */
 (function () {
   'use strict';
@@ -14,11 +17,150 @@
   const LS_SHORTCUTS = 'mylife_app_shortcuts_v1';
 
   const LIGHTING_MODES = [
-    { id: 'sunrise', label: 'Рассвет', rim: 'rgba(253, 186, 116, 0.92)', atmo: 'rgba(56, 189, 248, 0.55)', nightAlpha: 0.72, aurora: false },
-    { id: 'night', label: 'Ночь и огни', rim: 'rgba(96, 165, 250, 0.75)', atmo: 'rgba(59, 130, 246, 0.45)', nightAlpha: 0.86, aurora: false },
-    { id: 'aurora', label: 'Сияние', rim: 'rgba(52, 211, 153, 0.85)', atmo: 'rgba(45, 212, 191, 0.58)', nightAlpha: 0.76, aurora: true }
+    { id: 'sunrise', label: 'Рассвет', modeNum: 0, rimCss: 'rgba(253,186,116,0.9)' },
+    { id: 'night',   label: 'Ночь и огни', modeNum: 1, rimCss: 'rgba(96,165,250,0.85)' },
+    { id: 'aurora',  label: 'Сияние', modeNum: 2, rimCss: 'rgba(52,211,153,0.9)' }
   ];
 
+  // Vertex & Fragment shaders for GPU-raytraced photorealistic 3D Earth Sphere
+  const VERT_SRC = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+  const FRAG_SRC = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uEarthTex;
+    uniform vec2 uRes;
+    uniform vec2 uCenter;
+    uniform float uRadius;
+    uniform float uRotY;
+    uniform float uRotX;
+    uniform float uTime;
+    uniform float uMode; // 0 = sunrise, 1 = night, 2 = aurora
+    uniform float uTexReady;
+
+    const float PI = 3.14159265359;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    void main() {
+      vec2 fragPx = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
+      vec2 d = (fragPx - uCenter) / max(1.0, uRadius);
+      float r2 = dot(d, d);
+
+      // Outer atmospheric halo outside the sphere
+      if (r2 > 1.0) {
+        float dist = sqrt(r2) - 1.0;
+        if (dist > 0.45) discard;
+        float halo = exp(-dist * 7.2) * 0.62;
+        vec3 atmoCol = uMode > 1.5
+          ? vec3(0.18, 0.85, 0.72)
+          : (uMode > 0.5 ? vec3(0.22, 0.48, 0.96) : vec3(0.24, 0.66, 1.0));
+
+        // Signature golden sunrise flare on the right limb (matching user photo)
+        float rightSide = smoothstep(0.55, 1.0, d.x / max(0.001, sqrt(r2))) * exp(-abs(d.y - 0.05) * 4.5);
+        float flare = exp(-dist * 9.5) * rightSide * (uMode > 0.5 ? 0.35 : 0.95);
+        vec3 flareCol = uMode > 1.5 ? vec3(0.32, 0.96, 0.78) : vec3(1.0, 0.76, 0.45);
+
+        vec3 col = atmoCol * halo + flareCol * flare;
+        float a = clamp(halo + flare, 0.0, 1.0);
+        gl_FragColor = vec4(col, a);
+        return;
+      }
+
+      // True 3D unit sphere normal
+      float nz = sqrt(max(0.0, 1.0 - r2));
+      vec3 N = vec3(d.x, -d.y, nz);
+
+      // Rotate around X (vertical tilt) then Y (planetary spin)
+      float cx = cos(uRotX), sx = sin(uRotX);
+      vec3 n1 = vec3(N.x, N.y * cx - N.z * sx, N.y * sx + N.z * cx);
+      float cy = cos(uRotY), sy = sin(uRotY);
+      vec3 rotN = vec3(n1.x * cy + n1.z * sy, n1.y, -n1.x * sy + n1.z * cy);
+
+      // Exact spherical equirectangular coordinates (seamless 360 deg wrap)
+      float lon = atan(rotN.x, rotN.z); // -PI..PI
+      float lat = asin(clamp(rotN.y, -1.0, 1.0)); // -PI/2..PI/2
+      float u = fract(0.5 + lon / (2.0 * PI));
+      float v = clamp(0.5 - lat / PI, 0.002, 0.998);
+
+      vec3 albedo;
+      if (uTexReady > 0.5) {
+        albedo = texture2D(uEarthTex, vec2(u, v)).rgb;
+        // Subtle drifting translucent cloud whisper layer
+        float cu = fract(u + uTime * 0.0035);
+        vec3 cSamp = texture2D(uEarthTex, vec2(cu, v)).rgb;
+        float cloudMask = smoothstep(0.68, 0.92, min(cSamp.r, min(cSamp.g, cSamp.b)));
+        albedo = mix(albedo, vec3(0.97, 0.98, 1.0), cloudMask * 0.22);
+      } else {
+        // Clean ocean-blue fallback while texture finishes decoding (<80ms)
+        albedo = mix(vec3(0.07, 0.22, 0.58), vec3(0.16, 0.48, 0.85), nz);
+      }
+
+      // Directional sunlight (matches user's Earth photo: lit upper-left, dark right crescent)
+      vec3 sunDir = normalize(uMode > 0.5 && uMode < 1.5
+        ? vec3(-0.78, 0.20, 0.58)
+        : vec3(-0.56, 0.26, 0.78));
+      float ndotl = dot(N, sunDir);
+      float dayFactor = smoothstep(-0.14, 0.34, ndotl);
+
+      // Ocean detection for realistic sunlit specular glint
+      float isOcean = smoothstep(0.03, 0.14, albedo.b - max(albedo.r, albedo.g) * 0.92);
+      vec3 H = normalize(sunDir + vec3(0.0, 0.0, 1.0));
+      float spec = pow(max(0.0, dot(N, H)), 38.0) * isOcean * dayFactor * 0.48;
+
+      // Day & Night base illumination
+      float ambient = uMode > 0.5 && uMode < 1.5 ? 0.035 : 0.065;
+      vec3 dayCol = albedo * (ambient + dayFactor * 1.12) + vec3(0.85, 0.94, 1.0) * spec;
+
+      // Warm twilight band right along the day/night terminator
+      float twilight = exp(-pow((ndotl + 0.02) * 7.0, 2.0));
+      dayCol += vec3(0.95, 0.46, 0.18) * twilight * 0.16;
+
+      // Twinkling golden city lights on the dark night hemisphere (land areas only!)
+      float nightMask = smoothstep(0.08, -0.22, ndotl);
+      float isLand = (1.0 - isOcean) * smoothstep(0.18, 0.55, 1.0 - abs(rotN.y));
+      vec2 grid = floor(vec2(u * 210.0, v * 105.0));
+      float cityRnd = hash21(grid);
+      float citySpark = step(0.90, cityRnd) * (0.65 + 0.35 * sin(uTime * 2.4 + cityRnd * 40.0));
+      float cityBoost = (uMode > 0.5 && uMode < 1.5) ? 1.55 : 0.85;
+      dayCol += vec3(1.0, 0.82, 0.42) * citySpark * isLand * nightMask * cityBoost;
+
+      // Polar Aurora Borealis ribbon in mode 2
+      if (uMode > 1.5) {
+        float polarBand = exp(-pow((rotN.y - 0.82) * 9.0, 2.0));
+        float wave = 0.5 + 0.5 * sin(lon * 5.0 + uTime * 1.8 + sin(lon * 2.0) * 2.0);
+        vec3 aurCol = mix(vec3(0.12, 0.96, 0.62), vec3(0.28, 0.72, 1.0), wave);
+        dayCol += aurCol * polarBand * wave * 0.78;
+      }
+
+      // Rayleigh blue Fresnel atmospheric rim
+      float fresnel = pow(1.0 - nz, 3.0);
+      vec3 rimCol = uMode > 1.5 ? vec3(0.26, 0.92, 0.78) : vec3(0.32, 0.72, 1.0);
+      dayCol += rimCol * fresnel * (0.48 + dayFactor * 0.48);
+
+      // Right-limb golden sunrise edge highlight (matching user photo)
+      float rightEdge = smoothstep(0.74, 0.99, d.x) * exp(-abs(d.y - 0.05) * 4.5) * pow(1.0 - nz, 1.8);
+      vec3 sunRimCol = uMode > 1.5 ? vec3(0.35, 0.98, 0.82) : vec3(1.0, 0.82, 0.52);
+      dayCol += sunRimCol * rightEdge * (uMode > 0.5 ? 0.5 : 1.15);
+
+      // Soft anti-aliased edge
+      float edgeAA = smoothstep(1.0, 0.982, sqrt(r2));
+      gl_FragColor = vec4(dayCol, edgeAA);
+    }
+  `;
+
+  // State
   let isOpen = false;
   let phase = 'idle'; // 'idle' | 'video' | 'earth'
   let subMode = 'hub'; // 'hub' | 'game' | 'breath'
@@ -28,61 +170,45 @@
 
   let rafId = 0;
   let lastTs = 0;
-  let canvas = null;
-  let ctx = null;
+  let clockTimer = null;
+
   let width = 390;
   let height = 693;
   let dpr = 1;
 
-  // Assets (loaded lazily on first open)
-  let earthImg = null;
-  let earthImgReady = false;
-  let nebulaBgCanvas = null;
-  let earthTexCanvas = null;
-  let videoSrcAttached = false;
+  // Canvases & WebGL
+  let bgCanvas = null, bgCtx = null;
+  let glCanvas = null, gl = null, glProg = null, glLoc = null, glTex = null;
+  let gameCanvas = null, gameCtx = null;
+  let texReady = false;
+  let earthTexLoaded = false;
+  let nebulaImg = null, nebulaBgCanvas = null;
 
-  // Living Earth rotation physics
-  let rotY = 0;
-  let rotX = 0;
-  let velY = 0.0022;
+  // 3D Globe Rotation (starts facing Americas to match final video frame!)
+  let rotY = -1.62;
+  let rotX = 0.24;
+  let velY = 0.0024;
   let velX = 0;
-  let cloudOffset = 0;
-  let satOrbitAngle = 0.4;
+  let targetRotY = null;
+  let targetRotX = null;
+  let kzBeaconAlpha = 0;
+
   let dragging = false;
   let pointerMoved = false;
-  let pointerStartX = 0;
-  let pointerStartY = 0;
-  let lastPointerX = 0;
-  let lastPointerY = 0;
+  let pointerStartX = 0, pointerStartY = 0;
+  let lastPointerX = 0, lastPointerY = 0;
 
-  // Stars, pulses, meteors, city lights
-  let stars = [];
-  let litStarIds = [];
-  let pulses = [];
-  let meteors = [];
-  let cityLights = [];
-  let soundOn = true;
-  let audioCtx = null;
-
-  // Breathing 4-4-4 mode
+  // Particles & Audio
+  let stars = [], litStarIds = [], pulses = [], meteors = [];
+  let satOrbitAngle = 0.4;
+  let soundOn = true, audioCtx = null;
   let breathElapsed = 0;
 
-  // Mini-game: «Проведи спутник через кольцо»
+  // Mini-game state
   let game = {
-    over: false,
-    score: 0,
-    streak: 0,
-    lives: 3,
-    best: 0,
-    satX: 0,
-    satY: 0,
-    targetX: 0,
-    targetY: 0,
-    trail: [],
-    rings: [],
-    spawnTimer: 0,
-    bannerText: '',
-    bannerAlpha: 0
+    over: false, score: 0, streak: 0, lives: 3, best: 0,
+    satX: 0, satY: -0.1, targetX: 0, targetY: -0.1,
+    trail: [], rings: [], spawnTimer: 0, bannerText: '', bannerAlpha: 0
   };
   try { game.best = Math.max(0, Number(localStorage.getItem(LS_BEST)) || 0); } catch (e) {}
 
@@ -107,7 +233,7 @@
       const gain = audioCtx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.09, audioCtx.currentTime + (dur || 0.18));
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.08, audioCtx.currentTime + (dur || 0.18));
       gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + (dur || 0.22));
       osc.connect(gain);
@@ -117,76 +243,111 @@
     } catch (e) {}
   }
 
-  /* ---------------- Lazy Image Preparation (Extract Earth & Nebula) ---------------- */
-  function loadEarthImageLazy() {
-    if (earthImg) return;
-    earthImg = new Image();
-    earthImg.crossOrigin = 'anonymous';
-    earthImg.onload = () => {
-      earthImgReady = true;
-      buildOffscreenTextures(earthImg);
-    };
-    earthImg.src = './portal_earth.jpg';
+  /* ---------------- WebGL Initialization ---------------- */
+  function initWebGL() {
+    if (!glCanvas || gl) return Boolean(gl);
+    try {
+      gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false })
+        || glCanvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+      if (!gl) return false;
+
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.error('PU Shader error:', gl.getShaderInfoLog(sh));
+          return null;
+        }
+        return sh;
+      };
+      const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+      const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+      if (!vs || !fs) { gl = null; return false; }
+
+      glProg = gl.createProgram();
+      gl.attachShader(glProg, vs);
+      gl.attachShader(glProg, fs);
+      gl.linkProgram(glProg);
+      if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) {
+        gl = null; return false;
+      }
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(glProg, 'aPos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      glLoc = {
+        uEarthTex: gl.getUniformLocation(glProg, 'uEarthTex'),
+        uRes: gl.getUniformLocation(glProg, 'uRes'),
+        uCenter: gl.getUniformLocation(glProg, 'uCenter'),
+        uRadius: gl.getUniformLocation(glProg, 'uRadius'),
+        uRotY: gl.getUniformLocation(glProg, 'uRotY'),
+        uRotX: gl.getUniformLocation(glProg, 'uRotX'),
+        uTime: gl.getUniformLocation(glProg, 'uTime'),
+        uMode: gl.getUniformLocation(glProg, 'uMode'),
+        uTexReady: gl.getUniformLocation(glProg, 'uTexReady')
+      };
+
+      // Placeholder 1x1 texture
+      glTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, glTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([25, 75, 165, 255]));
+      return true;
+    } catch (e) {
+      gl = null;
+      return false;
+    }
   }
 
-  function buildOffscreenTextures(img) {
-    const iw = img.naturalWidth || 726;
-    const ih = img.naturalHeight || 384;
-    // Crop tiny bottom artifact bar (~14px on 384px image)
-    const usableH = Math.max(100, ih - Math.round(ih * 0.04));
+  function loadAssetsLazy() {
+    // 1. Load 1024x512 Power-of-Two NASA Blue Marble Earth texture for WebGL
+    if (!earthTexLoaded) {
+      earthTexLoaded = true;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (gl && glTex) {
+          gl.bindTexture(gl.TEXTURE_2D, glTex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          texReady = true;
+        }
+      };
+      img.src = './earth_texture_1k.jpg?v=17';
+    }
 
-    // 1. Deep space nebula background (center darkened softly so our spinning globe sits seamlessly)
-    const bg = document.createElement('canvas');
-    bg.width = iw;
-    bg.height = usableH;
-    const bctx = bg.getContext('2d');
-    bctx.drawImage(img, 0, 0, iw, usableH, 0, 0, iw, usableH);
-    const maskGrad = bctx.createRadialGradient(iw * 0.5, usableH * 0.52, usableH * 0.12, iw * 0.5, usableH * 0.52, usableH * 0.49);
-    maskGrad.addColorStop(0, 'rgba(5, 9, 20, 0.98)');
-    maskGrad.addColorStop(0.76, 'rgba(5, 9, 20, 0.95)');
-    maskGrad.addColorStop(1, 'rgba(5, 9, 20, 0)');
-    bctx.fillStyle = maskGrad;
-    bctx.beginPath();
-    bctx.arc(iw * 0.5, usableH * 0.52, usableH * 0.49, 0, Math.PI * 2);
-    bctx.fill();
-    nebulaBgCanvas = bg;
-
-    // 2. Seamless 2x mirrored cylindrical Earth globe texture from the uploaded Earth sphere
-    const earthCx = iw * 0.50;
-    const earthCy = ih * 0.52;
-    const earthR = ih * 0.385;
-    const sq = 384;
-    const tex = document.createElement('canvas');
-    tex.width = sq * 2;
-    tex.height = sq;
-    const tctx = tex.getContext('2d');
-
-    // Left half: original sunlit Earth crop
-    tctx.drawImage(
-      img,
-      earthCx - earthR, earthCy - earthR, earthR * 2, earthR * 2,
-      0, 0, sq, sq
-    );
-    // Right half: horizontally mirrored Earth crop for a seamless continuous wrap!
-    tctx.save();
-    tctx.translate(sq * 2, 0);
-    tctx.scale(-1, 1);
-    tctx.drawImage(
-      img,
-      earthCx - earthR, earthCy - earthR, earthR * 2, earthR * 2,
-      0, 0, sq, sq
-    );
-    tctx.restore();
-
-    // Softly blend the seam at x = sq so wrap is completely invisible
-    const seamGrad = tctx.createLinearGradient(sq - 28, 0, sq + 28, 0);
-    seamGrad.addColorStop(0, 'rgba(29, 78, 216, 0)');
-    seamGrad.addColorStop(0.5, 'rgba(186, 230, 253, 0.24)');
-    seamGrad.addColorStop(1, 'rgba(29, 78, 216, 0)');
-    tctx.fillStyle = seamGrad;
-    tctx.fillRect(sq - 28, 0, 56, sq);
-
-    earthTexCanvas = tex;
+    // 2. Load user's uploaded deep-space nebula photo (portal_earth.jpg) cleanly masked for background
+    if (!nebulaImg) {
+      nebulaImg = new Image();
+      nebulaImg.crossOrigin = 'anonymous';
+      nebulaImg.onload = () => {
+        const iw = nebulaImg.naturalWidth || 726;
+        const ih = nebulaImg.naturalHeight || 384;
+        const usableH = Math.max(120, ih - Math.round(ih * 0.045));
+        const bg = document.createElement('canvas');
+        bg.width = iw; bg.height = usableH;
+        const bctx = bg.getContext('2d');
+        bctx.drawImage(nebulaImg, 0, 0, iw, usableH, 0, 0, iw, usableH);
+        const mask = bctx.createRadialGradient(iw * 0.5, usableH * 0.52, usableH * 0.08, iw * 0.5, usableH * 0.52, usableH * 0.48);
+        mask.addColorStop(0, 'rgba(4, 8, 20, 0.98)');
+        mask.addColorStop(0.75, 'rgba(4, 8, 20, 0.94)');
+        mask.addColorStop(1, 'rgba(4, 8, 20, 0)');
+        bctx.fillStyle = mask;
+        bctx.beginPath();
+        bctx.arc(iw * 0.5, usableH * 0.52, usableH * 0.48, 0, Math.PI * 2);
+        bctx.fill();
+        nebulaBgCanvas = bg;
+      };
+      nebulaImg.src = './portal_earth.jpg';
+    }
   }
 
   function initParticles() {
@@ -196,20 +357,10 @@
         id: i,
         nx: Math.random(),
         ny: Math.random(),
-        z: 0.35 + Math.random() * 0.65,
         size: 0.9 + Math.random() * 1.9,
         phase: Math.random() * Math.PI * 2,
-        hue: [195, 215, 260, 45][i % 4],
+        hue: [195, 215, 265, 45][i % 4],
         lit: false
-      });
-    }
-    cityLights = [];
-    for (let i = 0; i < 36; i++) {
-      cityLights.push({
-        lon: Math.random() * Math.PI * 2,
-        lat: (Math.random() - 0.5) * 1.15,
-        size: 0.9 + Math.random() * 1.3,
-        twinkle: Math.random() * Math.PI * 2
       });
     }
     litStarIds = [];
@@ -217,29 +368,26 @@
     meteors = [];
   }
 
-  /* ---------------- Bridge Helpers (Works on BOTH Phone Cloud PWA & Desktop) ---------------- */
+  /* ---------------- Bridge Helpers (Phone PWA + Desktop) ---------------- */
   function getTodayMathSummary() {
-    // Check Desktop MathPrepStorage first
     if (window.MathPrepStorage && typeof window.MathPrepStorage.getDailyStats === 'function') {
       const d = window.MathPrepStorage.getDailyStats('sary_kitap');
-      return { done: d.todayDone, goal: d.dailyGoal, mode: 'desktop' };
+      return { done: d.todayDone, goal: d.dailyGoal };
     }
-    // Phone Cloud PWA localStorage (`mylife_cloud_studio3_v3`)
     try {
       const raw = localStorage.getItem('mylife_cloud_studio3_v3');
       if (raw) {
         const d = JSON.parse(raw);
         const today = new Date().toISOString().slice(0, 10);
         const todayCount = (d.mathTodayDate === today) ? (Number(d.mathTodayDone) || 0) : 0;
-        return { done: todayCount, goal: 45, total: Number(d.mathDone) || 0, mode: 'mobile' };
+        return { done: todayCount, goal: 45 };
       }
     } catch (e) {}
-    return { done: 0, goal: 45, mode: 'none' };
+    return { done: 0, goal: 45 };
   }
 
   function quickAddMathOne() {
     if (window.App && typeof window.App.addMath === 'function') {
-      // Also bump today's counter in mobile storage
       try {
         const raw = localStorage.getItem('mylife_cloud_studio3_v3');
         if (raw) {
@@ -251,14 +399,12 @@
         }
       } catch (e) {}
       window.App.addMath(1);
-    } else if (window.switchSection) {
+    } else if (typeof window.switchSection === 'function') {
       close();
       window.switchSection('math-prep-block');
       return;
     }
-    const cx = width * 0.5;
-    const cy = getEarthCenterY();
-    pulses.push({ x: cx, y: cy, r: getEarthRadius() * 0.85, maxR: getEarthRadius() * 1.6, alpha: 0.9, color: 'rgba(52, 211, 153, 0.9)' });
+    pulses.push({ x: width * 0.5, y: getEarthCenterY(), r: getEarthRadius() * 0.85, maxR: getEarthRadius() * 1.6, alpha: 0.92, color: 'rgba(52, 211, 153, 0.92)' });
     playChime(659.25, 0.18);
     refreshDockStats();
   }
@@ -276,32 +422,12 @@
   function openSectionFromPortal(kind) {
     close();
     if (window.App && typeof window.App.go === 'function') {
-      const map = {
-        myday: 'myday',
-        calendar: 'more',
-        ai: 'ai',
-        focus: 'focus',
-        math: 'more',
-        errors: 'more',
-        finance: 'more',
-        apps: 'apps',
-        music: 'music'
-      };
+      const map = { myday: 'myday', calendar: 'more', ai: 'ai', focus: 'focus', math: 'more', errors: 'more', finance: 'more', apps: 'apps', music: 'music' };
       window.App.go(map[kind] || 'home');
       return;
     }
     if (typeof window.switchSection === 'function') {
-      const map = {
-        myday: 'my-day-block',
-        calendar: 'calendar-block',
-        ai: 'chatgpt-block',
-        focus: 'my-day-block',
-        math: 'math-prep-block',
-        errors: 'error-bank-block',
-        finance: 'finance-goals-block',
-        apps: 'apps-hub-block',
-        music: 'home-block'
-      };
+      const map = { myday: 'my-day-block', calendar: 'calendar-block', ai: 'chatgpt-block', focus: 'my-day-block', math: 'math-prep-block', errors: 'error-bank-block', finance: 'finance-goals-block', apps: 'apps-hub-block', music: 'home-block' };
       window.switchSection(map[kind] || 'home-block');
     }
   }
@@ -335,19 +461,17 @@
     st.textContent = `
       .pu-backdrop {
         position: fixed; inset: 0; z-index: 295000;
-        background: #030612;
+        background: #020510;
         display: flex; align-items: center; justify-content: center;
         opacity: 0; pointer-events: none;
         transition: opacity 220ms ease;
       }
       .pu-backdrop.open { opacity: 1; pointer-events: auto; }
       .pu-frame {
-        position: relative;
-        width: 100%; height: 100%;
-        background: #040816;
-        overflow: hidden;
-        transform: scale(0.95); opacity: 0;
-        transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease;
+        position: relative; width: 100%; height: 100%;
+        background: #030714; overflow: hidden;
+        transform: scale(0.96); opacity: 0;
+        transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease;
       }
       .pu-backdrop.open .pu-frame { transform: scale(1); opacity: 1; }
       @media (min-width: 640px) {
@@ -361,12 +485,12 @@
         }
       }
 
-      /* Phase 1: Full 9:16 Intro Portal Video */
+      /* Fullscreen 9:16 Intro Video Layer */
       .pu-video-layer {
-        position: absolute; inset: 0; z-index: 30;
+        position: absolute; inset: 0; z-index: 40;
         background: #020510;
         opacity: 1; pointer-events: auto;
-        transition: opacity 420ms ease;
+        transition: opacity 460ms ease;
       }
       .pu-video-layer.hidden { opacity: 0; pointer-events: none; }
       .pu-intro-video {
@@ -375,29 +499,28 @@
         display: block;
       }
       .pu-skip-btn {
-        position: absolute;
-        right: 16px;
+        position: absolute; right: 16px;
         bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-        z-index: 35;
-        min-height: 40px; padding: 0 16px; border-radius: 999px;
-        background: rgba(8, 14, 30, 0.62);
-        border: 1px solid rgba(186, 230, 253, 0.34);
-        color: #f8fafc; font-family: inherit; font-size: 0.82rem; font-weight: 700;
+        z-index: 45; min-height: 42px; padding: 0 18px; border-radius: 999px;
+        background: rgba(8, 14, 30, 0.64);
+        border: 1px solid rgba(186, 230, 253, 0.36);
+        color: #f8fafc; font-family: inherit; font-size: 0.84rem; font-weight: 700;
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         cursor: pointer;
       }
 
-      /* Phase 2: Living Earth Canvas */
-      .pu-canvas {
-        position: absolute; inset: 0; z-index: 10;
-        width: 100%; height: 100%; display: block;
-        touch-action: none; user-select: none; cursor: grab;
+      /* Stacked 3D Canvases */
+      .pu-layer-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%; display: block;
       }
-      .pu-canvas:active { cursor: grabbing; }
+      #puBgCanvas   { z-index: 5; pointer-events: none; }
+      #puWebglCanvas { z-index: 10; pointer-events: none; }
+      #puGameCanvas  { z-index: 15; touch-action: none; user-select: none; cursor: grab; }
+      #puGameCanvas:active { cursor: grabbing; }
 
-      /* Phase 3: Floating Glass Top Bar & Bottom App Orbit */
+      /* Floating Glass UI */
       .pu-ui-layer {
-        position: absolute; inset: 0; z-index: 20;
+        position: absolute; inset: 0; z-index: 25;
         display: flex; flex-direction: column; justify-content: space-between;
         padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
         pointer-events: none;
@@ -406,121 +529,91 @@
       }
       .pu-ui-layer.visible { opacity: 1; transform: translateY(0); }
 
-      .pu-top {
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        pointer-events: auto;
-      }
+      .pu-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: auto; }
       .pu-clock-pill {
-        display: flex; flex-direction: column;
-        padding: 7px 12px; border-radius: 14px;
-        background: rgba(7, 13, 30, 0.54);
-        border: 1px solid rgba(186, 230, 253, 0.18);
-        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        display: flex; flex-direction: column; padding: 7px 12px; border-radius: 14px;
+        background: rgba(7, 13, 30, 0.56); border: 1px solid rgba(186, 230, 253, 0.2);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer;
       }
-      .pu-clock-t { font-size: 1.05rem; font-weight: 900; color: #f8fafc; line-height: 1.05; font-variant-numeric: tabular-nums; }
-      .pu-clock-s { font-size: 0.68rem; font-weight: 700; color: #93c5fd; margin-top: 2px; }
+      .pu-clock-t { font-size: 1.06rem; font-weight: 900; color: #f8fafc; line-height: 1.05; font-variant-numeric: tabular-nums; }
+      .pu-clock-s { font-size: 0.7rem; font-weight: 700; color: #93c5fd; margin-top: 2px; }
 
       .pu-top-btns { display: flex; align-items: center; gap: 6px; }
       .pu-ico-btn {
         width: 40px; height: 40px; border-radius: 12px;
-        border: 1px solid rgba(186, 230, 253, 0.22);
-        background: rgba(7, 13, 30, 0.56); color: #f8fafc;
-        font-size: 0.95rem; cursor: pointer;
-        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid rgba(186, 230, 253, 0.24);
+        background: rgba(7, 13, 30, 0.58); color: #f8fafc; font-size: 0.96rem;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
         backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
         transition: transform 160ms ease, background-color 160ms ease;
       }
       .pu-ico-btn:active { transform: scale(0.92); }
-      .pu-ico-btn.active { background: rgba(59, 130, 246, 0.55); border-color: rgba(147, 197, 253, 0.6); }
+      .pu-ico-btn.active { background: rgba(59, 130, 246, 0.55); border-color: rgba(147, 197, 253, 0.65); }
 
-      /* Center Breathing / Game HUD Pill (does not block Earth) */
       .pu-mid-hud {
-        align-self: center;
-        padding: 6px 14px; border-radius: 999px;
-        background: rgba(7, 13, 30, 0.62);
-        border: 1px solid rgba(147, 197, 253, 0.3);
+        align-self: center; padding: 6px 14px; border-radius: 999px;
+        background: rgba(7, 13, 30, 0.66); border: 1px solid rgba(147, 197, 253, 0.34);
         color: #f8fafc; font-size: 0.78rem; font-weight: 800;
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         opacity: 0; transition: opacity 200ms ease;
       }
       .pu-mid-hud.show { opacity: 1; }
 
-      /* Bottom Floating Glass App Dock */
       .pu-dock-wrap {
-        display: flex; flex-direction: column; gap: 9px;
-        pointer-events: auto;
+        display: flex; flex-direction: column; gap: 8px; pointer-events: auto;
         transition: opacity 220ms ease, transform 220ms ease;
       }
       .pu-frame.clean-space .pu-dock-wrap { opacity: 0; transform: translateY(20px); pointer-events: none; }
 
-      .pu-live-strip {
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      }
+      .pu-live-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       .pu-strip-pill {
-        display: inline-flex; align-items: center; gap: 7px;
-        padding: 7px 11px; border-radius: 14px;
-        background: rgba(8, 15, 34, 0.62);
-        border: 1px solid rgba(186, 230, 253, 0.18);
+        display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 14px;
+        background: rgba(8, 15, 34, 0.64); border: 1px solid rgba(186, 230, 253, 0.2);
         color: #f8fafc; font-size: 0.76rem; font-weight: 800;
         backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       }
       .pu-plus1-btn {
-        border: none; border-radius: 8px; padding: 4px 9px;
+        border: none; border-radius: 8px; padding: 4px 10px;
         background: #3b82f6; color: #fff; font-family: inherit;
-        font-size: 0.74rem; font-weight: 800; cursor: pointer;
+        font-size: 0.75rem; font-weight: 800; cursor: pointer;
       }
       .pu-plus1-btn:active { transform: scale(0.94); }
 
       .pu-panel {
-        border-radius: 22px; padding: 12px;
-        background: rgba(8, 15, 34, 0.64);
+        border-radius: 22px; padding: 11px;
+        background: rgba(8, 15, 34, 0.66);
         border: 1px solid rgba(186, 230, 253, 0.18);
         backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3);
         box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       }
-      .pu-tabs {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
-      }
+      .pu-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
       .pu-tab {
         min-height: 36px; border-radius: 11px; border: 1px solid transparent;
         background: rgba(255, 255, 255, 0.06); color: #94a3b8;
         font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
-        transition: background-color 160ms ease, color 160ms ease;
       }
       .pu-tab.active {
-        background: rgba(59, 130, 246, 0.28); border-color: rgba(147, 197, 253, 0.35); color: #f8fafc;
+        background: rgba(59, 130, 246, 0.3); border-color: rgba(147, 197, 253, 0.38); color: #f8fafc;
       }
-
-      .pu-app-grid {
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      }
+      .pu-app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
       .pu-app-tile {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-        min-height: 60px; padding: 7px 4px; border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.06);
-        color: #f1f5f9; font-family: inherit; font-size: 0.69rem; font-weight: 700;
-        cursor: pointer; text-align: center;
-        transition: transform 160ms ease, background-color 160ms ease;
+        min-height: 58px; padding: 6px 4px; border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.06);
+        color: #f1f5f9; font-family: inherit; font-size: 0.7rem; font-weight: 700;
+        cursor: pointer; text-align: center; transition: transform 160ms ease;
       }
-      .pu-app-tile:active { transform: scale(0.94); background: rgba(59, 130, 246, 0.25); }
-      .pu-app-tile.is-active { background: rgba(59, 130, 246, 0.35); border-color: rgba(147, 197, 253, 0.5); }
-      .pu-app-ico { font-size: 1.25rem; line-height: 1; }
+      .pu-app-tile:active { transform: scale(0.94); background: rgba(59, 130, 246, 0.28); }
+      .pu-app-ico { font-size: 1.22rem; line-height: 1; }
 
-      .pu-cosmos-grid {
-        display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      }
+      .pu-cosmos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .pu-cosmos-btn {
-        display: flex; align-items: center; gap: 9px;
-        min-height: 48px; padding: 8px 11px; border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.07);
-        color: #f8fafc; font-family: inherit; font-size: 0.78rem; font-weight: 700;
-        cursor: pointer; text-align: left;
-        transition: transform 160ms ease, background-color 160ms ease;
+        display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 10px; border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.07);
+        color: #f8fafc; font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: left;
       }
       .pu-cosmos-btn:active { transform: scale(0.96); }
-      .pu-cosmos-btn.is-active { background: rgba(59, 130, 246, 0.38); border-color: rgba(147, 197, 253, 0.55); }
+      .pu-cosmos-btn.is-active { background: rgba(59, 130, 246, 0.4); border-color: rgba(147, 197, 253, 0.55); }
 
       @media (prefers-reduced-motion: reduce) {
         .pu-backdrop, .pu-frame, .pu-video-layer, .pu-ui-layer, .pu-dock-wrap { transition: none !important; }
@@ -542,25 +635,24 @@
 
     bd.innerHTML = `
       <div class="pu-frame" id="puFrame" onclick="event.stopPropagation()">
-        <!-- Phase 1: 9:16 Portal Arrival Video -->
         <div class="pu-video-layer" id="puVideoLayer">
           <video id="puIntroVideo" class="pu-intro-video" muted playsinline webkit-playsinline preload="none"></video>
           <button type="button" class="pu-skip-btn" onclick="PocketUniverse.skipVideo()">Пропустить ›</button>
         </div>
 
-        <!-- Phase 2: Living Rotating Photorealistic Earth Canvas -->
-        <canvas id="puCanvas" class="pu-canvas"></canvas>
+        <canvas id="puBgCanvas" class="pu-layer-canvas"></canvas>
+        <canvas id="puWebglCanvas" class="pu-layer-canvas"></canvas>
+        <canvas id="puGameCanvas" class="pu-layer-canvas"></canvas>
 
-        <!-- Phase 3: Floating Glass UI around Earth -->
         <div class="pu-ui-layer" id="puUiLayer">
           <div class="pu-top">
-            <div class="pu-clock-pill">
+            <div class="pu-clock-pill" onclick="PocketUniverse.cycleLighting()" title="Нажмите для смены освещения Земли">
               <span class="pu-clock-t" id="puClockTime">00:00</span>
               <span class="pu-clock-s" id="puClockSub">Земля • Рассвет</span>
             </div>
             <div class="pu-top-btns">
-              <button type="button" id="puCleanBtn" class="pu-ico-btn" onclick="PocketUniverse.toggleCleanSpace()" title="Чистый космос (скрыть кнопки)">👁️</button>
-              <button type="button" class="pu-ico-btn" onclick="PocketUniverse.replayIntro()" title="Повторить анимацию портала">🎬</button>
+              <button type="button" id="puCleanBtn" class="pu-ico-btn" onclick="PocketUniverse.toggleCleanSpace()" title="Чистый космос">👁️</button>
+              <button type="button" class="pu-ico-btn" onclick="PocketUniverse.replayIntro()" title="Повтор 9:16 портала">🎬</button>
               <button type="button" id="puSoundBtn" class="pu-ico-btn" onclick="PocketUniverse.toggleSound()" title="Звук">🔊</button>
               <button type="button" class="pu-ico-btn" onclick="PocketUniverse.close()" aria-label="Закрыть">✕</button>
             </div>
@@ -572,7 +664,7 @@
             <div class="pu-live-strip">
               <div class="pu-strip-pill">
                 <span>📘</span>
-                <span id="puMathStatLbl">0 / 45</span>
+                <span id="puMathStatLbl">Есеп: 0 / 45</span>
                 <button type="button" class="pu-plus1-btn" onclick="PocketUniverse.quickAddMath()">+1</button>
               </div>
               <button type="button" class="pu-strip-pill" style="cursor:pointer;" onclick="PocketUniverse.toggleMusic()">
@@ -584,7 +676,7 @@
             <div class="pu-panel">
               <div class="pu-tabs">
                 <button type="button" class="pu-tab active" id="puTabApps" onclick="PocketUniverse.setDockTab('apps')">Приложения</button>
-                <button type="button" class="pu-tab" id="puTabCosmos" onclick="PocketUniverse.setDockTab('cosmos')">Космос и фичи</button>
+                <button type="button" class="pu-tab" id="puTabCosmos" onclick="PocketUniverse.setDockTab('cosmos')">Космос</button>
               </div>
               <div id="puDockBody"></div>
             </div>
@@ -594,54 +686,56 @@
     `;
     document.body.appendChild(bd);
 
-    canvas = document.getElementById('puCanvas');
-    ctx = canvas.getContext('2d');
+    bgCanvas = document.getElementById('puBgCanvas');
+    bgCtx = bgCanvas.getContext('2d');
+    glCanvas = document.getElementById('puWebglCanvas');
+    gameCanvas = document.getElementById('puGameCanvas');
+    gameCtx = gameCanvas.getContext('2d');
+
+    initWebGL();
     bindPointerEvents();
-    bindVideoEvents();
+    bindVideoEvents(document.getElementById('puIntroVideo'));
   }
 
-  function bindVideoEvents() {
-    const vid = document.getElementById('puIntroVideo');
+  function bindVideoEvents(vid) {
     if (!vid || vid.__puBound) return;
     vid.__puBound = true;
-
     vid.addEventListener('timeupdate', () => {
-      if (phase === 'video' && vid.duration > 1 && (vid.duration - vid.currentTime) <= 0.28) {
+      if (phase === 'video' && vid.duration > 1 && (vid.duration - vid.currentTime) <= 0.30) {
         enterEarthPhase();
       }
     });
-    vid.addEventListener('ended', () => {
-      if (phase === 'video') enterEarthPhase();
-    });
-    vid.addEventListener('error', () => {
-      if (phase === 'video') enterEarthPhase();
-    });
+    vid.addEventListener('ended', () => { if (phase === 'video') enterEarthPhase(); });
+    vid.addEventListener('error', () => { if (phase === 'video') enterEarthPhase(); });
   }
 
-  function resizeCanvas() {
-    if (!canvas) return;
+  function resizeCanvases() {
     const frame = document.getElementById('puFrame');
-    if (!frame) return;
+    if (!frame || !bgCanvas || !glCanvas || !gameCanvas) return;
     const rect = frame.getBoundingClientRect();
     width = Math.max(280, Math.round(rect.width || window.innerWidth));
     height = Math.max(480, Math.round(rect.height || window.innerHeight));
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    const pw = Math.round(width * dpr);
+    const ph = Math.round(height * dpr);
+    [bgCanvas, glCanvas, gameCanvas].forEach((c) => {
+      c.width = pw; c.height = ph;
+    });
+    if (gl) gl.viewport(0, 0, pw, ph);
   }
 
   function getEarthCenterY() {
-    if (cleanSpace || subMode === 'game' || subMode === 'breath') return height * 0.46;
+    if (cleanSpace || subMode === 'game' || subMode === 'breath') return height * 0.45;
     return height * 0.36;
   }
 
   function getEarthRadius() {
-    const base = Math.min(width * 0.37, height * 0.21);
-    return (cleanSpace || subMode === 'breath') ? base * 1.15 : base;
+    const base = Math.min(width * 0.36, height * 0.205);
+    return (cleanSpace || subMode === 'breath') ? base * 1.18 : base;
   }
 
   function getCanvasPos(ev) {
-    const rect = canvas.getBoundingClientRect();
+    const rect = gameCanvas.getBoundingClientRect();
     return {
       x: ((ev.clientX - rect.left) / rect.width) * width,
       y: ((ev.clientY - rect.top) / rect.height) * height
@@ -649,39 +743,38 @@
   }
 
   function bindPointerEvents() {
-    if (!canvas || canvas.__puBound) return;
-    canvas.__puBound = true;
+    if (!gameCanvas || gameCanvas.__puBound) return;
+    gameCanvas.__puBound = true;
 
-    canvas.addEventListener('pointerdown', (ev) => {
-      canvas.setPointerCapture?.(ev.pointerId);
+    gameCanvas.addEventListener('pointerdown', (ev) => {
+      gameCanvas.setPointerCapture?.(ev.pointerId);
       const p = getCanvasPos(ev);
       dragging = true;
       pointerMoved = false;
+      targetRotY = null; targetRotX = null;
       pointerStartX = lastPointerX = p.x;
       pointerStartY = lastPointerY = p.y;
-
       if (subMode === 'game') {
         if (game.over) startGame();
         else updateGameTarget(p.x, p.y);
       }
     });
 
-    canvas.addEventListener('pointermove', (ev) => {
+    gameCanvas.addEventListener('pointermove', (ev) => {
       if (!dragging) return;
       const p = getCanvasPos(ev);
       const dx = p.x - lastPointerX;
       const dy = p.y - lastPointerY;
-      lastPointerX = p.x;
-      lastPointerY = p.y;
+      lastPointerX = p.x; lastPointerY = p.y;
       if (Math.hypot(p.x - pointerStartX, p.y - pointerStartY) > 6) pointerMoved = true;
 
       if (subMode === 'game') {
         updateGameTarget(p.x, p.y);
       } else {
-        rotY += dx * 0.0085;
-        rotX = Math.max(-0.55, Math.min(0.55, rotX + dy * 0.006));
-        velY = dx * 0.0038;
-        velX = dy * 0.0025;
+        rotY -= dx * 0.011;
+        rotX = Math.max(-1.05, Math.min(1.05, rotX - dy * 0.009));
+        velY = -dx * 0.0042;
+        velX = -dy * 0.0032;
       }
     });
 
@@ -693,26 +786,22 @@
         handleSpaceTap(p.x, p.y);
       }
     };
-    canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', () => { dragging = false; });
+    gameCanvas.addEventListener('pointerup', endDrag);
+    gameCanvas.addEventListener('pointercancel', () => { dragging = false; });
   }
 
   function handleSpaceTap(px, py) {
-    const cx = width * 0.5;
-    const cy = getEarthCenterY();
-    const r = getEarthRadius();
+    const cx = width * 0.5, cy = getEarthCenterY(), r = getEarthRadius();
     if (Math.hypot(px - cx, py - cy) < r * 1.05) {
-      velY += 0.032;
-      pulses.push({ x: cx, y: cy, r: r * 0.9, maxR: r * 1.48, alpha: 0.72, color: LIGHTING_MODES[lightIdx].atmo });
-      playChime(392, 0.22);
+      velY -= 0.036;
+      pulses.push({ x: cx, y: cy, r: r * 0.92, maxR: r * 1.5, alpha: 0.72, color: LIGHTING_MODES[lightIdx].rimCss });
+      playChime(392, 0.2);
       return;
     }
 
-    // Light closest star or spawn shooting star
     let best = null, bestD = 38;
     for (const s of stars) {
-      const sx = s.nx * width;
-      const sy = s.ny * height;
+      const sx = s.nx * width, sy = s.ny * height;
       const d = Math.hypot(sx - px, sy - py);
       if (d < bestD) { bestD = d; best = { s, sx, sy }; }
     }
@@ -736,55 +825,33 @@
 
   function spawnMeteor(startX, startY) {
     const x = startX != null ? startX : Math.random() * width;
-    const y = startY != null ? startY : Math.random() * height * 0.45;
+    const y = startY != null ? startY : Math.random() * height * 0.44;
     const dir = x < width * 0.5 ? 1 : -1;
-    meteors.push({
-      x, y,
-      vx: dir * (5 + Math.random() * 4),
-      vy: 1.5 + Math.random() * 2.5,
-      life: 1
-    });
+    meteors.push({ x, y, vx: dir * (5 + Math.random() * 4), vy: 1.5 + Math.random() * 2.5, life: 1 });
   }
 
-  function triggerMeteorShower() {
-    for (let i = 0; i < 8; i++) {
-      setTimeout(() => { if (isOpen) spawnMeteor(); }, i * 160);
-    }
-    playChime(783.99, 0.25);
+  function focusKazakhstan() {
+    // Petropavl / Kazakhstan: lat ~54.8°N (0.95 rad), lon ~69.1°E (1.21 rad)
+    subMode = 'hub';
+    targetRotY = 1.18;
+    targetRotX = -0.62;
+    velY = 0; velX = 0;
+    kzBeaconAlpha = 1;
+    pulses.push({ x: width * 0.5, y: getEarthCenterY(), r: 10, maxR: getEarthRadius() * 1.4, alpha: 0.9, color: 'rgba(56, 189, 248, 0.95)' });
+    playChime(587.33, 0.24);
+    renderDockBody();
+    updateHud('🇰🇿 Казахстан • Петропавловск');
   }
 
   /* ---------------- Mini-Game: «Проведи спутник через кольцо» ---------------- */
   function startGame() {
     subMode = 'game';
     cleanSpace = false;
-    game.over = false;
-    game.score = 0;
-    game.streak = 0;
-    game.lives = 3;
-    game.satX = 0; game.satY = -0.1;
-    game.targetX = 0; game.targetY = -0.1;
-    game.trail = [];
-    game.rings = [];
-    game.spawnTimer = 0.25;
+    game.over = false; game.score = 0; game.streak = 0; game.lives = 3;
+    game.satX = 0; game.satY = -0.1; game.targetX = 0; game.targetY = -0.1;
+    game.trail = []; game.rings = []; game.spawnTimer = 0.25;
     game.bannerText = 'Веди спутник через кольца!';
     game.bannerAlpha = 1;
-    renderDockBody();
-    updateHud();
-  }
-
-  function stopSubModes() {
-    subMode = 'hub';
-    renderDockBody();
-    updateHud();
-  }
-
-  function toggleBreathMode() {
-    if (subMode === 'breath') {
-      subMode = 'hub';
-    } else {
-      subMode = 'breath';
-      breathElapsed = 0;
-    }
     renderDockBody();
     updateHud();
   }
@@ -809,14 +876,7 @@
     if (game.over) return;
     game.spawnTimer -= dt;
     if (game.spawnTimer <= 0) {
-      game.rings.push({
-        x: (Math.random() - 0.5) * 1.08,
-        y: -0.45 + Math.random() * 0.65,
-        z: 3.6,
-        radius: 0.23,
-        passed: false,
-        missed: false
-      });
+      game.rings.push({ x: (Math.random() - 0.5) * 1.06, y: -0.45 + Math.random() * 0.62, z: 3.6, radius: 0.23, passed: false, missed: false });
       game.spawnTimer = Math.max(0.85, 1.5 - Math.min(0.5, game.score * 0.025));
     }
 
@@ -825,28 +885,16 @@
       const prevZ = r.z;
       r.z -= dt * speed;
       if (!r.passed && !r.missed && prevZ >= 1.0 && r.z < 1.0) {
-        const dist = Math.hypot(game.satX - r.x, game.satY - r.y);
-        if (dist <= r.radius + 0.1) {
-          r.passed = true;
-          game.score++;
-          game.streak++;
-          if (game.score > game.best) {
-            game.best = game.score;
-            try { localStorage.setItem(LS_BEST, String(game.best)); } catch (e) {}
-          }
+        if (Math.hypot(game.satX - r.x, game.satY - r.y) <= r.radius + 0.1) {
+          r.passed = true; game.score++; game.streak++;
+          if (game.score > game.best) { game.best = game.score; try { localStorage.setItem(LS_BEST, String(game.best)); } catch (e) {} }
           pulses.push({ x: satPx, y: satPy, r: 8, maxR: 50, alpha: 0.9, color: 'rgba(52,211,153,0.9)' });
           playChime(523 + Math.min(480, game.streak * 45), 0.15);
           updateHud();
         } else {
-          r.missed = true;
-          game.streak = 0;
-          game.lives--;
+          r.missed = true; game.streak = 0; game.lives--;
           playChime(190, 0.24);
-          if (game.lives <= 0) {
-            game.over = true;
-            game.bannerText = `Финиш! Счёт: ${game.score} • Нажми на космос`;
-            game.bannerAlpha = 1;
-          }
+          if (game.lives <= 0) { game.over = true; game.bannerText = `Финиш! Счёт: ${game.score} • Нажми ещё`; game.bannerAlpha = 1; }
           updateHud();
         }
       }
@@ -854,355 +902,258 @@
     game.rings = game.rings.filter((r) => r.z > 0.22);
   }
 
-  /* ---------------- Render Living Earth Scene ---------------- */
+  /* ---------------- Main 60 FPS Render Loop ---------------- */
   function drawBackground(ts) {
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgCtx.clearRect(0, 0, width, height);
+
     if (nebulaBgCanvas) {
-      // Cover fit with slow subtle cosmic drift
-      const scale = Math.max(width / nebulaBgCanvas.width, height / nebulaBgCanvas.height) * 1.08;
-      const dw = nebulaBgCanvas.width * scale;
-      const dh = nebulaBgCanvas.height * scale;
-      const driftX = reducedMotion() ? 0 : Math.sin(ts * 0.00025) * 10;
-      const driftY = reducedMotion() ? 0 : Math.cos(ts * 0.0002) * 8;
-      ctx.drawImage(nebulaBgCanvas, (width - dw) / 2 + driftX, (height - dh) / 2 + driftY, dw, dh);
+      const sc = Math.max(width / nebulaBgCanvas.width, height / nebulaBgCanvas.height) * 1.08;
+      const dw = nebulaBgCanvas.width * sc, dh = nebulaBgCanvas.height * sc;
+      const dx = reducedMotion() ? 0 : Math.sin(ts * 0.00025) * 10;
+      const dy = reducedMotion() ? 0 : Math.cos(ts * 0.0002) * 8;
+      bgCtx.drawImage(nebulaBgCanvas, (width - dw) / 2 + dx, (height - dh) / 2 + dy, dw, dh);
     } else {
-      const g = ctx.createRadialGradient(width * 0.5, height * 0.4, 20, width * 0.5, height * 0.5, height * 0.7);
-      g.addColorStop(0, '#101d3c');
-      g.addColorStop(1, '#030612');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, width, height);
+      const g = bgCtx.createRadialGradient(width * 0.5, height * 0.4, 20, width * 0.5, height * 0.5, height * 0.72);
+      g.addColorStop(0, '#0e1b3a'); g.addColorStop(1, '#020510');
+      bgCtx.fillStyle = g; bgCtx.fillRect(0, 0, width, height);
     }
 
     // Constellations
     if (litStarIds.length >= 2 && subMode !== 'game') {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
+      bgCtx.save();
+      bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.46)';
+      bgCtx.lineWidth = 1.25;
+      bgCtx.beginPath();
       litStarIds.forEach((id, i) => {
         const st = stars.find((x) => x.id === id);
         if (!st) return;
-        const sx = st.nx * width;
-        const sy = st.ny * height;
-        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        const sx = st.nx * width, sy = st.ny * height;
+        if (i === 0) bgCtx.moveTo(sx, sy); else bgCtx.lineTo(sx, sy);
       });
-      ctx.stroke();
-      ctx.restore();
+      bgCtx.stroke();
+      bgCtx.restore();
     }
 
     // Twinkling stars
     for (const s of stars) {
-      const sx = s.nx * width;
-      const sy = s.ny * height;
-      const tw = reducedMotion() ? 0.85 : (0.45 + 0.55 * Math.sin(ts * 0.0022 + s.phase));
-      ctx.fillStyle = s.lit
+      const tw = reducedMotion() ? 0.85 : (0.42 + 0.58 * Math.sin(ts * 0.0022 + s.phase));
+      bgCtx.fillStyle = s.lit
         ? `hsla(${s.hue}, 95%, 82%, 0.98)`
-        : `hsla(${s.hue}, 70%, 92%, ${(0.25 + 0.65 * tw).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, s.lit ? s.size * 1.85 : s.size, 0, Math.PI * 2);
-      ctx.fill();
+        : `hsla(${s.hue}, 70%, 92%, ${(0.28 + 0.62 * tw).toFixed(2)})`;
+      bgCtx.beginPath();
+      bgCtx.arc(s.nx * width, s.ny * height, s.lit ? s.size * 1.85 : s.size, 0, Math.PI * 2);
+      bgCtx.fill();
     }
 
     // Meteors
     for (const m of meteors) {
-      ctx.save();
-      const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 8, m.y - m.vy * 8);
+      bgCtx.save();
+      const grad = bgCtx.createLinearGradient(m.x, m.y, m.x - m.vx * 8, m.y - m.vy * 8);
       grad.addColorStop(0, `rgba(224, 242, 254, ${Math.max(0, m.life)})`);
       grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(m.x, m.y);
-      ctx.lineTo(m.x - m.vx * 8, m.y - m.vy * 8);
-      ctx.stroke();
-      ctx.restore();
+      bgCtx.strokeStyle = grad; bgCtx.lineWidth = 2.2;
+      bgCtx.beginPath(); bgCtx.moveTo(m.x, m.y); bgCtx.lineTo(m.x - m.vx * 8, m.y - m.vy * 8); bgCtx.stroke();
+      bgCtx.restore();
+    }
+
+    // Back orbit ring behind 3D Earth
+    const cx = width * 0.5, cy = getEarthCenterY(), r = getEarthRadius();
+    if (subMode === 'hub') {
+      bgCtx.save();
+      bgCtx.translate(cx, cy);
+      bgCtx.rotate(-0.22);
+      bgCtx.scale(1, 0.30);
+      bgCtx.strokeStyle = 'rgba(147, 197, 253, 0.18)';
+      bgCtx.lineWidth = 1.5;
+      bgCtx.beginPath();
+      bgCtx.arc(0, 0, r * 1.48, Math.PI, Math.PI * 2);
+      bgCtx.stroke();
+      bgCtx.restore();
+    }
+
+    // Breathing halo behind Earth
+    if (subMode === 'breath') {
+      const cycle = breathElapsed % 12;
+      const k = cycle < 4 ? cycle / 4 : (cycle < 8 ? 1 : 1 - (cycle - 8) / 4);
+      const haloR = r * (1.14 + k * 0.44);
+      const bGrad = bgCtx.createRadialGradient(cx, cy, r * 0.96, cx, cy, haloR);
+      bGrad.addColorStop(0, 'rgba(45, 212, 191, 0.38)');
+      bGrad.addColorStop(1, 'rgba(45, 212, 191, 0)');
+      bgCtx.fillStyle = bGrad;
+      bgCtx.beginPath(); bgCtx.arc(cx, cy, haloR, 0, Math.PI * 2); bgCtx.fill();
+      bgCtx.strokeStyle = 'rgba(94, 234, 212, 0.6)';
+      bgCtx.lineWidth = 2;
+      bgCtx.beginPath(); bgCtx.arc(cx, cy, haloR, 0, Math.PI * 2); bgCtx.stroke();
     }
   }
 
-  function drawLivingEarth(ts) {
-    const cx = width * 0.5;
-    const cy = getEarthCenterY();
-    const r = getEarthRadius();
-    const light = LIGHTING_MODES[lightIdx];
+  function drawWebGLEarth(ts) {
+    if (!gl || !glProg) return;
+    const cx = width * 0.5 * dpr;
+    const cy = getEarthCenterY() * dpr;
+    const r = getEarthRadius() * dpr;
 
-    // Breathing halo if breath mode is active
-    if (subMode === 'breath') {
-      const cycle = breathElapsed % 12; // 0-4 inhale, 4-8 hold, 8-12 exhale
-      let k = 0;
-      if (cycle < 4) k = cycle / 4;
-      else if (cycle < 8) k = 1;
-      else k = 1 - (cycle - 8) / 4;
-      const haloR = r * (1.12 + k * 0.42);
-      const bGrad = ctx.createRadialGradient(cx, cy, r * 0.95, cx, cy, haloR);
-      bGrad.addColorStop(0, 'rgba(45, 212, 191, 0.35)');
-      bGrad.addColorStop(1, 'rgba(45, 212, 191, 0)');
-      ctx.fillStyle = bGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(94, 234, 212, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(glProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, glTex);
 
-    // Back half of delicate satellite orbit ellipse
+    gl.uniform1i(glLoc.uEarthTex, 0);
+    gl.uniform2f(glLoc.uRes, width * dpr, height * dpr);
+    gl.uniform2f(glLoc.uCenter, cx, cy);
+    gl.uniform1f(glLoc.uRadius, r);
+    gl.uniform1f(glLoc.uRotY, rotY);
+    gl.uniform1f(glLoc.uRotX, rotX);
+    gl.uniform1f(glLoc.uTime, ts * 0.001);
+    gl.uniform1f(glLoc.uMode, LIGHTING_MODES[lightIdx].modeNum);
+    gl.uniform1f(glLoc.uTexReady, texReady ? 1.0 : 0.0);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+
+  function drawForegroundOverlay() {
+    gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gameCtx.clearRect(0, 0, width, height);
+
+    const cx = width * 0.5, cy = getEarthCenterY(), r = getEarthRadius();
+
+    // Front half of orbital ring + tiny satellite
     if (subMode === 'hub') {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-0.22);
-      ctx.scale(1, 0.32);
-      ctx.strokeStyle = 'rgba(147, 197, 253, 0.16)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 1.48, Math.PI, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+      gameCtx.save();
+      gameCtx.translate(cx, cy);
+      gameCtx.rotate(-0.22);
+      gameCtx.scale(1, 0.30);
+      gameCtx.strokeStyle = 'rgba(147, 197, 253, 0.25)';
+      gameCtx.lineWidth = 1.5;
+      gameCtx.beginPath();
+      gameCtx.arc(0, 0, r * 1.48, 0, Math.PI);
+      gameCtx.stroke();
+      gameCtx.restore();
 
-    // Outer atmospheric blue halo
-    const atmoGrad = ctx.createRadialGradient(cx, cy, r * 0.88, cx, cy, r * 1.28);
-    atmoGrad.addColorStop(0, light.atmo);
-    atmoGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = atmoGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * 1.28, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Clipped Photorealistic Rotating Earth Sphere!
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.clip();
-
-    if (earthTexCanvas) {
-      // Continuously scroll the real Earth texture horizontally across the sphere!
-      const texW = earthTexCanvas.width; // 2*sq
-      const drawW = r * 4.0;             // 2 full diameters wide
-      const drawH = r * 2.18;
-      let offX = ((rotY / (Math.PI * 2)) % 1) * drawW;
-      if (offX < 0) offX += drawW;
-      const offY = cy - drawH * 0.5 + rotX * r * 0.45;
-
-      // Draw wrapped copies so spin is 100% seamless forever
-      const startX = cx - r - offX;
-      ctx.drawImage(earthTexCanvas, startX, offY, drawW, drawH);
-      ctx.drawImage(earthTexCanvas, startX + drawW, offY, drawW, drawH);
-      ctx.drawImage(earthTexCanvas, startX - drawW, offY, drawW, drawH);
-
-      // Subtle faster-drifting upper atmospheric cloud shimmer for real 3D parallax
-      ctx.globalAlpha = 0.14;
-      let cOffX = (((rotY + cloudOffset) / (Math.PI * 2)) % 1) * drawW;
-      if (cOffX < 0) cOffX += drawW;
-      ctx.drawImage(earthTexCanvas, cx - r - cOffX, offY - 4, drawW, drawH);
-      ctx.drawImage(earthTexCanvas, cx - r - cOffX + drawW, offY - 4, drawW, drawH);
-      ctx.globalAlpha = 1;
-    } else {
-      const fb = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
-      fb.addColorStop(0, '#38bdf8');
-      fb.addColorStop(0.6, '#1d4ed8');
-      fb.addColorStop(1, '#071026');
-      ctx.fillStyle = fb;
-      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    }
-
-    // 3D Spherical shading + Night-side shadow terminator
-    const termGrad = ctx.createRadialGradient(cx - r * 0.36, cy - r * 0.25, r * 0.15, cx + r * 0.22, cy + r * 0.18, r * 1.12);
-    termGrad.addColorStop(0, 'rgba(255, 255, 255, 0.10)');
-    termGrad.addColorStop(0.54, 'rgba(0, 0, 0, 0.04)');
-    termGrad.addColorStop(0.84, `rgba(3, 8, 22, ${(light.nightAlpha * 0.85).toFixed(2)})`);
-    termGrad.addColorStop(1, `rgba(2, 5, 14, ${light.nightAlpha})`);
-    ctx.fillStyle = termGrad;
-    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-
-    // Night-side warm golden city lights (visible on the shadowed right hemisphere!)
-    const lightIntensity = light.id === 'night' ? 0.95 : 0.45;
-    for (const c of cityLights) {
-      const lon = c.lon + rotY;
-      const x3 = Math.cos(c.lat) * Math.sin(lon);
-      const y3 = Math.sin(c.lat);
-      const z3 = Math.cos(c.lat) * Math.cos(lon);
-      if (z3 <= 0.08 || x3 < 0.18) continue; // Only on visible right-side night crescent
-      const px = cx + x3 * r;
-      const py = cy - y3 * r;
-      const tw = 0.55 + 0.45 * Math.sin(ts * 0.004 + c.twinkle);
-      ctx.fillStyle = `rgba(253, 224, 71, ${(tw * lightIntensity * Math.min(1, (x3 - 0.18) * 2.2)).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(px, py, c.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Aurora Borealis shimmer near the north pole in Aurora mode
-    if (light.aurora) {
-      const aGrad = ctx.createRadialGradient(cx - r * 0.05, cy - r * 0.72, 4, cx, cy - r * 0.66, r * 0.55);
-      const pulse = 0.42 + 0.18 * Math.sin(ts * 0.0025);
-      aGrad.addColorStop(0, `rgba(52, 211, 153, ${pulse.toFixed(2)})`);
-      aGrad.addColorStop(0.55, `rgba(34, 211, 238, ${(pulse * 0.5).toFixed(2)})`);
-      aGrad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = aGrad;
-      ctx.fillRect(cx - r, cy - r, r * 2, r);
-    }
-
-    // Crisp Fresnel inner atmospheric rim
-    ctx.strokeStyle = 'rgba(186, 230, 253, 0.34)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r - 1.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.restore();
-
-    // Signature golden sunrise flare on the right edge (matching user's Earth photo!)
-    const flareX = cx + r * 0.99;
-    const flareY = cy + r * 0.06;
-    const flareGrad = ctx.createRadialGradient(flareX, flareY, 1, flareX, flareY, r * 0.42);
-    flareGrad.addColorStop(0, light.rim);
-    flareGrad.addColorStop(0.35, light.rim.replace(/[\d.]+\)$/, '0.32)'));
-    flareGrad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = flareGrad;
-    ctx.beginPath();
-    ctx.arc(flareX, flareY, r * 0.42, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Front half of satellite orbit + tiny orbiting satellite
-    if (subMode === 'hub') {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-0.22);
-      ctx.scale(1, 0.32);
-      ctx.strokeStyle = 'rgba(147, 197, 253, 0.24)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 1.48, 0, Math.PI);
-      ctx.stroke();
-      ctx.restore();
-
-      const sx = cx + Math.cos(satOrbitAngle) * r * 1.48 * Math.cos(-0.22) - Math.sin(satOrbitAngle) * r * 1.48 * 0.32 * Math.sin(-0.22);
-      const sy = cy + Math.cos(satOrbitAngle) * r * 1.48 * Math.sin(-0.22) + Math.sin(satOrbitAngle) * r * 1.48 * 0.32 * Math.cos(-0.22);
+      const ox = Math.cos(satOrbitAngle) * r * 1.48;
+      const oy = Math.sin(satOrbitAngle) * r * 1.48 * 0.30;
+      const sx = cx + ox * Math.cos(-0.22) - oy * Math.sin(-0.22);
+      const sy = cy + ox * Math.sin(-0.22) + oy * Math.cos(-0.22);
       if (Math.sin(satOrbitAngle) > -0.15) {
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath();
-        ctx.arc(sx, sy, 3.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.5)';
-        ctx.beginPath();
-        ctx.arc(sx, sy, 7.5, 0, Math.PI * 2);
-        ctx.fill();
+        gameCtx.fillStyle = '#e0f2fe';
+        gameCtx.beginPath(); gameCtx.arc(sx, sy, 3.2, 0, Math.PI * 2); gameCtx.fill();
+        gameCtx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+        gameCtx.beginPath(); gameCtx.arc(sx, sy, 7.5, 0, Math.PI * 2); gameCtx.fill();
       }
     }
-  }
 
-  function drawGameOverlay() {
-    const sorted = [...game.rings].sort((a, b) => b.z - a.z);
-    for (const r of sorted) {
-      const sc = 1 / Math.max(0.25, r.z);
-      const sx = width * (0.5 + r.x * 0.44 * sc);
-      const sy = height * (0.44 + r.y * 0.36 * sc);
-      const rad = Math.min(width, height) * r.radius * sc;
-      const al = Math.min(1, Math.max(0.16, (3.8 - r.z) / 2.2));
-      ctx.save();
-      ctx.strokeStyle = r.passed ? `rgba(52,211,153,${al})` : (r.missed ? `rgba(248,113,113,${al * 0.7})` : `rgba(56,189,248,${al})`);
-      ctx.lineWidth = Math.max(2, 5 * sc);
-      ctx.beginPath();
-      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+    // Kazakhstan beacon pulse on Earth center when highlighted
+    if (kzBeaconAlpha > 0.02) {
+      gameCtx.save();
+      gameCtx.strokeStyle = `rgba(56, 189, 248, ${kzBeaconAlpha.toFixed(2)})`;
+      gameCtx.fillStyle = `rgba(56, 189, 248, ${(kzBeaconAlpha * 0.85).toFixed(2)})`;
+      gameCtx.lineWidth = 2;
+      gameCtx.beginPath(); gameCtx.arc(cx, cy - r * 0.12, 4, 0, Math.PI * 2); gameCtx.fill();
+      gameCtx.beginPath(); gameCtx.arc(cx, cy - r * 0.12, 12 + (1 - kzBeaconAlpha) * 18, 0, Math.PI * 2); gameCtx.stroke();
+      gameCtx.restore();
     }
 
-    for (let i = 1; i < game.trail.length; i++) {
-      const a = game.trail[i - 1], b = game.trail[i];
-      if (b.life <= 0) continue;
-      ctx.strokeStyle = `rgba(96,165,250,${(Math.max(0, b.life) * 0.6).toFixed(2)})`;
-      ctx.lineWidth = Math.max(1, i * 0.35);
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-      ctx.stroke();
+    // Mini-game elements
+    if (subMode === 'game') {
+      const sorted = [...game.rings].sort((a, b) => b.z - a.z);
+      for (const ring of sorted) {
+        const sc = 1 / Math.max(0.25, ring.z);
+        const sx = width * (0.5 + ring.x * 0.44 * sc);
+        const sy = height * (0.44 + ring.y * 0.36 * sc);
+        const rad = Math.min(width, height) * ring.radius * sc;
+        const al = Math.min(1, Math.max(0.16, (3.8 - ring.z) / 2.2));
+        gameCtx.save();
+        gameCtx.strokeStyle = ring.passed ? `rgba(52,211,153,${al})` : (ring.missed ? `rgba(248,113,113,${al * 0.7})` : `rgba(56,189,248,${al})`);
+        gameCtx.lineWidth = Math.max(2, 5 * sc);
+        gameCtx.beginPath(); gameCtx.arc(sx, sy, rad, 0, Math.PI * 2); gameCtx.stroke();
+        gameCtx.restore();
+      }
+      for (let i = 1; i < game.trail.length; i++) {
+        const a = game.trail[i - 1], b = game.trail[i];
+        if (b.life <= 0) continue;
+        gameCtx.strokeStyle = `rgba(96,165,250,${(Math.max(0, b.life) * 0.6).toFixed(2)})`;
+        gameCtx.lineWidth = Math.max(1, i * 0.35);
+        gameCtx.beginPath(); gameCtx.moveTo(a.x, a.y); gameCtx.lineTo(b.x, b.y); gameCtx.stroke();
+      }
+      const satPx = width * (0.5 + game.satX * 0.44);
+      const satPy = height * (0.44 + game.satY * 0.36);
+      gameCtx.save();
+      gameCtx.translate(satPx, satPy);
+      gameCtx.fillStyle = '#38bdf8';
+      gameCtx.fillRect(-15, -3.5, 9, 7); gameCtx.fillRect(6, -3.5, 9, 7);
+      gameCtx.fillStyle = '#ffffff';
+      gameCtx.beginPath(); gameCtx.arc(0, 0, 6, 0, Math.PI * 2); gameCtx.fill();
+      gameCtx.fillStyle = '#3b82f6';
+      gameCtx.beginPath(); gameCtx.arc(0, 0, 2.8, 0, Math.PI * 2); gameCtx.fill();
+      gameCtx.restore();
+
+      if (game.bannerAlpha > 0.02 || game.over) {
+        gameCtx.save();
+        gameCtx.fillStyle = 'rgba(7, 13, 31, 0.78)';
+        const bw = Math.min(width - 32, 300), bh = 40;
+        const bx = (width - bw) / 2, by = height * 0.56;
+        gameCtx.beginPath();
+        gameCtx.roundRect ? gameCtx.roundRect(bx, by, bw, bh, 12) : gameCtx.rect(bx, by, bw, bh);
+        gameCtx.fill();
+        gameCtx.fillStyle = '#f8fafc';
+        gameCtx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        gameCtx.textAlign = 'center'; gameCtx.textBaseline = 'middle';
+        gameCtx.fillText(game.bannerText, width / 2, by + bh / 2);
+        gameCtx.restore();
+      }
     }
 
-    const satPx = width * (0.5 + game.satX * 0.44);
-    const satPy = height * (0.44 + game.satY * 0.36);
-    ctx.save();
-    ctx.translate(satPx, satPy);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(-15, -3.5, 9, 7);
-    ctx.fillRect(6, -3.5, 9, 7);
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#3b82f6';
-    ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    if (game.bannerAlpha > 0.02 || game.over) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(7, 13, 31, 0.78)';
-      const bw = Math.min(width - 32, 300), bh = 40;
-      const bx = (width - bw) / 2, by = height * 0.58;
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 12) : ctx.rect(bx, by, bw, bh);
-      ctx.fill();
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(game.bannerText, width / 2, by + bh / 2);
-      ctx.restore();
+    // Tap pulses
+    for (const p of pulses) {
+      gameCtx.save();
+      gameCtx.strokeStyle = p.color;
+      gameCtx.globalAlpha = Math.max(0, p.alpha);
+      gameCtx.lineWidth = 2;
+      gameCtx.beginPath(); gameCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); gameCtx.stroke();
+      gameCtx.restore();
     }
   }
 
   function frame(ts) {
-    if (!isOpen || !ctx) return;
+    if (!isOpen) return;
     const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
     lastTs = ts;
 
-    if (!dragging && !reducedMotion()) {
+    // Smooth camera pan to target (e.g. Kazakhstan) or gentle spin
+    if (targetRotY !== null && targetRotX !== null) {
+      rotY += (targetRotY - rotY) * Math.min(1, dt * 6);
+      rotX += (targetRotX - rotX) * Math.min(1, dt * 6);
+      if (Math.abs(targetRotY - rotY) < 0.01 && Math.abs(targetRotX - rotX) < 0.01) {
+        targetRotY = null; targetRotX = null;
+      }
+    } else if (!dragging && !reducedMotion()) {
       rotY += velY;
-      velY = velY * 0.965 + 0.0022 * 0.035;
-      rotX *= 0.96;
+      velY = velY * 0.965 + 0.0024 * 0.035;
+      rotX = Math.max(-1.05, Math.min(1.05, rotX + velX));
       velX *= 0.92;
-      cloudOffset += dt * 0.045;
       satOrbitAngle += dt * 0.42;
     }
 
-    if (subMode === 'breath') {
-      breathElapsed += dt;
-      updateHud();
-    } else if (subMode === 'game') {
-      updateGame(dt);
-    }
+    if (kzBeaconAlpha > 0) kzBeaconAlpha = Math.max(0, kzBeaconAlpha - dt * 0.25);
+    if (subMode === 'breath') { breathElapsed += dt; updateHud(); }
+    else if (subMode === 'game') updateGame(dt);
 
-    for (const p of pulses) {
-      p.r += (p.maxR - p.r) * Math.min(1, dt * 7.5);
-      p.alpha -= dt * 1.65;
-    }
+    for (const p of pulses) { p.r += (p.maxR - p.r) * Math.min(1, dt * 7.5); p.alpha -= dt * 1.6; }
     pulses = pulses.filter((p) => p.alpha > 0.02);
 
-    for (const m of meteors) {
-      m.x += m.vx; m.y += m.vy; m.life -= dt * 1.45;
-    }
+    for (const m of meteors) { m.x += m.vx; m.y += m.vy; m.life -= dt * 1.45; }
     meteors = meteors.filter((m) => m.life > 0);
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-
     drawBackground(ts);
-    drawLivingEarth(ts);
-    if (subMode === 'game') drawGameOverlay();
-
-    for (const p of pulses) {
-      ctx.save();
-      ctx.strokeStyle = p.color;
-      ctx.globalAlpha = Math.max(0, p.alpha);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+    drawWebGLEarth(ts);
+    drawForegroundOverlay();
 
     rafId = requestAnimationFrame(frame);
   }
 
-  /* ---------------- UI State & Dock Rendering ---------------- */
+  /* ---------------- UI Updates ---------------- */
   function updateClock() {
     const now = new Date();
     const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -1212,9 +1163,17 @@
     if (s) s.textContent = `Земля • ${LIGHTING_MODES[lightIdx].label}`;
   }
 
-  function updateHud() {
+  let customHudTimer = null;
+  function updateHud(tempMsg) {
     const hud = document.getElementById('puMidHud');
     if (!hud) return;
+    if (tempMsg) {
+      hud.textContent = tempMsg;
+      hud.classList.add('show');
+      clearTimeout(customHudTimer);
+      customHudTimer = setTimeout(() => { if (subMode === 'hub') hud.classList.remove('show'); }, 2600);
+      return;
+    }
     if (subMode === 'game') {
       hud.textContent = `🛰️ Счёт: ${game.score}  •  ${'❤️'.repeat(Math.max(0, game.lives))}  •  Рекорд: ${game.best}`;
       hud.classList.add('show');
@@ -1277,11 +1236,11 @@
           <button type="button" class="pu-cosmos-btn ${subMode === 'breath' ? 'is-active' : ''}" onclick="PocketUniverse.toggleBreath()">
             <span>🌬️</span><span>${subMode === 'breath' ? 'Стоп дыхание' : 'Дыхание 4-4-4'}</span>
           </button>
-          <button type="button" class="pu-cosmos-btn" onclick="PocketUniverse.cycleLighting()">
-            <span>🌓</span><span>Свет: ${esc(LIGHTING_MODES[lightIdx].label)}</span>
+          <button type="button" class="pu-cosmos-btn" onclick="PocketUniverse.focusKz()">
+            <span>🇰🇿</span><span>Казахстан</span>
           </button>
-          <button type="button" class="pu-cosmos-btn" onclick="PocketUniverse.meteorShower()">
-            <span>🌠</span><span>Звездопад</span>
+          <button type="button" class="pu-cosmos-btn" onclick="PocketUniverse.cycleLighting()">
+            <span>🌓</span><span>${esc(LIGHTING_MODES[lightIdx].label)}</span>
           </button>
         </div>
       `;
@@ -1290,9 +1249,9 @@
     updateClock();
   }
 
-  /* ---------------- Lifecycle: Video 9:16 -> Living Earth ---------------- */
+  /* ---------------- Lifecycle (Supports Pre-Started Synchronous iOS Video!) ---------------- */
   function startRenderLoop() {
-    resizeCanvas();
+    resizeCanvases();
     cancelAnimationFrame(rafId);
     lastTs = 0;
     rafId = requestAnimationFrame(frame);
@@ -1303,9 +1262,14 @@
     phase = 'earth';
     const vLayer = document.getElementById('puVideoLayer');
     const vid = document.getElementById('puIntroVideo');
+    const preLayer = document.getElementById('prePortalOverlay');
+    const preVid = document.getElementById('prePortalVideo');
     const ui = document.getElementById('puUiLayer');
+
     if (vLayer) vLayer.classList.add('hidden');
-    if (vid) setTimeout(() => { try { vid.pause(); } catch (e) {} }, 420);
+    if (preLayer) preLayer.classList.remove('open');
+    if (vid) setTimeout(() => { try { vid.pause(); } catch (e) {} }, 460);
+    if (preVid) setTimeout(() => { try { preVid.pause(); } catch (e) {} }, 460);
     if (ui) ui.classList.add('visible');
     renderDockBody();
     updateHud();
@@ -1320,14 +1284,11 @@
       enterEarthPhase();
       return;
     }
-
     phase = 'video';
     if (ui) ui.classList.remove('visible');
     vLayer.classList.remove('hidden');
-
-    if (!videoSrcAttached) {
+    if (!vid.getAttribute('src')) {
       vid.src = './portal_intro.mp4';
-      videoSrcAttached = true;
     }
     try { vid.currentTime = 0; } catch (e) {}
     const p = vid.play();
@@ -1344,19 +1305,51 @@
     });
   }
 
-  let clockTimer = null;
-
-  function open() {
+  function open(opts) {
     ensureDom();
-    loadEarthImageLazy();
+    loadAssetsLazy();
     if (!stars.length) initParticles();
+
+    // Reset globe to Americas so match-cut from final video frame is seamless
+    rotY = -1.62;
+    rotX = 0.24;
+    velY = 0.0024;
+    velX = 0;
+    targetRotY = null; targetRotX = null;
+
     isOpen = true;
     subMode = 'hub';
     cleanSpace = false;
     document.getElementById('puBackdrop')?.classList.add('open');
     setPortalOrbActive(true);
     startRenderLoop();
-    playIntroVideo();
+
+    // If phone PWA already synchronously started #prePortalVideo inside tap gesture,
+    // wait for THAT video to finish instead of restarting!
+    const preVid = opts && opts.preVideo;
+    if (preVid && !preVid.paused && !preVid.ended) {
+      phase = 'video';
+      document.getElementById('puVideoLayer')?.classList.add('hidden');
+      document.getElementById('puUiLayer')?.classList.remove('visible');
+      const onTick = () => {
+        if (phase === 'video' && preVid.duration > 1 && (preVid.duration - preVid.currentTime) <= 0.30) {
+          preVid.removeEventListener('timeupdate', onTick);
+          enterEarthPhase();
+        }
+      };
+      const onEnd = () => {
+        preVid.removeEventListener('timeupdate', onTick);
+        if (phase === 'video') enterEarthPhase();
+      };
+      preVid.addEventListener('timeupdate', onTick);
+      preVid.addEventListener('ended', onEnd, { once: true });
+      preVid.addEventListener('error', onEnd, { once: true });
+    } else if (opts && opts.skipVideo) {
+      enterEarthPhase();
+    } else {
+      playIntroVideo();
+    }
+
     clearInterval(clockTimer);
     clockTimer = setInterval(updateClock, 15000);
   }
@@ -1368,15 +1361,15 @@
     cancelAnimationFrame(rafId);
     rafId = 0;
     clearInterval(clockTimer);
-    const vid = document.getElementById('puIntroVideo');
-    if (vid) { try { vid.pause(); } catch (e) {} }
+    [document.getElementById('puIntroVideo'), document.getElementById('prePortalVideo')].forEach((v) => {
+      if (v) { try { v.pause(); } catch (e) {} }
+    });
+    document.getElementById('prePortalOverlay')?.classList.remove('open');
     document.getElementById('puBackdrop')?.classList.remove('open');
     setPortalOrbActive(false);
   }
 
-  window.addEventListener('resize', () => {
-    if (isOpen) resizeCanvas();
-  });
+  window.addEventListener('resize', () => { if (isOpen) resizeCanvases(); });
 
   window.PocketUniverse = {
     open,
@@ -1387,10 +1380,11 @@
     setDockTab: (t) => { dockTab = t; renderDockBody(); },
     toggleCleanSpace: () => { cleanSpace = !cleanSpace; renderDockBody(); },
     toggleSound: () => { soundOn = !soundOn; renderDockBody(); },
-    toggleGame: () => { if (subMode === 'game') stopSubModes(); else startGame(); },
-    toggleBreath: toggleBreathMode,
+    toggleGame: () => { if (subMode === 'game') { subMode = 'hub'; renderDockBody(); updateHud(); } else startGame(); },
+    toggleBreath: () => { subMode = (subMode === 'breath') ? 'hub' : 'breath'; breathElapsed = 0; renderDockBody(); updateHud(); },
+    focusKz: focusKazakhstan,
     cycleLighting: () => { lightIdx = (lightIdx + 1) % LIGHTING_MODES.length; updateClock(); renderDockBody(); playChime(523.25, 0.16); },
-    meteorShower: triggerMeteorShower,
+    meteorShower: () => { for (let i = 0; i < 8; i++) setTimeout(() => { if (isOpen) spawnMeteor(); }, i * 160); playChime(783.99, 0.25); },
     quickAddMath: quickAddMathOne,
     toggleMusic: togglePortalMusic,
     openApp: openSectionFromPortal,
