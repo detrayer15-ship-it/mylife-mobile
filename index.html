@@ -183,17 +183,18 @@
     .dtab.active { background: rgba(59,130,246,0.18); color: #60a5fa; }
     html[data-theme="light"] .dtab.active { background: rgba(59,130,246,0.12); color: #2563eb; }
 
-    /* Center Animated Circular Button between tabs */
+    /* Center Cosmic Portal Orb between tabs */
     .dtab.center-orb {
-      width: 54px; height: 54px; margin: -12px auto 0; padding: 0; border-radius: 999px;
-      background: #3b82f6; color: #ffffff; border: 3px solid rgba(11,17,32,0.9);
-      box-shadow: 0 8px 22px rgba(59,130,246,0.45);
+      width: 56px; height: 56px; margin: -14px auto 0; padding: 0; border-radius: 999px;
+      background: radial-gradient(circle at 32% 28%, #38bdf8 0%, #3b82f6 44%, #1e1b4b 100%);
+      color: #ffffff; border: 2.5px solid rgba(186,230,253,0.48);
+      box-shadow: 0 8px 24px rgba(30,64,175,0.48);
       transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
     }
     html[data-theme="light"] .dtab.center-orb { border-color: #ffffff; }
-    .dtab.center-orb:active { transform: scale(0.92); }
-    .dtab.center-orb.open { transform: rotate(45deg) scale(1.05); background: #2563eb; }
-    .dtab.center-orb svg { width: 24px; height: 24px; stroke-width: 2.5; }
+    .dtab.center-orb:active { transform: scale(0.9); }
+    .dtab.center-orb.open { transform: scale(1.08); }
+    .dtab.center-orb svg { width: 26px; height: 26px; stroke-width: 1.9; }
 
     /* Quick Center Orb Sheet (190ms transform + opacity) */
     .orb-backdrop {
@@ -409,8 +410,11 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       <span>Мой день</span>
     </button>
-    <button type="button" id="centerOrbBtn" class="dtab center-orb" onclick="App.toggleOrb()" aria-label="Быстрое меню">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <button type="button" id="centerOrbBtn" class="dtab center-orb" onclick="App.toggleOrb()" aria-label="Карманная вселенная">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5.5"/>
+        <ellipse cx="12" cy="12" rx="10.5" ry="3.8" transform="rotate(-22 12 12)"/>
+      </svg>
     </button>
     <button type="button" class="dtab" data-t="music" onclick="App.go('music')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -1204,16 +1208,32 @@
     async function requestWake() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
     function releaseWake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
 
+    let pocketUniversePromise = null;
+    function loadPocketUniverseLazy() {
+      if (window.PocketUniverse) return Promise.resolve(window.PocketUniverse);
+      if (pocketUniversePromise) return pocketUniversePromise;
+      pocketUniversePromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = './pocket_universe.js?v=15';
+        s.async = true;
+        s.onload = () => (window.PocketUniverse ? resolve(window.PocketUniverse) : reject(new Error('No PocketUniverse')));
+        s.onerror = () => { pocketUniversePromise = null; reject(new Error('Load error')); };
+        document.head.appendChild(s);
+      });
+      return pocketUniversePromise;
+    }
+
     window.App = {
-      toggleOrb: () => {
-        const bd = document.getElementById('orbBackdrop');
-        const btn = document.getElementById('centerOrbBtn');
-        if (!bd) return;
-        const willOpen = !bd.classList.contains('open');
-        bd.classList.toggle('open', willOpen);
-        if (btn) btn.classList.toggle('open', willOpen);
+      toggleOrb: async () => {
+        try {
+          const pu = await loadPocketUniverseLazy();
+          pu.toggle();
+        } catch (e) {
+          alert('Не удалось загрузить «Карманную вселенную»');
+        }
       },
       closeOrb: () => {
+        if (window.PocketUniverse) window.PocketUniverse.close();
         document.getElementById('orbBackdrop')?.classList.remove('open');
         document.getElementById('centerOrbBtn')?.classList.remove('open');
       },
