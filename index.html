@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MyLife">
   <meta name="theme-color" content="#070b16">
-  <title>MyLife Studio 3.0</title>
+  <title>My Life</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./mylife_logo_3.svg">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -175,16 +175,84 @@
     .msg.user { align-self: flex-end; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; }
     .msg.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
 
-    /* Floating Glass Bottom Dock + Glowing Center Music Button */
-    .dock { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bot) + 6px); max-width: 536px; margin: 0 auto; height: 64px; padding: 6px 8px; border-radius: 24px; background: rgba(11,17,32,0.82); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 18px 40px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.12); backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: center; z-index: 50; transition: opacity 0.28s ease, transform 0.28s ease; }
-    html[data-theme="light"] .dock { background: rgba(255,255,255,0.9); border-color: rgba(15,23,42,0.1); }
-    .dtab { height: 50px; border-radius: 17px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 0.64rem; font-weight: 800; cursor: pointer; }
+    /* Floating Glass Bottom Dock + Animated Center Circle Button */
+    .dock { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bot) + 6px); max-width: 536px; margin: 0 auto; height: 66px; padding: 6px 8px; border-radius: 24px; background: rgba(11,17,32,0.88); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 14px 34px rgba(0,0,0,0.45); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: center; z-index: 50; transition: opacity 200ms ease, transform 200ms ease; }
+    html[data-theme="light"] .dock { background: rgba(255,255,255,0.94); border-color: rgba(15,23,42,0.12); }
+    .dtab { height: 52px; border-radius: 16px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: color 180ms ease, background-color 180ms ease; }
     .dtab svg { width: 20px; height: 20px; stroke-width: 2.1; }
-    .dtab.active { background: linear-gradient(135deg, rgba(79,70,229,0.34), rgba(56,189,248,0.26)); color: #7dd3fc; box-shadow: inset 0 0 0 1px rgba(125,211,252,0.32); }
-    .dtab.center-music { background: rgba(29,185,84,0.18); color: #4ade80; border: 1px solid rgba(29,185,84,0.34); }
-    .dtab.center-music.active { background: #1DB954; color: #05130a; box-shadow: 0 8px 22px rgba(29,185,84,0.45); border-color: transparent; }
-    html[data-theme="light"] .dtab.active { background: rgba(79,70,229,0.12); color: #4f46e5; }
-    html[data-theme="light"] .dtab.center-music.active { background: #1DB954; color: #ffffff; }
+    .dtab.active { background: rgba(59,130,246,0.18); color: #60a5fa; }
+    html[data-theme="light"] .dtab.active { background: rgba(59,130,246,0.12); color: #2563eb; }
+
+    /* Center Animated Circular Button between tabs */
+    .dtab.center-orb {
+      width: 54px; height: 54px; margin: -12px auto 0; padding: 0; border-radius: 999px;
+      background: #3b82f6; color: #ffffff; border: 3px solid rgba(11,17,32,0.9);
+      box-shadow: 0 8px 22px rgba(59,130,246,0.45);
+      transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+    }
+    html[data-theme="light"] .dtab.center-orb { border-color: #ffffff; }
+    .dtab.center-orb:active { transform: scale(0.92); }
+    .dtab.center-orb.open { transform: rotate(45deg) scale(1.05); background: #2563eb; }
+    .dtab.center-orb svg { width: 24px; height: 24px; stroke-width: 2.5; }
+
+    /* Quick Center Orb Sheet (190ms transform + opacity) */
+    .orb-backdrop {
+      position: fixed; inset: 0; z-index: 65; background: rgba(5,8,18,0.52);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 12px 14px calc(var(--safe-bot) + 84px);
+      opacity: 0; pointer-events: none; transition: opacity 190ms ease;
+    }
+    .orb-backdrop.open { opacity: 1; pointer-events: auto; }
+    .orb-sheet {
+      width: 100%; max-width: 480px; border-radius: 22px; padding: 16px;
+      background: #131c31; border: 1px solid rgba(255,255,255,0.14); color: var(--ink);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.5);
+      transform: translateY(16px) scale(0.97); opacity: 0;
+      transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 190ms ease;
+    }
+    html[data-theme="light"] .orb-sheet { background: #ffffff; border-color: rgba(15,23,42,0.12); }
+    .orb-backdrop.open .orb-sheet { transform: translateY(0) scale(1); opacity: 1; }
+    .orb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .orb-btn {
+      display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px;
+      border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--ink); font-size: 0.86rem; font-weight: 700; cursor: pointer; text-align: left;
+      transition: transform 180ms ease;
+    }
+    .orb-btn:active { transform: scale(0.97); }
+
+    /* Apps Hub: 2GIS 4:3 Map + Fullscreen + Shortcuts */
+    .apps-map-box {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden;
+      background: var(--surface-2); border: 1px solid var(--border); margin: 10px 0 12px;
+    }
+    .apps-map-canvas { width: 100%; height: 100%; }
+    .apps-map-ph {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 18px; gap: 8px;
+    }
+    .apps-map-ph p { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45; max-width: 300px; }
+    .apps-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .apps-row .btn { min-height: 44px; flex: 1 1 auto; }
+    .apps-sc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .apps-sc-card {
+      display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 10px;
+      border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer;
+    }
+    .apps-fs {
+      position: fixed; inset: 0; z-index: 120; background: #0f172a; display: flex; flex-direction: column;
+      opacity: 0; pointer-events: none; transform: translateY(14px);
+      transition: opacity 200ms ease, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .apps-fs.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .apps-fs-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: calc(var(--safe-top) + 8px) 14px 10px; background: #162033; border-bottom: 1px solid var(--border);
+    }
+    .apps-fs-body { flex: 1; position: relative; padding-bottom: var(--safe-bot); }
+    @media (prefers-reduced-motion: reduce) {
+      .dtab.center-orb, .orb-backdrop, .orb-sheet, .apps-fs { transition: none !important; }
+    }
 
     /* Pure Spotify-Style Music Player & Mini-Player */
     .mini-music {
@@ -297,8 +365,8 @@
       <div class="brand">
         <img src="./mylife_logo_3.svg" alt="MyLife" class="brand-logo">
         <div>
-          <div class="brand-t">MyLife</div>
-          <div class="brand-s" id="syncSubLbl">Studio 3.0 • Cloud Sync</div>
+          <div class="brand-t">My Life</div>
+          <div class="brand-s" id="syncSubLbl">Синхронизация</div>
         </div>
       </div>
       <div class="top-actions">
@@ -321,8 +389,41 @@
       <section id="p_music" class="page"></section>
       <section id="p_ai" class="page"></section>
       <section id="p_focus" class="page"></section>
+      <section id="p_apps" class="page"></section>
       <section id="p_more" class="page"></section>
     </main>
+  </div>
+
+  <!-- Center Animated Circle Quick Sheet -->
+  <div id="orbBackdrop" class="orb-backdrop" onclick="if(event.target===this) App.closeOrb()">
+    <div class="orb-sheet" onclick="event.stopPropagation()">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <strong style="font-size:0.96rem;">Быстрый доступ</strong>
+        <button type="button" class="pill" onclick="App.closeOrb()">✕</button>
+      </div>
+      <div class="orb-grid">
+        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('apps')"><span>🗺️</span><span>Приложения (2ГИС)</span></button>
+        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('ai')"><span>✦</span><span>ИИ-помощник</span></button>
+        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('myday')"><span>☀️</span><span>Добавить задачу</span></button>
+        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('focus')"><span>⏱️</span><span>Фокус-таймер</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen 2GIS Map Overlay -->
+  <div id="appsFsOverlay" class="apps-fs">
+    <div class="apps-fs-head">
+      <strong style="font-size:0.95rem;color:#fff;">2ГИС — Карта</strong>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="pill" onclick="App.request2gisGeo()">📍 Рядом</button>
+        <button type="button" class="pill" onclick="App.open2gisExternal()">В 2ГИС ↗</button>
+        <button type="button" class="pill" onclick="App.close2gisFull()">✕</button>
+      </div>
+    </div>
+    <div class="apps-fs-body">
+      <div id="appsFullCanvas" class="apps-map-canvas"></div>
+      <div id="appsFullFallback" class="apps-map-ph" style="display:none;"></div>
+    </div>
   </div>
 
   <!-- Floating Spotify Mini-Player Bar -->
@@ -339,23 +440,22 @@
   <nav class="dock">
     <button type="button" class="dtab active" data-t="home" onclick="App.go('home')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
-      <span>Главная</span>
+      <span>Сегодня</span>
     </button>
     <button type="button" class="dtab" data-t="myday" onclick="App.go('myday')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      <span>My Day</span>
+      <span>Мой день</span>
     </button>
-    <button type="button" class="dtab center-music" data-t="music" onclick="App.go('music')">
+    <button type="button" id="centerOrbBtn" class="dtab center-orb" onclick="App.toggleOrb()" aria-label="Быстрое меню">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button type="button" class="dtab" data-t="music" onclick="App.go('music')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       <span>Музыка</span>
     </button>
-    <button type="button" class="dtab" data-t="ai" onclick="App.go('ai')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8Z"/></svg>
-      <span>Detrayer</span>
-    </button>
     <button type="button" class="dtab" data-t="more" onclick="App.go('more')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-      <span>Разделы</span>
+      <span>Ещё</span>
     </button>
   </nav>
 
@@ -855,6 +955,15 @@
       const entDays = Math.max(0, Math.ceil((new Date(2028, 4, 16, 9, 0, 0).getTime() - Date.now()) / 86400000));
 
       el.innerHTML = `
+        <!-- 🗺️ Раздел «Приложения» (2ГИС + ярлыки) и ИИ-помощник -->
+        <div class="card">
+          <div class="sec-head"><span class="sec-title">📱 Приложения и помощник</span></div>
+          <div class="apps-row">
+            <button type="button" class="btn primary" onclick="App.go('apps')">🗺️ Приложения (2ГИС)</button>
+            <button type="button" class="btn" onclick="App.go('ai')">✦ ИИ-помощник</button>
+          </div>
+        </div>
+
         <!-- 📘 Математика 4200+ (Сары кітап) -->
         <div class="card">
           <div class="sec-head">
@@ -1083,8 +1192,122 @@
       if (tab === 'music') renderMusic();
       if (tab === 'ai') renderAi();
       if (tab === 'focus') renderFocus();
+      if (tab === 'apps') renderApps();
       if (tab === 'more') renderMore();
       updateMiniMusic();
+    }
+
+    /* ---------------- 📱 Раздел «Приложения» (2ГИС MapGL + Ярлыки) ---------------- */
+    const LS_2GIS_KEY = 'mylife_2gis_mapgl_key_v1';
+    const LS_2GIS_CITY = 'mylife_2gis_city_v1';
+    const LS_SHORTCUTS = 'mylife_app_shortcuts_v1';
+    const CITIES_2GIS = {
+      petropavl: { name: 'Петропавловск', center: [69.143, 54.875], zoom: 13, web: 'https://2gis.kz/petropavlovsk' },
+      astana: { name: 'Астана', center: [71.4304, 51.1282], zoom: 12, web: 'https://2gis.kz/astana' },
+      almaty: { name: 'Алматы', center: [76.9286, 43.2389], zoom: 12, web: 'https://2gis.kz/almaty' }
+    };
+    let mapglPromise = null, mapCardInst = null, mapFullInst = null, mapUserCoords = null;
+
+    function get2gisKey() { try { return (localStorage.getItem(LS_2GIS_KEY) || '').trim(); } catch (e) { return ''; } }
+    function get2gisCity() { try { const k = localStorage.getItem(LS_2GIS_CITY); return CITIES_2GIS[k] ? k : 'petropavl'; } catch (e) { return 'petropavl'; } }
+    function getShortcuts() { try { const a = JSON.parse(localStorage.getItem(LS_SHORTCUTS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function saveShortcuts(a) { try { localStorage.setItem(LS_SHORTCUTS, JSON.stringify(a)); } catch (e) {} }
+
+    function loadMapGLApi() {
+      if (window.mapgl && typeof window.mapgl.Map === 'function') return Promise.resolve(window.mapgl);
+      if (mapglPromise) return mapglPromise;
+      mapglPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://mapgl.2gis.com/api/js/v1';
+        s.async = true;
+        s.onload = () => (window.mapgl && window.mapgl.Map ? resolve(window.mapgl) : reject(new Error('MapGL unavailable')));
+        s.onerror = () => { mapglPromise = null; reject(new Error('MapGL load error')); };
+        document.head.appendChild(s);
+      });
+      return mapglPromise;
+    }
+
+    async function mountCard2gis() {
+      const key = get2gisKey();
+      const box = document.getElementById('appsCardMapCanvas');
+      if (!key || !box) return;
+      if (mapCardInst) { try { mapCardInst.destroy(); } catch (e) {} mapCardInst = null; }
+      try {
+        const mapgl = await loadMapGLApi();
+        const c = CITIES_2GIS[get2gisCity()];
+        mapCardInst = new mapgl.Map('appsCardMapCanvas', { center: mapUserCoords || c.center, zoom: mapUserCoords ? 15 : c.zoom, key });
+        if (mapUserCoords) new mapgl.Marker(mapCardInst, { coordinates: mapUserCoords });
+        const st = document.getElementById('appsCardMapStatus');
+        if (st) st.style.display = 'none';
+      } catch (e) {
+        const st = document.getElementById('appsCardMapStatus');
+        if (st) st.innerHTML = '<p>Не удалось загрузить карту. Нажмите «Открыть в 2ГИС ↗».</p>';
+      }
+    }
+
+    function renderApps() {
+      const el = document.getElementById('p_apps');
+      if (!el) return;
+      const key = get2gisKey();
+      const cityKey = get2gisCity();
+      const city = CITIES_2GIS[cityKey];
+      const scs = getShortcuts();
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="sec-head">
+            <span class="sec-title">🗺️ 2ГИС (${esc(city.name)})</span>
+            <select class="inp" style="width:auto;padding:6px 8px;font-size:0.78rem;" onchange="App.set2gisCity(this.value)">
+              ${Object.entries(CITIES_2GIS).map(([k, v]) => `<option value="${k}" ${k === cityKey ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="apps-map-box">
+            ${key
+              ? `<div id="appsCardMapCanvas" class="apps-map-canvas"></div>
+                 <div id="appsCardMapStatus" class="apps-map-ph"><p>Загрузка карты 2ГИС...</p></div>`
+              : `<div class="apps-map-ph">
+                   <div style="font-size:1.6rem;">🗺️</div>
+                   <strong>Карта 2ГИС (${esc(city.name)})</strong>
+                   <p>Укажите публичный ключ 2ГИС MapGL JS API ниже для живой карты или откройте 2ГИС напрямую.</p>
+                 </div>`
+            }
+          </div>
+          <div class="apps-row" style="margin-bottom:10px;">
+            <button type="button" class="btn primary" onclick="App.open2gisFull()">Открыть карту</button>
+            <button type="button" class="btn" onclick="App.request2gisGeo()">📍 Рядом</button>
+            <button type="button" class="btn" onclick="App.open2gisExternal()">В 2ГИС ↗</button>
+          </div>
+          <details style="font-size:0.76rem;color:var(--muted);">
+            <summary style="cursor:pointer;font-weight:700;">Ключ 2ГИС MapGL (${key ? 'указан' : 'не задан'})</summary>
+            <div class="inp-row" style="margin-top:8px;">
+              <input id="mob2gisKeyInp" class="inp" value="${esc(key)}" placeholder="Публичный ключ 2ГИС MapGL JS API">
+              <button type="button" class="btn primary" onclick="App.save2gisKey()">OK</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <span class="sec-title">🔗 Ярлыки приложений</span>
+            <button type="button" class="btn primary" onclick="App.addShortcutPrompt()">＋ Добавить</button>
+          </div>
+          ${scs.length
+            ? `<div class="apps-sc-grid">
+                 ${scs.map((s) => `
+                   <div class="apps-sc-card" onclick="App.openShortcut('${esc(s.id)}')">
+                     <span style="font-size:1.25rem;">${esc(s.icon || '🔗')}</span>
+                     <div style="flex:1;min-width:0;">
+                       <div style="font-size:0.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</div>
+                     </div>
+                     <button type="button" class="btn" style="padding:4px 8px;" onclick="event.stopPropagation(); App.delShortcut('${esc(s.id)}')">✕</button>
+                   </div>
+                 `).join('')}
+               </div>`
+            : `<p style="margin:6px 0 0;font-size:0.78rem;color:var(--muted);">Ярлыков пока нет. Нажмите «＋ Добавить», чтобы добавить нужное приложение или сайт.</p>`
+          }
+        </div>
+      `;
+      if (key) setTimeout(mountCard2gis, 40);
     }
 
     function updateLockMusicUi() {
@@ -1098,7 +1321,101 @@
     function releaseWake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
 
     window.App = {
+      toggleOrb: () => {
+        const bd = document.getElementById('orbBackdrop');
+        const btn = document.getElementById('centerOrbBtn');
+        if (!bd) return;
+        const willOpen = !bd.classList.contains('open');
+        bd.classList.toggle('open', willOpen);
+        if (btn) btn.classList.toggle('open', willOpen);
+      },
+      closeOrb: () => {
+        document.getElementById('orbBackdrop')?.classList.remove('open');
+        document.getElementById('centerOrbBtn')?.classList.remove('open');
+      },
+      set2gisCity: (k) => { try { localStorage.setItem(LS_2GIS_CITY, k); } catch (e) {} renderApps(); },
+      save2gisKey: () => {
+        const v = (document.getElementById('mob2gisKeyInp')?.value || '').trim();
+        try { if (v) localStorage.setItem(LS_2GIS_KEY, v); else localStorage.removeItem(LS_2GIS_KEY); } catch (e) {}
+        renderApps();
+      },
+      open2gisExternal: () => {
+        const c = CITIES_2GIS[get2gisCity()];
+        const web = mapUserCoords ? `${c.web}?m=${mapUserCoords[0].toFixed(5)}%2C${mapUserCoords[1].toFixed(5)}%2F15` : c.web;
+        const appUrl = mapUserCoords ? `dgis://2gis.ru/geo/${mapUserCoords[0].toFixed(5)},${mapUserCoords[1].toFixed(5)}` : 'dgis://2gis.ru/';
+        const t0 = Date.now();
+        window.location.href = appUrl;
+        setTimeout(() => { if (Date.now() - t0 < 1800 && !document.hidden) window.open(web, '_blank', 'noopener,noreferrer'); }, 900);
+      },
+      request2gisGeo: () => {
+        if (!navigator.geolocation) { alert('Геолокация недоступна'); return; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            mapUserCoords = [pos.coords.longitude, pos.coords.latitude];
+            if (mapCardInst && window.mapgl) { mapCardInst.setCenter(mapUserCoords); mapCardInst.setZoom(15); new window.mapgl.Marker(mapCardInst, { coordinates: mapUserCoords }); }
+            if (mapFullInst && window.mapgl) { mapFullInst.setCenter(mapUserCoords); mapFullInst.setZoom(15); new window.mapgl.Marker(mapFullInst, { coordinates: mapUserCoords }); }
+          },
+          () => { alert('Доступ к геолокации отклонён — показан выбранный город'); },
+          { timeout: 8000 }
+        );
+      },
+      open2gisFull: async () => {
+        const ov = document.getElementById('appsFsOverlay');
+        const cv = document.getElementById('appsFullCanvas');
+        const fb = document.getElementById('appsFullFallback');
+        if (!ov || !cv || !fb) return;
+        ov.classList.add('open');
+        const key = get2gisKey();
+        if (!key) {
+          cv.style.display = 'none'; fb.style.display = 'flex';
+          fb.innerHTML = `<strong style="color:#fff;">Ключ 2ГИС MapGL не задан</strong><p>Укажите публичный ключ в карточке 2ГИС или откройте приложение 2ГИС напрямую.</p><button type="button" class="btn primary" onclick="App.open2gisExternal()">Открыть в 2ГИС ↗</button>`;
+          return;
+        }
+        cv.style.display = 'block'; fb.style.display = 'none';
+        if (mapFullInst) { try { mapFullInst.destroy(); } catch (e) {} mapFullInst = null; }
+        try {
+          const mapgl = await loadMapGLApi();
+          const c = CITIES_2GIS[get2gisCity()];
+          mapFullInst = new mapgl.Map('appsFullCanvas', { center: mapUserCoords || c.center, zoom: mapUserCoords ? 15 : c.zoom, key });
+          if (mapUserCoords) new mapgl.Marker(mapFullInst, { coordinates: mapUserCoords });
+        } catch (e) {
+          cv.style.display = 'none'; fb.style.display = 'flex';
+          fb.innerHTML = `<strong style="color:#fff;">Карта недоступна</strong><button type="button" class="btn primary" onclick="App.open2gisExternal()">Открыть в 2ГИС ↗</button>`;
+        }
+      },
+      close2gisFull: () => {
+        document.getElementById('appsFsOverlay')?.classList.remove('open');
+        setTimeout(() => { if (mapFullInst) { try { mapFullInst.destroy(); } catch (e) {} mapFullInst = null; } }, 220);
+      },
+      addShortcutPrompt: () => {
+        const name = (prompt('Название приложения или сервиса:') || '').trim();
+        if (!name) return;
+        const appUrl = (prompt('Ссылка (https://...) или схема приложения (например tg://):', 'https://') || '').trim();
+        if (!appUrl) return;
+        const webUrl = /^https?:\/\//i.test(appUrl) ? appUrl : ((prompt('Официальный сайт (если приложение не установлено):', 'https://') || '').trim());
+        const icon = (prompt('Иконка (1 эмодзи):', '🔗') || '🔗').trim();
+        const list = getShortcuts();
+        list.push({ id: 'sc_' + Date.now(), name, icon, appUrl, webUrl });
+        saveShortcuts(list);
+        renderApps();
+      },
+      openShortcut: (id) => {
+        const s = getShortcuts().find((x) => x.id === id);
+        if (!s) return;
+        if (s.appUrl && !/^https?:\/\//i.test(s.appUrl)) {
+          const t0 = Date.now();
+          window.location.href = s.appUrl;
+          if (s.webUrl) setTimeout(() => { if (Date.now() - t0 < 1800 && !document.hidden) window.open(s.webUrl, '_blank', 'noopener,noreferrer'); }, 900);
+        } else {
+          window.open(s.appUrl || s.webUrl, '_blank', 'noopener,noreferrer');
+        }
+      },
+      delShortcut: (id) => {
+        saveShortcuts(getShortcuts().filter((x) => x.id !== id));
+        renderApps();
+      },
       go: (t) => {
+        App.closeOrb();
         tab = t;
         if (t === 'ai' && !aiVoiceDone) { aiVoiceDone = true; playVoice('detrayer_ready'); }
         renderAll();
