@@ -222,6 +222,21 @@
     }
     .orb-btn:active { transform: scale(0.97); }
 
+    /* Synchronous 9:16 Pre-Portal Video Layer (guarantees instant iOS/Android play inside tap gesture!) */
+    .pre-portal-overlay {
+      position: fixed; inset: 0; z-index: 298000; background: #020510;
+      opacity: 0; pointer-events: none; transition: opacity 420ms ease;
+    }
+    .pre-portal-overlay.open { opacity: 1; pointer-events: auto; }
+    .pre-portal-overlay video { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
+    .pre-portal-skip {
+      position: absolute; right: 16px; bottom: calc(22px + var(--safe-bot)); z-index: 299000;
+      min-height: 42px; padding: 0 18px; border-radius: 999px;
+      background: rgba(8,14,30,0.64); border: 1px solid rgba(186,230,253,0.36);
+      color: #f8fafc; font-size: 0.84rem; font-weight: 700;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer;
+    }
+
     /* Apps Hub: Custom Shortcuts */
     .apps-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .apps-row .btn { min-height: 44px; flex: 1 1 auto; }
@@ -372,6 +387,12 @@
       <section id="p_apps" class="page"></section>
       <section id="p_more" class="page"></section>
     </main>
+  </div>
+
+  <!-- Synchronous 9:16 Portal Arrival Video Overlay (lazy src set only on center orb tap!) -->
+  <div id="prePortalOverlay" class="pre-portal-overlay">
+    <video id="prePortalVideo" muted playsinline webkit-playsinline preload="none"></video>
+    <button type="button" class="pre-portal-skip" onclick="App.skipPrePortal()">Пропустить ›</button>
   </div>
 
   <!-- Center Animated Circle Quick Sheet -->
@@ -1209,12 +1230,13 @@
     function releaseWake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
 
     let pocketUniversePromise = null;
+    let prePortalSkipped = false;
     function loadPocketUniverseLazy() {
       if (window.PocketUniverse) return Promise.resolve(window.PocketUniverse);
       if (pocketUniversePromise) return pocketUniversePromise;
       pocketUniversePromise = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = './pocket_universe.js?v=16';
+        s.src = './pocket_universe.js?v=17';
         s.async = true;
         s.onload = () => (window.PocketUniverse ? resolve(window.PocketUniverse) : reject(new Error('No PocketUniverse')));
         s.onerror = () => { pocketUniversePromise = null; reject(new Error('Load error')); };
@@ -1224,13 +1246,40 @@
     }
 
     window.App = {
-      toggleOrb: async () => {
-        try {
-          const pu = await loadPocketUniverseLazy();
-          pu.toggle();
-        } catch (e) {
-          alert('Не удалось загрузить «Карманную вселенную»');
+      skipPrePortal: () => {
+        prePortalSkipped = true;
+        document.getElementById('prePortalOverlay')?.classList.remove('open');
+        const pv = document.getElementById('prePortalVideo');
+        if (pv) { try { pv.pause(); } catch (e) {} }
+        if (window.PocketUniverse && typeof window.PocketUniverse.skipVideo === 'function') {
+          window.PocketUniverse.skipVideo();
         }
+      },
+      toggleOrb: () => {
+        // SYNCHRONOUSLY play 9:16 portal video inside the tap gesture so iOS Safari & Chrome never block it!
+        const ov = document.getElementById('prePortalOverlay');
+        const pv = document.getElementById('prePortalVideo');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        prePortalSkipped = false;
+
+        if (ov && pv && !reduced) {
+          ov.classList.add('open');
+          if (!pv.getAttribute('src')) pv.src = './portal_intro.mp4';
+          try { pv.currentTime = 0; } catch (e) {}
+          const p = pv.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => { ov.classList.remove('open'); prePortalSkipped = true; });
+          }
+        } else {
+          prePortalSkipped = true;
+        }
+
+        loadPocketUniverseLazy().then((pu) => {
+          pu.open({ preVideo: (!prePortalSkipped && pv) ? pv : null, skipVideo: prePortalSkipped });
+        }).catch(() => {
+          ov?.classList.remove('open');
+          alert('Не удалось загрузить «Карманную вселенную»');
+        });
       },
       closeOrb: () => {
         if (window.PocketUniverse) window.PocketUniverse.close();
