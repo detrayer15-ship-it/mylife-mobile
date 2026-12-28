@@ -221,17 +221,7 @@
     }
     .orb-btn:active { transform: scale(0.97); }
 
-    /* Apps Hub: 2GIS 4:3 Map + Fullscreen + Shortcuts */
-    .apps-map-box {
-      position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden;
-      background: var(--surface-2); border: 1px solid var(--border); margin: 10px 0 12px;
-    }
-    .apps-map-canvas { width: 100%; height: 100%; }
-    .apps-map-ph {
-      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 18px; gap: 8px;
-    }
-    .apps-map-ph p { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45; max-width: 300px; }
+    /* Apps Hub: Custom Shortcuts */
     .apps-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .apps-row .btn { min-height: 44px; flex: 1 1 auto; }
     .apps-sc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
@@ -239,19 +229,8 @@
       display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 10px;
       border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer;
     }
-    .apps-fs {
-      position: fixed; inset: 0; z-index: 120; background: #0f172a; display: flex; flex-direction: column;
-      opacity: 0; pointer-events: none; transform: translateY(14px);
-      transition: opacity 200ms ease, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    .apps-fs.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
-    .apps-fs-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: calc(var(--safe-top) + 8px) 14px 10px; background: #162033; border-bottom: 1px solid var(--border);
-    }
-    .apps-fs-body { flex: 1; position: relative; padding-bottom: var(--safe-bot); }
     @media (prefers-reduced-motion: reduce) {
-      .dtab.center-orb, .orb-backdrop, .orb-sheet, .apps-fs { transition: none !important; }
+      .dtab.center-orb, .orb-backdrop, .orb-sheet { transition: none !important; }
     }
 
     /* Pure Spotify-Style Music Player & Mini-Player */
@@ -402,27 +381,11 @@
         <button type="button" class="pill" onclick="App.closeOrb()">✕</button>
       </div>
       <div class="orb-grid">
-        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('apps')"><span>🗺️</span><span>Приложения (2ГИС)</span></button>
+        <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('apps')"><span>🔗</span><span>Приложения</span></button>
         <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('ai')"><span>✦</span><span>ИИ-помощник</span></button>
         <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('myday')"><span>☀️</span><span>Добавить задачу</span></button>
         <button type="button" class="orb-btn" onclick="App.closeOrb(); App.go('focus')"><span>⏱️</span><span>Фокус-таймер</span></button>
       </div>
-    </div>
-  </div>
-
-  <!-- Fullscreen 2GIS Map Overlay -->
-  <div id="appsFsOverlay" class="apps-fs">
-    <div class="apps-fs-head">
-      <strong style="font-size:0.95rem;color:#fff;">2ГИС — Карта</strong>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" class="pill" onclick="App.request2gisGeo()">📍 Рядом</button>
-        <button type="button" class="pill" onclick="App.open2gisExternal()">В 2ГИС ↗</button>
-        <button type="button" class="pill" onclick="App.close2gisFull()">✕</button>
-      </div>
-    </div>
-    <div class="apps-fs-body">
-      <div id="appsFullCanvas" class="apps-map-canvas"></div>
-      <div id="appsFullFallback" class="apps-map-ph" style="display:none;"></div>
     </div>
   </div>
 
@@ -955,11 +918,11 @@
       const entDays = Math.max(0, Math.ceil((new Date(2028, 4, 16, 9, 0, 0).getTime() - Date.now()) / 86400000));
 
       el.innerHTML = `
-        <!-- 🗺️ Раздел «Приложения» (2ГИС + ярлыки) и ИИ-помощник -->
+        <!-- 📱 Приложения и помощник -->
         <div class="card">
           <div class="sec-head"><span class="sec-title">📱 Приложения и помощник</span></div>
           <div class="apps-row">
-            <button type="button" class="btn primary" onclick="App.go('apps')">🗺️ Приложения (2ГИС)</button>
+            <button type="button" class="btn primary" onclick="App.go('apps')">🔗 Приложения</button>
             <button type="button" class="btn" onclick="App.go('ai')">✦ ИИ-помощник</button>
           </div>
         </div>
@@ -1197,95 +1160,17 @@
       updateMiniMusic();
     }
 
-    /* ---------------- 📱 Раздел «Приложения» (2ГИС MapGL + Ярлыки) ---------------- */
-    const LS_2GIS_KEY = 'mylife_2gis_mapgl_key_v1';
-    const LS_2GIS_CITY = 'mylife_2gis_city_v1';
+    /* ---------------- 📱 Раздел «Приложения» (Ярлыки приложений) ---------------- */
     const LS_SHORTCUTS = 'mylife_app_shortcuts_v1';
-    const CITIES_2GIS = {
-      petropavl: { name: 'Петропавловск', center: [69.143, 54.875], zoom: 13, web: 'https://2gis.kz/petropavlovsk' },
-      astana: { name: 'Астана', center: [71.4304, 51.1282], zoom: 12, web: 'https://2gis.kz/astana' },
-      almaty: { name: 'Алматы', center: [76.9286, 43.2389], zoom: 12, web: 'https://2gis.kz/almaty' }
-    };
-    let mapglPromise = null, mapCardInst = null, mapFullInst = null, mapUserCoords = null;
-
-    function get2gisKey() { try { return (localStorage.getItem(LS_2GIS_KEY) || '').trim(); } catch (e) { return ''; } }
-    function get2gisCity() { try { const k = localStorage.getItem(LS_2GIS_CITY); return CITIES_2GIS[k] ? k : 'petropavl'; } catch (e) { return 'petropavl'; } }
     function getShortcuts() { try { const a = JSON.parse(localStorage.getItem(LS_SHORTCUTS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
     function saveShortcuts(a) { try { localStorage.setItem(LS_SHORTCUTS, JSON.stringify(a)); } catch (e) {} }
-
-    function loadMapGLApi() {
-      if (window.mapgl && typeof window.mapgl.Map === 'function') return Promise.resolve(window.mapgl);
-      if (mapglPromise) return mapglPromise;
-      mapglPromise = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://mapgl.2gis.com/api/js/v1';
-        s.async = true;
-        s.onload = () => (window.mapgl && window.mapgl.Map ? resolve(window.mapgl) : reject(new Error('MapGL unavailable')));
-        s.onerror = () => { mapglPromise = null; reject(new Error('MapGL load error')); };
-        document.head.appendChild(s);
-      });
-      return mapglPromise;
-    }
-
-    async function mountCard2gis() {
-      const key = get2gisKey();
-      const box = document.getElementById('appsCardMapCanvas');
-      if (!key || !box) return;
-      if (mapCardInst) { try { mapCardInst.destroy(); } catch (e) {} mapCardInst = null; }
-      try {
-        const mapgl = await loadMapGLApi();
-        const c = CITIES_2GIS[get2gisCity()];
-        mapCardInst = new mapgl.Map('appsCardMapCanvas', { center: mapUserCoords || c.center, zoom: mapUserCoords ? 15 : c.zoom, key });
-        if (mapUserCoords) new mapgl.Marker(mapCardInst, { coordinates: mapUserCoords });
-        const st = document.getElementById('appsCardMapStatus');
-        if (st) st.style.display = 'none';
-      } catch (e) {
-        const st = document.getElementById('appsCardMapStatus');
-        if (st) st.innerHTML = '<p>Не удалось загрузить карту. Нажмите «Открыть в 2ГИС ↗».</p>';
-      }
-    }
 
     function renderApps() {
       const el = document.getElementById('p_apps');
       if (!el) return;
-      const key = get2gisKey();
-      const cityKey = get2gisCity();
-      const city = CITIES_2GIS[cityKey];
       const scs = getShortcuts();
 
       el.innerHTML = `
-        <div class="card">
-          <div class="sec-head">
-            <span class="sec-title">🗺️ 2ГИС (${esc(city.name)})</span>
-            <select class="inp" style="width:auto;padding:6px 8px;font-size:0.78rem;" onchange="App.set2gisCity(this.value)">
-              ${Object.entries(CITIES_2GIS).map(([k, v]) => `<option value="${k}" ${k === cityKey ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}
-            </select>
-          </div>
-          <div class="apps-map-box">
-            ${key
-              ? `<div id="appsCardMapCanvas" class="apps-map-canvas"></div>
-                 <div id="appsCardMapStatus" class="apps-map-ph"><p>Загрузка карты 2ГИС...</p></div>`
-              : `<div class="apps-map-ph">
-                   <div style="font-size:1.6rem;">🗺️</div>
-                   <strong>Карта 2ГИС (${esc(city.name)})</strong>
-                   <p>Укажите публичный ключ 2ГИС MapGL JS API ниже для живой карты или откройте 2ГИС напрямую.</p>
-                 </div>`
-            }
-          </div>
-          <div class="apps-row" style="margin-bottom:10px;">
-            <button type="button" class="btn primary" onclick="App.open2gisFull()">Открыть карту</button>
-            <button type="button" class="btn" onclick="App.request2gisGeo()">📍 Рядом</button>
-            <button type="button" class="btn" onclick="App.open2gisExternal()">В 2ГИС ↗</button>
-          </div>
-          <details style="font-size:0.76rem;color:var(--muted);">
-            <summary style="cursor:pointer;font-weight:700;">Ключ 2ГИС MapGL (${key ? 'указан' : 'не задан'})</summary>
-            <div class="inp-row" style="margin-top:8px;">
-              <input id="mob2gisKeyInp" class="inp" value="${esc(key)}" placeholder="Публичный ключ 2ГИС MapGL JS API">
-              <button type="button" class="btn primary" onclick="App.save2gisKey()">OK</button>
-            </div>
-          </details>
-        </div>
-
         <div class="card">
           <div class="sec-head">
             <span class="sec-title">🔗 Ярлыки приложений</span>
@@ -1307,7 +1192,6 @@
           }
         </div>
       `;
-      if (key) setTimeout(mountCard2gis, 40);
     }
 
     function updateLockMusicUi() {
@@ -1332,60 +1216,6 @@
       closeOrb: () => {
         document.getElementById('orbBackdrop')?.classList.remove('open');
         document.getElementById('centerOrbBtn')?.classList.remove('open');
-      },
-      set2gisCity: (k) => { try { localStorage.setItem(LS_2GIS_CITY, k); } catch (e) {} renderApps(); },
-      save2gisKey: () => {
-        const v = (document.getElementById('mob2gisKeyInp')?.value || '').trim();
-        try { if (v) localStorage.setItem(LS_2GIS_KEY, v); else localStorage.removeItem(LS_2GIS_KEY); } catch (e) {}
-        renderApps();
-      },
-      open2gisExternal: () => {
-        const c = CITIES_2GIS[get2gisCity()];
-        const web = mapUserCoords ? `${c.web}?m=${mapUserCoords[0].toFixed(5)}%2C${mapUserCoords[1].toFixed(5)}%2F15` : c.web;
-        const appUrl = mapUserCoords ? `dgis://2gis.ru/geo/${mapUserCoords[0].toFixed(5)},${mapUserCoords[1].toFixed(5)}` : 'dgis://2gis.ru/';
-        const t0 = Date.now();
-        window.location.href = appUrl;
-        setTimeout(() => { if (Date.now() - t0 < 1800 && !document.hidden) window.open(web, '_blank', 'noopener,noreferrer'); }, 900);
-      },
-      request2gisGeo: () => {
-        if (!navigator.geolocation) { alert('Геолокация недоступна'); return; }
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            mapUserCoords = [pos.coords.longitude, pos.coords.latitude];
-            if (mapCardInst && window.mapgl) { mapCardInst.setCenter(mapUserCoords); mapCardInst.setZoom(15); new window.mapgl.Marker(mapCardInst, { coordinates: mapUserCoords }); }
-            if (mapFullInst && window.mapgl) { mapFullInst.setCenter(mapUserCoords); mapFullInst.setZoom(15); new window.mapgl.Marker(mapFullInst, { coordinates: mapUserCoords }); }
-          },
-          () => { alert('Доступ к геолокации отклонён — показан выбранный город'); },
-          { timeout: 8000 }
-        );
-      },
-      open2gisFull: async () => {
-        const ov = document.getElementById('appsFsOverlay');
-        const cv = document.getElementById('appsFullCanvas');
-        const fb = document.getElementById('appsFullFallback');
-        if (!ov || !cv || !fb) return;
-        ov.classList.add('open');
-        const key = get2gisKey();
-        if (!key) {
-          cv.style.display = 'none'; fb.style.display = 'flex';
-          fb.innerHTML = `<strong style="color:#fff;">Ключ 2ГИС MapGL не задан</strong><p>Укажите публичный ключ в карточке 2ГИС или откройте приложение 2ГИС напрямую.</p><button type="button" class="btn primary" onclick="App.open2gisExternal()">Открыть в 2ГИС ↗</button>`;
-          return;
-        }
-        cv.style.display = 'block'; fb.style.display = 'none';
-        if (mapFullInst) { try { mapFullInst.destroy(); } catch (e) {} mapFullInst = null; }
-        try {
-          const mapgl = await loadMapGLApi();
-          const c = CITIES_2GIS[get2gisCity()];
-          mapFullInst = new mapgl.Map('appsFullCanvas', { center: mapUserCoords || c.center, zoom: mapUserCoords ? 15 : c.zoom, key });
-          if (mapUserCoords) new mapgl.Marker(mapFullInst, { coordinates: mapUserCoords });
-        } catch (e) {
-          cv.style.display = 'none'; fb.style.display = 'flex';
-          fb.innerHTML = `<strong style="color:#fff;">Карта недоступна</strong><button type="button" class="btn primary" onclick="App.open2gisExternal()">Открыть в 2ГИС ↗</button>`;
-        }
-      },
-      close2gisFull: () => {
-        document.getElementById('appsFsOverlay')?.classList.remove('open');
-        setTimeout(() => { if (mapFullInst) { try { mapFullInst.destroy(); } catch (e) {} mapFullInst = null; } }, 220);
       },
       addShortcutPrompt: () => {
         const name = (prompt('Название приложения или сервиса:') || '').trim();
