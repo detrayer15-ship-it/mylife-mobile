@@ -31,13 +31,23 @@
       --safe-bot: env(safe-area-inset-bottom, 14px);
     }
     html[data-theme="light"] {
-      --surface: rgba(255, 255, 255, calc(var(--alpha) + 0.25));
-      --surface-2: rgba(248, 250, 252, calc(var(--alpha) + 0.26));
-      --border: rgba(15, 23, 42, 0.1);
+      --bg: #f1f5f9;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-2: rgba(241, 245, 249, 0.96);
+      --border: rgba(15, 23, 42, 0.12);
       --ink: #0f172a;
       --ink-2: #334155;
       --muted: #475569;
+      --accent: #2563eb;
     }
+    html[data-theme="light"], html[data-theme="light"] body { background: #f1f5f9; color: #0f172a; }
+    html[data-theme="light"] .bg-scrim { background: linear-gradient(180deg, rgba(241,245,249,0.88) 0%, rgba(226,232,240,0.92) 100%); }
+    html[data-theme="light"] .card { box-shadow: 0 6px 20px -8px rgba(15,23,42,0.12); }
+    html[data-theme="light"] .card .kicker { background: rgba(37,99,235,0.12); border-color: rgba(37,99,235,0.28); color: #1d4ed8; }
+    .math-accent { color: #fde047; }
+    .info-accent { color: #7dd3fc; }
+    html[data-theme="light"] .math-accent { color: #b45309; }
+    html[data-theme="light"] .info-accent { color: #1d4ed8; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
@@ -577,7 +587,7 @@
           }])
         });
         const lbl = document.getElementById('syncSubLbl');
-        if (lbl) lbl.textContent = 'Studio 3.0 • Синхр. ' + new Date().toTimeString().slice(0, 5);
+        if (lbl) lbl.textContent = 'Синхр. ' + new Date().toTimeString().slice(0, 5);
       } catch (e) {}
     }
 
@@ -612,9 +622,15 @@
             renderAll();
           }
           const lbl = document.getElementById('syncSubLbl');
-          if (lbl) lbl.textContent = 'Studio 3.0 • ПК + Облако ✓';
+          if (lbl) lbl.textContent = 'ПК + Облако ✓';
         }
       } catch (e) {}
+    }
+
+    const MATH_DAILY_GOAL = 45;
+    function getTodayMathDone() {
+      const m = (data.mathByDate && typeof data.mathByDate === 'object') ? data.mathByDate : {};
+      return Math.max(0, Number(m[todayIso()] || 0));
     }
 
     function getDoneSet() { return new Set(data.doneByDate[todayIso()] || []); }
@@ -784,18 +800,18 @@
           </div>
         </div>
 
-        <!-- 2. LIVE NOW RHYTHM PULSE (INSTEAD OF OLD TASK LIST!) -->
+        <!-- 2. LIVE NOW RHYTHM PULSE -->
         <div class="card">
           <div class="sec-head" style="margin-bottom:6px;">
             <span class="sec-title">⚡ Сейчас • Ритм дня</span>
-            <button type="button" class="btn" onclick="App.go('myday')">My Day →</button>
+            <button type="button" class="btn" onclick="App.go('myday')">Мой день →</button>
           </div>
           ${rhythm.cur ? `
             <div style="font-size:1.02rem;font-weight:900;">${esc(rhythm.cur.task.icon || '⚡')} ${esc(rhythm.cur.task.title)}</div>
             <div style="font-size:0.74rem;color:var(--accent);font-weight:700;margin-top:2px;">${esc(rhythm.cur.task.startTime)}–${esc(rhythm.cur.task.endTime)} • осталось ${rhythm.cur.left} мин</div>
             <div class="now-bar"><div class="now-fill" style="width:${rhythm.cur.pct}%"></div></div>
           ` : `
-            <div style="font-size:0.96rem;font-weight:800;">Свободное окно — идеальное время для Фокуса 🎯</div>
+            <div style="font-size:0.96rem;font-weight:800;">Свободное окно — хорошее время для Фокуса 🎯</div>
             <div class="now-bar"><div class="now-fill" style="width:${Math.max(10, pct)}%"></div></div>
           `}
           <div style="font-size:0.74rem;color:var(--muted);font-weight:600;">
@@ -803,35 +819,35 @@
           </div>
         </div>
 
-        <!-- 3. 7-DAY FOCUS PULSE + SARY KITAP 4200+ -->
-        <div class="card">
-          <div class="sec-head" style="margin-bottom:4px;">
-            <span class="sec-title">🔥 Пульс 7 дней &amp; Сары кітап</span>
-            <span style="font-size:0.74rem;font-weight:800;color:#34d399;">${data.mathDone} / ${data.mathTotal}</span>
-          </div>
-          <div class="week-bars">
-            ${days7.map((d) => `<div class="wcol"><div class="wbar" style="height:${d.p}%"></div><span class="wlbl">${d.lbl}</span></div>`).join('')}
-          </div>
-          <div class="now-bar" style="margin-top:10px;"><div class="now-fill" style="width:${Math.max(3, mathPct)}%;background:linear-gradient(90deg,#f59e0b,#34d399);"></div></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:var(--muted);font-weight:700;">
-            <span>📘 Сары кітап: ${mathPct.toFixed(1)}%</span>
-            <span>🚀 InfoLoiga ${info.week}-апта</span>
-          </div>
-        </div>
+        <!-- 3. САРЫ КІТАП: ПЛАН 45 ЗАДАЧ В ДЕНЬ + ПУЛЬС 7 ДНЕЙ -->
+        ${(() => {
+          const mToday = getTodayMathDone();
+          const mTodayPct = Math.min(100, Math.round((mToday / MATH_DAILY_GOAL) * 100));
+          const mGoalOk = mToday >= MATH_DAILY_GOAL;
+          return `
+            <div class="card">
+              <div class="sec-head" style="margin-bottom:6px;">
+                <span class="sec-title">📘 Математика • План на сегодня</span>
+                <button type="button" class="btn primary" style="padding:5px 11px;" onclick="App.addMath(1)">+1 есеп</button>
+              </div>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+                <div style="font-size:1.25rem;font-weight:900;color:${mGoalOk ? '#10b981' : 'var(--accent)'};">${mToday} / ${MATH_DAILY_GOAL} задач</div>
+                <div style="font-size:0.74rem;font-weight:700;color:var(--muted);">${mGoalOk ? '✓ Норма выполнена!' : `Осталось: ${MATH_DAILY_GOAL - mToday}`}</div>
+              </div>
+              <div class="now-bar" style="margin:8px 0;"><div class="now-fill" style="width:${mTodayPct}%;background:${mGoalOk ? '#10b981' : 'linear-gradient(90deg,#3b82f6,#06b6d4)'};"></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:var(--muted);font-weight:700;">
+                <span>Всего: ${data.mathDone.toLocaleString('ru-RU')} / ${data.mathTotal.toLocaleString('ru-RU')} (${mathPct.toFixed(1)}%)</span>
+                <span>InfoLoiga ${info.week}-апта</span>
+              </div>
+            </div>
+          `;
+        })()}
 
-        <!-- 4. QUICK DETRAYER COMMAND BAR -->
+        <!-- 4. QUICK AI BAR -->
         <div class="card" style="padding:13px 14px;">
           <div class="inp-row" style="margin:0;">
-            <input id="homeQuickAiInp" class="inp" placeholder="✦ Быстрый вопрос Detrayer AI..." onkeydown="if(event.key==='Enter')App.quickAskHome()">
+            <input id="homeQuickAiInp" class="inp" placeholder="✦ Быстрый вопрос ИИ-помощнику..." onkeydown="if(event.key==='Enter')App.quickAskHome()">
             <button type="button" class="btn primary" onclick="App.quickAskHome()">→</button>
-          </div>
-        </div>
-
-        <!-- 5. TRANSPARENCY SLIDER -->
-        <div class="card" style="padding:12px 16px;">
-          <div class="slider-row">
-            <span style="font-size:0.75rem;font-weight:800;white-space:nowrap;">🪟 Прозрачность: <b id="opLbl">${data.opacity}%</b></span>
-            <input type="range" min="20" max="90" value="${data.opacity}" oninput="App.setOpacity(this.value)">
           </div>
         </div>
       `;
@@ -949,30 +965,42 @@
           </div>
         </div>
 
-        <!-- 📘 Математика 4200+ (Сары кітап) -->
-        <div class="card">
-          <div class="sec-head">
-            <span class="sec-title">📘 Математика 4200+ (Сары кітап)</span>
-            <span style="font-size:0.75rem;font-weight:800;color:#fde047;">${mathPct}%</span>
-          </div>
-          <div style="font-size:1.3rem;font-weight:900;margin-bottom:6px;">${data.mathDone.toLocaleString('ru-RU')} / ${data.mathTotal.toLocaleString('ru-RU')} есеп</div>
-          <div class="pomo-row" style="justify-content:flex-start;">
-            <button type="button" class="btn primary" onclick="App.addMath(1)">+1 есеп</button>
-            <button type="button" class="btn emerald" onclick="App.addMath(5)">+5 есеп</button>
-            <button type="button" class="btn" onclick="App.addMath(10)">+10 есеп</button>
-          </div>
-        </div>
+        <!-- 📘 Математика 4200+ (Сары кітап • 45 задач/день) -->
+        ${(() => {
+          const mToday = getTodayMathDone();
+          const mTodayPct = Math.min(100, Math.round((mToday / MATH_DAILY_GOAL) * 100));
+          const mGoalOk = mToday >= MATH_DAILY_GOAL;
+          return `
+            <div class="card">
+              <div class="sec-head">
+                <span class="sec-title">📘 Математика 4200+ (Сары кітап)</span>
+                <span class="math-accent" style="font-size:0.78rem;font-weight:800;">${mathPct}%</span>
+              </div>
+              <div style="font-size:1.25rem;font-weight:900;margin-bottom:4px;">${data.mathDone.toLocaleString('ru-RU')} / ${data.mathTotal.toLocaleString('ru-RU')} есеп</div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;color:${mGoalOk ? '#10b981' : 'var(--accent)'};margin-bottom:4px;">
+                <span>Сегодня: ${mToday} / ${MATH_DAILY_GOAL} задач</span>
+                <span>${mGoalOk ? '✓ Готово!' : `Осталось: ${MATH_DAILY_GOAL - mToday}`}</span>
+              </div>
+              <div class="now-bar" style="margin:0 0 10px;"><div class="now-fill" style="width:${mTodayPct}%;background:${mGoalOk ? '#10b981' : 'linear-gradient(90deg,#3b82f6,#06b6d4)'};"></div></div>
+              <div class="pomo-row" style="justify-content:flex-start;">
+                <button type="button" class="btn primary" onclick="App.addMath(1)">+1 есеп</button>
+                <button type="button" class="btn emerald" onclick="App.addMath(5)">+5 есеп</button>
+                <button type="button" class="btn" onclick="App.addMath(10)">+10 есеп</button>
+              </div>
+            </div>
+          `;
+        })()}
 
         <!-- 🚀 InfoLoiga & 🎯 ҰТО / ЕНТ -->
         <div class="kpi-grid">
           <div class="kpi">
             <div class="kpi-l">🚀 INFOLOIGA</div>
-            <div class="kpi-v" style="color:#7dd3fc;">${info.week}-апта</div>
+            <div class="kpi-v info-accent">${info.week}-апта</div>
             <div class="kpi-s">Итоги вс 21:00 • ${info.label}</div>
           </div>
           <div class="kpi">
             <div class="kpi-l">🎯 ҰТО / ЕНТ 2028</div>
-            <div class="kpi-v" style="color:#fde047;">${entDays} дн.</div>
+            <div class="kpi-v math-accent">${entDays} дн.</div>
             <div class="kpi-s">Рекорд: ${data.entBest}/140</div>
           </div>
         </div>
@@ -1490,7 +1518,17 @@
         save(true); renderMyDay();
       },
       delTask: (id) => { data.tasks = data.tasks.filter((t) => t.id !== id); save(true); renderMyDay(); },
-      addMath: (n) => { data.mathDone = Math.min(data.mathTotal, (data.mathDone || 0) + n); playVoice('goal_up'); save(true); renderMore(); },
+      addMath: (n) => {
+        const inc = Math.max(1, Number(n) || 1);
+        data.mathDone = Math.min(data.mathTotal, (data.mathDone || 0) + inc);
+        data.mathByDate = (data.mathByDate && typeof data.mathByDate === 'object') ? data.mathByDate : {};
+        const iso = todayIso();
+        data.mathByDate[iso] = (Number(data.mathByDate[iso]) || 0) + inc;
+        playVoice('goal_up');
+        save(true);
+        if (tab === 'home') renderHome();
+        else renderMore();
+      },
       addErr: () => {
         const inp = document.getElementById('newErrInp'), v = inp ? inp.value.trim() : '';
         if (!v) return;
