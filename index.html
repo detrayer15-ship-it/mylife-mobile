@@ -358,6 +358,7 @@
       <section id="p_music" class="page"></section>
       <section id="p_ai" class="page"></section>
       <section id="p_focus" class="page"></section>
+      <section id="p_infologia" class="page"></section>
       <section id="p_apps" class="page"></section>
       <section id="p_more" class="page"></section>
     </main>
@@ -843,6 +844,21 @@
           `;
         })()}
 
+        <!-- 3.5. ПОРТАЛ INFOLOGIA (app.infologia.kz) -->
+        <div class="card" style="padding:14px 15px;">
+          <div class="sec-head" style="margin-bottom:8px;">
+            <div>
+              <div class="sec-title">🎓 InfoLoiga • Портал</div>
+              <div style="font-size:0.72rem;color:var(--muted);font-weight:700;margin-top:2px;">app.infologia.kz • Уроки, ДЗ и тесты</div>
+            </div>
+            <span class="info-accent" style="font-size:0.72rem;font-weight:800;">${info.week}-апта</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+            <button type="button" class="btn primary" style="padding:10px 12px;" onclick="App.openInfologia()">Открыть портал</button>
+            <button type="button" class="btn" style="padding:10px 12px;" onclick="App.openInfologiaExternal()" title="Открыть в браузере телефона">↗ Браузер</button>
+          </div>
+        </div>
+
         <!-- 4. QUICK AI BAR -->
         <div class="card" style="padding:13px 14px;">
           <div class="inp-row" style="margin:0;">
@@ -993,10 +1009,10 @@
 
         <!-- 🚀 InfoLoiga & 🎯 ҰТО / ЕНТ -->
         <div class="kpi-grid">
-          <div class="kpi">
-            <div class="kpi-l">🚀 INFOLOIGA</div>
-            <div class="kpi-v info-accent">${info.week}-апта</div>
-            <div class="kpi-s">Итоги вс 21:00 • ${info.label}</div>
+          <div class="kpi" style="cursor:pointer;" onclick="App.openInfologia()">
+            <div class="kpi-l">🎓 INFOLOIGA</div>
+            <div class="kpi-v info-accent">app.infologia.kz</div>
+            <div class="kpi-s">${info.week}-апта • Нажми, чтобы открыть →</div>
           </div>
           <div class="kpi">
             <div class="kpi-l">🎯 ҰТО / ЕНТ 2028</div>
@@ -1064,7 +1080,7 @@
         <div class="card">
           <div class="sec-head">
             <span class="sec-title">⚙️ Настройки и Инструменты</span>
-            <span style="font-size:0.72rem;font-weight:800;color:#7dd3fc;">v11</span>
+            <span style="font-size:0.72rem;font-weight:800;color:var(--accent);">v22</span>
           </div>
           <div class="slider-row" style="margin-bottom:10px;">
             <span style="font-size:0.76rem;font-weight:700;color:var(--muted);">🎛 Стекло</span>
@@ -1205,9 +1221,36 @@
       if (tab === 'music') renderMusic();
       if (tab === 'ai') renderAi();
       if (tab === 'focus') renderFocus();
+      if (tab === 'infologia') renderInfologia();
       if (tab === 'apps') renderApps();
       if (tab === 'more') renderMore();
       updateMiniMusic();
+    }
+
+    const INFOLOGIA_PORTAL_URL = 'https://app.infologia.kz/';
+    function renderInfologia() {
+      const el = document.getElementById('p_infologia');
+      if (!el) return;
+      if (!document.getElementById('infologiaMobileFrame')) {
+        el.innerHTML = `
+          <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <button type="button" class="btn" style="padding:6px 10px;" onclick="App.go('home')">← Назад</button>
+              <span style="font-size:0.8rem;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎓 app.infologia.kz</span>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn" style="padding:6px 9px;" onclick="App.reloadInfologia()" title="Обновить">↻</button>
+                <button type="button" class="btn primary" style="padding:6px 10px;" onclick="App.openInfologiaExternal()">↗</button>
+              </div>
+            </div>
+            <div style="width:100%;height:calc(100vh - 210px);min-height:460px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#fff;">
+              <iframe id="infologiaMobileFrame" src="${INFOLOGIA_PORTAL_URL}" title="Портал InfoLoiga" style="width:100%;height:100%;border:0;background:#fff;" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+            </div>
+            <div style="font-size:0.7rem;color:var(--muted);text-align:center;font-weight:600;">
+              Если вход в аккаунт не сохраняется внутри окна, нажми <b>↗</b> справа сверху, чтобы открыть в браузере телефона.
+            </div>
+          </div>
+        `;
+      }
     }
 
     /* ---------------- 📱 Раздел «Приложения» (Ярлыки приложений) ---------------- */
@@ -1286,6 +1329,17 @@
         tab = t;
         if (t === 'ai' && !aiVoiceDone) { aiVoiceDone = true; playVoice('detrayer_ready'); }
         renderAll();
+      },
+      openInfologia: () => {
+        tab = 'infologia';
+        renderAll();
+      },
+      reloadInfologia: () => {
+        const f = document.getElementById('infologiaMobileFrame');
+        if (f) f.src = INFOLOGIA_PORTAL_URL;
+      },
+      openInfologiaExternal: () => {
+        window.open(INFOLOGIA_PORTAL_URL, '_blank', 'noopener,noreferrer');
       },
       toggleVoice: () => { data.voiceOn = data.voiceOn === false; save(false); if (data.voiceOn) playVoice('welcome'); renderMore(); },
       toggleTheme: () => { data.theme = data.theme === 'light' ? 'dark' : 'light'; save(false); renderAll(); },
