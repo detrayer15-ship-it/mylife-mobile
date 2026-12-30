@@ -359,6 +359,7 @@
       <section id="p_ai" class="page"></section>
       <section id="p_focus" class="page"></section>
       <section id="p_infologia" class="page"></section>
+      <section id="p_aet" class="page"></section>
       <section id="p_apps" class="page"></section>
       <section id="p_more" class="page"></section>
     </main>
@@ -1021,6 +1022,19 @@
           </div>
         </div>
 
+        <!-- 🎓 AITU • AET 2028 -->
+        <div class="card" style="cursor:pointer;" onclick="App.go('aet')">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:11px;background:#fff;padding:5px;display:grid;place-items:center;flex-shrink:0;">
+              <img src="./nav_logo_aitu.png" alt="AITU" style="width:100%;height:100%;object-fit:contain;">
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:0.94rem;font-weight:900;">AITU • Подготовка к AET 2028</div>
+              <div style="font-size:0.74rem;color:var(--muted);font-weight:700;margin-top:2px;">Модуль 1 (English • 6 книг) + Модуль 2 (12 сайтов + 9 книг) →</div>
+            </div>
+          </div>
+        </div>
+
         <!-- 💻 Пульт от ПК + Общий буфер обмена (Wi-Fi / 4G) -->
         <div class="card">
           <div class="sec-head" style="margin-bottom:8px;">
@@ -1120,7 +1134,7 @@
         <div class="card">
           <div class="sec-head">
             <span class="sec-title">⚙️ Настройки и Инструменты</span>
-            <span style="font-size:0.72rem;font-weight:800;color:var(--accent);">v23</span>
+            <span style="font-size:0.72rem;font-weight:800;color:var(--accent);">v24</span>
           </div>
           <div class="slider-row" style="margin-bottom:10px;">
             <span style="font-size:0.76rem;font-weight:700;color:var(--muted);">🎛 Стекло</span>
@@ -1262,12 +1276,100 @@
       if (tab === 'ai') renderAi();
       if (tab === 'focus') renderFocus();
       if (tab === 'infologia') renderInfologia();
+      if (tab === 'aet') renderAet();
       if (tab === 'apps') renderApps();
       if (tab === 'more') renderMore();
       updateMiniMusic();
     }
 
     const INFOLOGIA_PORTAL_URL = 'https://app.infologia.kz/';
+    const LS_AET_DONE = 'mylife_mobile_aet_done_v1';
+    const AET_M1_BOOKS = [
+      "M. McCarthy & F. O'Dell. Collocations in Use, Intermediate/Advance (Cambridge 2nd Ed.)",
+      "M. Swan & C. Walter. Oxford English Grammar Course, Basic/Intermediate/Advanced",
+      "J. Eastwood. Oxford Grammar Practice Tests Intermediate",
+      "A. French. Advanced Test Builder 3d Edition (Macmillan)",
+      "M. Harrison. Proficiency Test Builder 4th Edition (Macmillan)",
+      "PET/FCE Result (Oxford University Press)"
+    ];
+    const AET_M2_LINKS = [
+      { t: 'FacePrep — Logical Reasoning', u: 'https://www.faceprep.in/logical-reasoning' },
+      { t: 'AssessmentDay — Logical Reasoning Tips', u: 'https://www.assessmentday.co.uk/resources/logical-reasoning-tips.html' },
+      { t: 'PacketPrep — Logical Reasoning', u: 'https://packetprep.com/logical-reasoning' },
+      { t: 'Wikibooks — Computers for Beginners', u: 'https://en.wikibooks.org/wiki/Computers_for_Beginners/Print_version' },
+      { t: 'JUST CIS99 — Ch.01 Introduction to Computers PDF', u: 'https://www.just.edu.jo/~mqais/CIS99/PDF/Ch.01_Introduction_%20to_computers.pdf' },
+      { t: 'TutorialsPoint — Computer Fundamentals', u: 'https://www.tutorialspoint.com/computer_fundamentals/index.htm' },
+      { t: 'GeeksforGeeks — Computer Fundamentals', u: 'https://www.geeksforgeeks.org/computer-science-fundamentals/computer-fundamentals-tutorial/' },
+      { t: 'Khan Academy — Computing', u: 'https://www.khanacademy.org/computing' },
+      { t: 'Cloudflare Learning Center', u: 'https://www.cloudflare.com/en-gb/learning/' },
+      { t: 'W3Schools', u: 'https://www.w3schools.com' },
+      { t: 'MIT OCW 6.100L — Intro to CS & Python', u: 'https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/' },
+      { t: 'MIT OCW 6.006 — Intro to Algorithms', u: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/' }
+    ];
+    const AET_M2_BOOKS = [
+      'Cambridge IGCSE™ ICT Coursebook 3rd Ed. (Waller, Wright, Taylor, 2021 • ISBN 9781108901093)',
+      "Cambridge IGCSE & O Level ICT Student's Book 3rd Ed. (Brown, Watson, 2021 • ISBN 9781510458390)",
+      'Complete ICT for Cambridge IGCSE 2nd Ed. (Stephen Doyle, 2015 • ISBN 9780198367239)',
+      'Cambridge IGCSE ICT Student Book (Clowrey, Stobart, 2015 • ISBN 9780008118167)',
+      'Oxford Int. Lower Secondary Computing Book 7 (Page, Levine, 2020 • ISBN 9780198418153)',
+      'Oxford Int. Lower Secondary Computing Book 8 (Page, Levine, 2020 • ISBN 9780198418160)',
+      'Oxford Int. Lower Secondary Computing Book 9 (Page, Levine, 2020 • ISBN 9780198418177)',
+      'Cambridge IGCSE & O Level CS Coursebook 2nd Ed. (Watson, Williams, 2021 • ISBN 9781108733755)',
+      'Cambridge IGCSE Computer Science 2nd Ed. (Watson, Williams, 2021 • ISBN 9781510457591)'
+    ];
+    function getAetDone() { try { return JSON.parse(localStorage.getItem(LS_AET_DONE) || '{}'); } catch (e) { return {}; } }
+    function toggleAetDone(k) { const d = getAetDone(); d[k] = !d[k]; try { localStorage.setItem(LS_AET_DONE, JSON.stringify(d)); } catch (e) {} renderAet(); }
+
+    function renderAet() {
+      const el = document.getElementById('p_aet');
+      if (!el) return;
+      const done = getAetDone();
+      el.innerHTML = `
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+            <button type="button" class="btn" style="padding:6px 10px;" onclick="App.go('more')">← Назад</button>
+            <span style="font-size:0.86rem;font-weight:900;">Astana IT University • AET</span>
+            <button type="button" class="btn primary" style="padding:6px 10px;" onclick="window.open('https://astanait.edu.kz/','_blank','noopener')">Сайт ↗</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:46px;height:46px;border-radius:12px;background:#fff;padding:6px;display:grid;place-items:center;flex-shrink:0;">
+              <img src="./nav_logo_aitu.png" alt="AITU" style="width:100%;height:100%;object-fit:contain;">
+            </div>
+            <div style="font-size:0.76rem;color:var(--muted);line-height:1.4;font-weight:700;">
+              <b>Модуль 1 (English):</b> 50 вопр. / 60 мин • Грант ≥ 30/50<br>
+              <b>Модуль 2 (ICT & Logic):</b> 50 вопр. / 60 мин • Порог ≥ 25/50
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><span class="sec-title">📘 Модуль 1: English (6 книг)</span></div>
+          ${AET_M1_BOOKS.map((b, i) => {
+            const k = 'm1b_' + i; const isD = Boolean(done[k]);
+            return `<div class="task ${isD ? 'done' : ''}" onclick="App.toggleAetDone('${k}')"><div class="chk">${isD ? '✓' : ''}</div><div class="t-title" style="font-size:0.8rem;font-weight:700;">${esc(b)}</div></div>`;
+          }).join('')}
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><span class="sec-title">🌐 Модуль 2: Интернет-ресурсы (12)</span></div>
+          ${AET_M2_LINKS.map((l, i) => {
+            const k = 'm2l_' + i; const isD = Boolean(done[k]);
+            return `<div class="task ${isD ? 'done' : ''}" style="justify-content:space-between;" onclick="App.toggleAetDone('${k}')">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;"><div class="chk">${isD ? '✓' : ''}</div><div class="t-title" style="font-size:0.8rem;font-weight:700;">${esc(l.t)}</div></div>
+              <button type="button" class="btn primary" style="padding:5px 9px;font-size:0.72rem;" onclick="event.stopPropagation(); window.open('${esc(l.u)}','_blank','noopener')">↗</button>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><span class="sec-title">📚 Модуль 2: Учебники (9 книг)</span></div>
+          ${AET_M2_BOOKS.map((b, i) => {
+            const k = 'm2b_' + i; const isD = Boolean(done[k]);
+            return `<div class="task ${isD ? 'done' : ''}" onclick="App.toggleAetDone('${k}')"><div class="chk">${isD ? '✓' : ''}</div><div class="t-title" style="font-size:0.78rem;font-weight:700;">${esc(b)}</div></div>`;
+          }).join('')}
+        </div>
+      `;
+    }
     const REMOTE_ROW_ID = 'daniyal_mylife_remote_v1';
     let lastPcClipText = '';
 
@@ -1413,6 +1515,7 @@
       openInfologiaExternal: () => {
         window.open(INFOLOGIA_PORTAL_URL, '_blank', 'noopener,noreferrer');
       },
+      toggleAetDone: (k) => toggleAetDone(k),
       sendPcCmd: async (cmd, arg) => {
         if (!navigator.onLine) { setRemoteStatus('Нет сети'); return; }
         const id = 'cmd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
