@@ -1021,6 +1021,46 @@
           </div>
         </div>
 
+        <!-- 💻 Пульт от ПК + Общий буфер обмена (Wi-Fi / 4G) -->
+        <div class="card">
+          <div class="sec-head" style="margin-bottom:8px;">
+            <span class="sec-title">💻 Пульт от ПК и Общий буфер</span>
+            <span id="pcRemoteStatusLbl" style="font-size:0.7rem;font-weight:800;color:var(--muted);">Готов</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;">
+            <button type="button" class="btn" onclick="App.sendPcCmd('vol_down')">🔉 Тише</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('vol_mute')">🔇 Звук</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('vol_up')">🔊 Громче</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('media_prev')">⏮ Назад</button>
+            <button type="button" class="btn primary" onclick="App.sendPcCmd('media_play_pause')">⏯ Пауза</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('media_next')">⏭ Далее</button>
+          </div>
+          <div class="inp-row" style="margin-bottom:8px;">
+            <input id="pcOpenUrlInp" class="inp" placeholder="Ссылка на экран ПК (https://...)">
+            <button type="button" class="btn primary" onclick="App.openUrlOnPc()">📺 На ПК</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;">
+            <button type="button" class="btn" onclick="App.sendPcCmd('peek_screen')">🖥 Глянуть экран</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('lock_pc')">🔒 Блок ПК</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('sleep_pc')">🌙 Сон ПК</button>
+            <button type="button" class="btn" onclick="App.pcShutdownPrompt()">⏱ Выкл. таймер</button>
+          </div>
+          <div id="pcPeekWrap" style="display:none;margin-bottom:10px;">
+            <img id="pcPeekImg" alt="Экран ПК" style="width:100%;border-radius:12px;border:1px solid var(--border);">
+          </div>
+          <div style="padding-top:8px;border-top:1px solid var(--border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+              <span style="font-size:0.74rem;font-weight:800;color:var(--muted);">📋 Буфер обмена с ПК</span>
+              <button type="button" class="btn" style="padding:4px 9px;font-size:0.72rem;" onclick="App.refreshPcClipboard()">↻ Обновить</button>
+            </div>
+            <div id="pcClipPreview" style="font-size:0.78rem;padding:8px 10px;border-radius:10px;background:rgba(148,163,184,0.1);border:1px solid var(--border);margin-bottom:7px;word-break:break-word;cursor:pointer;" onclick="App.copyPcClipboard()">Нажми «↻ Обновить», чтобы подтянуть текст с ПК</div>
+            <div class="inp-row" style="margin:0;">
+              <input id="phoneToPcClipInp" class="inp" placeholder="Отправить текст в Ctrl+V на ПК...">
+              <button type="button" class="btn emerald" onclick="App.sendClipboardToPc()">→ ПК</button>
+            </div>
+          </div>
+        </div>
+
         <!-- 📕 Банк ошибок -->
         <div class="card">
           <div class="sec-head"><span class="sec-title">📕 Банк ошибок (${data.errors.length})</span></div>
@@ -1080,7 +1120,7 @@
         <div class="card">
           <div class="sec-head">
             <span class="sec-title">⚙️ Настройки и Инструменты</span>
-            <span style="font-size:0.72rem;font-weight:800;color:var(--accent);">v22</span>
+            <span style="font-size:0.72rem;font-weight:800;color:var(--accent);">v23</span>
           </div>
           <div class="slider-row" style="margin-bottom:10px;">
             <span style="font-size:0.76rem;font-weight:700;color:var(--muted);">🎛 Стекло</span>
@@ -1228,6 +1268,38 @@
     }
 
     const INFOLOGIA_PORTAL_URL = 'https://app.infologia.kz/';
+    const REMOTE_ROW_ID = 'daniyal_mylife_remote_v1';
+    let lastPcClipText = '';
+
+    async function readRemoteRelay() {
+      const resp = await fetch(`${SB_URL}?id=eq.${REMOTE_ROW_ID}&select=payload,updated_at`, {
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+      });
+      if (!resp.ok) return {};
+      const rows = await resp.json();
+      return (rows && rows[0] && rows[0].payload) ? rows[0].payload : {};
+    }
+
+    async function writeRemoteRelay(patch) {
+      const cur = await readRemoteRelay().catch(() => ({}));
+      const next = Object.assign({}, cur, patch, { updatedAt: Date.now() });
+      const resp = await fetch(SB_URL, {
+        method: 'POST',
+        headers: {
+          apikey: SB_KEY,
+          Authorization: 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({ id: REMOTE_ROW_ID, payload: next, updated_at: new Date().toISOString() })
+      });
+      return resp.ok;
+    }
+
+    function setRemoteStatus(txt) {
+      const el = document.getElementById('pcRemoteStatusLbl');
+      if (el) el.textContent = txt;
+    }
     function renderInfologia() {
       const el = document.getElementById('p_infologia');
       if (!el) return;
@@ -1340,6 +1412,72 @@
       },
       openInfologiaExternal: () => {
         window.open(INFOLOGIA_PORTAL_URL, '_blank', 'noopener,noreferrer');
+      },
+      sendPcCmd: async (cmd, arg) => {
+        if (!navigator.onLine) { setRemoteStatus('Нет сети'); return; }
+        const id = 'cmd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        setRemoteStatus('Отправка...');
+        try {
+          const ok = await writeRemoteRelay({ pendingCmd: { id, cmd, arg: arg == null ? '' : arg, at: Date.now() } });
+          setRemoteStatus(ok ? 'Отправлено ✓' : 'Ошибка');
+          if (cmd === 'peek_screen' && ok) {
+            setRemoteStatus('Жду снимок...');
+            setTimeout(async () => {
+              try {
+                const r = await readRemoteRelay();
+                if (r && r.screenPeek && r.screenPeek.id === id && r.screenPeek.dataUrl) {
+                  const wrap = document.getElementById('pcPeekWrap');
+                  const img = document.getElementById('pcPeekImg');
+                  if (img) img.src = r.screenPeek.dataUrl;
+                  if (wrap) wrap.style.display = 'block';
+                  setRemoteStatus('Экран обновлён ✓');
+                } else {
+                  setRemoteStatus('ПК не ответил (проверь, что MyLife открыт)');
+                }
+              } catch (e) {}
+            }, 6000);
+          }
+        } catch (e) { setRemoteStatus('Ошибка сети'); }
+      },
+      openUrlOnPc: () => {
+        const inp = document.getElementById('pcOpenUrlInp');
+        const u = (inp ? inp.value : '').trim();
+        if (!/^https?:\/\//i.test(u)) { setRemoteStatus('Нужна ссылка https://...'); return; }
+        if (inp) inp.value = '';
+        App.sendPcCmd('open_url', u);
+      },
+      pcShutdownPrompt: () => {
+        const raw = prompt('Через сколько минут выключить ПК? (введите 0 чтобы отменить таймер)', '30');
+        if (raw === null) return;
+        const mins = parseInt(raw, 10);
+        if (mins === 0) App.sendPcCmd('shutdown_cancel');
+        else if (mins > 0) App.sendPcCmd('shutdown_timer', mins);
+      },
+      refreshPcClipboard: async () => {
+        if (!navigator.onLine) { setRemoteStatus('Нет сети'); return; }
+        setRemoteStatus('Читаю буфер...');
+        try {
+          const r = await readRemoteRelay();
+          const txt = (r && r.clipboardPc && r.clipboardPc.text) ? String(r.clipboardPc.text) : '';
+          lastPcClipText = txt;
+          const box = document.getElementById('pcClipPreview');
+          if (box) box.textContent = txt ? txt.slice(0, 400) : 'Буфер ПК пока пуст (скопируйте текст на ПК)';
+          setRemoteStatus(txt ? 'Буфер обновлён ✓' : 'Пусто');
+        } catch (e) { setRemoteStatus('Ошибка'); }
+      },
+      copyPcClipboard: () => {
+        if (!lastPcClipText) return;
+        navigator.clipboard?.writeText(lastPcClipText).then(() => setRemoteStatus('Скопировано ✓')).catch(() => {});
+      },
+      sendClipboardToPc: async () => {
+        const inp = document.getElementById('phoneToPcClipInp');
+        const txt = (inp ? inp.value : '').trim();
+        if (!txt) return;
+        const id = 'clip_' + Date.now();
+        setRemoteStatus('Отправка на ПК...');
+        const ok = await writeRemoteRelay({ clipboardPhone: { id, text: txt, at: Date.now() } });
+        if (ok && inp) inp.value = '';
+        setRemoteStatus(ok ? 'В буфере ПК (Ctrl+V) ✓' : 'Ошибка');
       },
       toggleVoice: () => { data.voiceOn = data.voiceOn === false; save(false); if (data.voiceOn) playVoice('welcome'); renderMore(); },
       toggleTheme: () => { data.theme = data.theme === 'light' ? 'dark' : 'light'; save(false); renderAll(); },
