@@ -3,12 +3,13 @@
  * - HTML: Network-first (2.5s timeout) -> installed app auto-updates without QR!
  * - Media (GTA 6 video & Overmono MP3 & icons): Cache-first + Range support!
  * ============================================================================ */
-const CACHE_NAME = 'mylife-cloud-v26';
+const CACHE_NAME = 'mylife-cloud-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './mylife_logo_3.svg',
+  './nav_logo_aitu.png',
   './app-icon.png',
   './apple-touch-icon.png',
   './gta6_bg.mp4',
