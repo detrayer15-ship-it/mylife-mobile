@@ -56,7 +56,7 @@
       overflow: hidden; font-variant-numeric: tabular-nums;
     }
 
-    /* Live GTA 6 / Custom Video or Photo Wallpaper */
+    /* Live Background Video / Photo Wallpaper */
     .bg-video-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% -10%, #1e1b4b 0%, #070b16 62%); }
     .bg-video-wrap video, .bg-video-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.35s ease; }
     .bg-video-wrap img { display: none; position: absolute; inset: 0; }
@@ -64,10 +64,10 @@
     body.pure-mode .shell, body.pure-mode .dock { opacity: 0; pointer-events: none; transform: scale(0.98); }
     body.pure-mode .bg-scrim { opacity: 0.2; }
 
-    /* Pure Cinema Clock at Bottom */
+    /* Pure Cinema Clock */
     .pure-stage { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bot) + 28px); z-index: 60; display: none; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; }
-    body.pure-mode .pure-stage { display: flex; animation: fadeUp 0.3s ease; }
-    .pure-time { font-size: 3.8rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1; color: rgba(255,255,255,0.95); text-shadow: 0 8px 32px rgba(0,0,0,0.68); }
+    body.pure-mode .pure-stage { display: flex; animation: fadeUp 0.25s ease; }
+    .pure-time { font-size: 4.1rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1; color: rgba(255,255,255,0.95); text-shadow: 0 8px 32px rgba(0,0,0,0.68); }
     .pure-date { margin-top: 6px; font-size: 0.88rem; font-weight: 700; color: rgba(226,232,240,0.88); text-transform: capitalize; text-shadow: 0 2px 12px rgba(0,0,0,0.7); }
     .pure-exit { margin-top: 16px; padding: 9px 20px; border-radius: 999px; background: rgba(15,23,42,0.58); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 0.78rem; font-weight: 800; backdrop-filter: blur(14px); cursor: pointer; }
 
@@ -81,22 +81,22 @@
     }
     .mini-focus-pill.show { display: flex; }
 
-    .shell { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; padding-top: calc(var(--safe-top) + 4px); max-width: 560px; margin: 0 auto; transition: opacity 0.28s ease, transform 0.28s ease; }
+    .shell { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; padding-top: calc(var(--safe-top) + 4px); max-width: 560px; margin: 0 auto; transition: opacity 0.25s ease, transform 0.25s ease; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px 8px; flex-shrink: 0; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; box-shadow: 0 6px 20px rgba(56,189,248,0.38); }
     .brand-t { font-size: 1.08rem; font-weight: 900; letter-spacing: -0.025em; line-height: 1.1; }
     .brand-s { font-size: 0.65rem; font-weight: 700; color: var(--muted); }
     .top-actions { display: flex; align-items: center; gap: 6px; }
-    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); font-size: 0.71rem; font-weight: 800; cursor: pointer; backdrop-filter: blur(16px); }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); font-size: 0.72rem; font-weight: 800; cursor: pointer; backdrop-filter: blur(16px); }
     .pill:active { transform: scale(0.95); }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
     .dot.off { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
 
-    .viewport { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 14px calc(92px + var(--safe-bot)); display: flex; flex-direction: column; gap: 12px; }
-    .page { display: none; flex-direction: column; gap: 12px; animation: fadeUp 0.22s ease; }
+    .viewport { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 14px calc(96px + var(--safe-bot)); display: flex; flex-direction: column; gap: 12px; }
+    .page { display: none; flex-direction: column; gap: 12px; animation: fadeUp 0.19s ease; }
     .page.active { display: flex; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .install-card { border-radius: 20px; padding: 14px 16px; background: linear-gradient(135deg, rgba(79,70,229,0.82), rgba(6,182,212,0.62)); border: 1px solid rgba(165,243,252,0.38); color: #fff; box-shadow: 0 12px 28px rgba(0,0,0,0.34); backdrop-filter: blur(18px); }
     .install-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; margin: 8px 0; }
@@ -104,65 +104,110 @@
 
     .card { border-radius: 22px; padding: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 30px -12px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.1); backdrop-filter: blur(22px) saturate(1.35); -webkit-backdrop-filter: blur(22px) saturate(1.35); }
     .hero { border-radius: 24px; padding: 18px; background: radial-gradient(ellipse at 86% 18%, rgba(56,189,248,0.28), rgba(15,23,42,var(--alpha)) 62%); border: 1px solid rgba(125,211,252,0.26); box-shadow: 0 16px 36px -12px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.14); backdrop-filter: blur(22px) saturate(1.35); -webkit-backdrop-filter: blur(22px) saturate(1.35); color: #f8fafc; }
-    .hero-clock-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .hero-clock { font-size: 2.4rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1; color: #fff; }
-    .hero-sec { font-size: 1rem; color: #38bdf8; font-weight: 800; }
-    .hero-date { font-size: 0.74rem; color: rgba(226,232,240,0.84); font-weight: 700; text-transform: capitalize; }
+    .hero-clock-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .hero-clock { font-size: 2.55rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1; color: #fff; }
+    .hero-date { font-size: 0.74rem; color: rgba(226,232,240,0.84); font-weight: 700; text-transform: capitalize; text-align: right; }
     .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .kicker { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.18); border: 1px solid rgba(56,189,248,0.32); color: #7dd3fc; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.03em; }
-    .greet { font-size: 1.28rem; font-weight: 900; letter-spacing: -0.025em; margin: 5px 0 2px; color: #fff; }
+    .kicker { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.18); border: 1px solid rgba(56,189,248,0.32); color: #7dd3fc; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.03em; }
+    .greet { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.025em; margin: 4px 0 2px; color: #fff; }
     .sub { font-size: 0.75rem; color: rgba(226,232,240,0.84); font-weight: 600; }
-    .ring { position: relative; width: 62px; height: 62px; flex-shrink: 0; }
+    .ring { position: relative; width: 60px; height: 60px; flex-shrink: 0; cursor: pointer; }
     .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-bg { fill: none; stroke: rgba(255,255,255,0.16); stroke-width: 6; }
     .ring-fg { fill: none; stroke: url(#rg); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
-    .ring-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.84rem; font-weight: 900; color: #fff; }
+    .ring-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 900; color: #fff; }
 
-    .qgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-    .qbtn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.09); color: #f8fafc; font-size: 0.79rem; font-weight: 800; cursor: pointer; }
+    .hero-cta-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 13px; }
+    .qgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .qbtn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.09); color: #f8fafc; font-size: 0.82rem; font-weight: 800; cursor: pointer; min-height: 44px; }
     .qbtn:active { transform: scale(0.96); }
-    .qbtn.primary { background: linear-gradient(135deg, #4f46e5, #06b6d4); border-color: transparent; box-shadow: 0 8px 20px -6px rgba(56,189,248,0.55); }
-    .qbtn.ai { background: linear-gradient(135deg, rgba(99,102,241,0.42), rgba(56,189,248,0.32)); border-color: rgba(125,211,252,0.42); }
+    .qbtn.primary { background: linear-gradient(135deg, #2563eb, #06b6d4); border-color: transparent; box-shadow: 0 8px 20px -6px rgba(56,189,248,0.52); }
 
-    /* Live Now Rhythm Card (Replaces old Plan on Home!) */
-    .now-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 10px 0 8px; }
-    .now-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); transition: width 0.4s ease; }
-    .week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 58px; margin: 10px 0 6px; }
-    .wcol { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
-    .wbar { width: 100%; border-radius: 8px; background: linear-gradient(180deg, #38bdf8, #6366f1); min-height: 8px; transition: height 0.35s ease; }
-    .wlbl { font-size: 0.65rem; font-weight: 800; color: var(--muted); }
+    .now-bar { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; margin: 9px 0 8px; }
+    .now-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); transition: width 0.35s ease; }
 
     .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
-    .sec-title { font-size: 0.9rem; font-weight: 800; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 0.75rem; font-weight: 800; cursor: pointer; }
-    .btn.primary { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; border-color: transparent; }
+    .sec-title { font-size: 0.92rem; font-weight: 800; }
+    .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+    .sub-title { font-size: 0.98rem; font-weight: 900; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; min-height: 36px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 0.77rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .btn.primary { background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border-color: transparent; }
     .btn.emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: transparent; }
+    .btn.danger { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.42); color: #fda4af; }
+    html[data-theme="light"] .btn.danger { color: #be123c; }
     .btn:active { transform: scale(0.96); }
 
     .task { display: flex; align-items: center; gap: 10px; padding: 10px 11px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 7px; cursor: pointer; }
     .task:last-child { margin-bottom: 0; }
-    .chk { width: 21px; height: 21px; border-radius: 7px; border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 900; color: transparent; flex-shrink: 0; }
+    .chk { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 900; color: transparent; flex-shrink: 0; }
     .task.done .chk { background: var(--emerald); border-color: var(--emerald); color: #fff; }
     .task.done .t-title { text-decoration: line-through; color: var(--muted); }
-    .t-title { font-size: 0.84rem; font-weight: 700; line-height: 1.25; }
-    .t-time { font-size: 0.7rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .t-title { font-size: 0.85rem; font-weight: 700; line-height: 1.3; word-break: break-word; }
+    .t-time { font-size: 0.71rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    /* Modular "More" Hub Tiles */
+    .hub-sec-lbl { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 4px 2px 6px; }
+    .hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .hub-tile {
+      display: flex; align-items: center; gap: 11px; padding: 13px 12px; min-height: 66px;
+      border-radius: 18px; background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      color: var(--ink); text-align: left; cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .hub-tile:active { transform: scale(0.97); }
+    .hub-ico {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 1.15rem; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .hub-ico img { width: 26px; height: 26px; object-fit: contain; }
+    .hub-body { min-width: 0; flex: 1; }
+    .hub-t { font-size: 0.84rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hub-s { font-size: 0.7rem; font-weight: 700; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     .kpi { padding: 13px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); cursor: pointer; }
-    .kpi-l { font-size: 0.66rem; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; }
-    .kpi-v { font-size: 1.1rem; font-weight: 900; margin-top: 4px; }
-    .kpi-s { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
+    .kpi-l { font-size: 0.67rem; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi-v { font-size: 1.02rem; font-weight: 900; margin-top: 4px; }
+    .kpi-s { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
     .inp-row { display: flex; gap: 7px; margin-bottom: 10px; }
-    .inp { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 0.85rem; outline: none; }
+    .inp { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 0.86rem; outline: none; }
     .inp:focus { border-color: var(--accent); }
     .slider-row { display: flex; align-items: center; gap: 10px; }
     .slider-row input[type=range] { flex: 1; accent-color: #38bdf8; }
 
-    /* Focus Lockdown Overlay (Minimal + Minimize button!) */
+    /* Pill Tabs inside sub-pages */
+    .ptabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ptab { flex: 1; min-width: 82px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 0.76rem; font-weight: 800; cursor: pointer; text-align: center; }
+    .ptab.active { background: linear-gradient(135deg, #2563eb, #06b6d4); border-color: transparent; color: #fff; }
+
+    /* Quick-Add Bottom Sheet */
+    .sheet-bd {
+      position: fixed; inset: 0; z-index: 150; background: rgba(2,6,23,0.62); backdrop-filter: blur(8px);
+      display: none; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .sheet-bd.open { display: flex; }
+    .sheet-card {
+      width: 100%; max-width: 520px; border-radius: 24px; padding: 18px 16px calc(16px + var(--safe-bot));
+      background: var(--bg); border: 1px solid var(--border); box-shadow: 0 -18px 46px rgba(0,0,0,0.55);
+      display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.2s ease;
+    }
+
+    /* Toast */
+    .m-toast {
+      position: fixed; top: calc(var(--safe-top) + 12px); left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 260; padding: 9px 16px; border-radius: 999px;
+      background: rgba(15,23,42,0.94); border: 1px solid rgba(56,189,248,0.45); color: #f8fafc;
+      font-size: 0.78rem; font-weight: 800; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      pointer-events: none; opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .m-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Focus Lockdown Overlay */
     .pomo-digits { font-size: 3.7rem; font-weight: 900; letter-spacing: -0.04em; text-align: center; margin: 10px 0; }
     .pomo-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-
     .lock-overlay {
       position: fixed; inset: 0; z-index: 200; display: none;
       flex-direction: column; align-items: center; justify-content: space-between;
@@ -170,12 +215,11 @@
       background: rgba(4, 7, 16, 0.42); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
       color: #ffffff; text-align: center;
     }
-    .lock-overlay.open { display: flex; animation: fadeUp 0.28s ease; }
+    .lock-overlay.open { display: flex; animation: fadeUp 0.25s ease; }
     .lock-top-bar { width: 100%; max-width: 480px; display: flex; align-items: center; justify-content: space-between; }
     .lock-min-btn { padding: 7px 14px; border-radius: 999px; background: rgba(15,23,42,0.68); border: 1px solid rgba(255,255,255,0.24); color: #fff; font-size: 0.76rem; font-weight: 800; cursor: pointer; }
     .lock-timer { font-size: 5rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1; text-shadow: 0 8px 36px rgba(0,0,0,0.78); }
     .lock-word { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(226,232,240,0.92); margin-top: 10px; text-shadow: 0 2px 14px rgba(0,0,0,0.7); }
-    .lock-music-bar { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(15,23,42,0.65); border: 1px solid rgba(255,255,255,0.2); font-size: 0.76rem; font-weight: 700; margin-top: 16px; cursor: pointer; }
     .hold-exit-btn { position: relative; overflow: hidden; padding: 13px 26px; border-radius: 999px; background: rgba(15,23,42,0.72); border: 1px solid rgba(248,113,113,0.48); color: #fecaca; font-size: 0.82rem; font-weight: 800; cursor: pointer; user-select: none; }
     .hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: rgba(244,63,94,0.45); pointer-events: none; transition: width 0.1s linear; }
 
@@ -185,38 +229,22 @@
     .msg.user { align-self: flex-end; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; }
     .msg.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
 
-    /* Floating Glass Bottom Dock + Animated Center Circle Button */
+    /* Floating Glass Bottom Dock */
     .dock { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bot) + 6px); max-width: 536px; margin: 0 auto; height: 66px; padding: 6px 8px; border-radius: 24px; background: rgba(11,17,32,0.88); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 14px 34px rgba(0,0,0,0.45); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: center; z-index: 50; transition: opacity 200ms ease, transform 200ms ease; }
     html[data-theme="light"] .dock { background: rgba(255,255,255,0.94); border-color: rgba(15,23,42,0.12); }
     .dtab { height: 52px; border-radius: 16px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: color 180ms ease, background-color 180ms ease; }
     .dtab svg { width: 20px; height: 20px; stroke-width: 2.1; }
     .dtab.active { background: rgba(59,130,246,0.18); color: #60a5fa; }
     html[data-theme="light"] .dtab.active { background: rgba(59,130,246,0.12); color: #2563eb; }
-
-    /* Clean Everyday Center Focus Tab in Bottom Dock */
-    .dtab.center-focus {
-      background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.34);
-    }
-    .dtab.center-focus.active {
-      background: #3b82f6; color: #ffffff; border-color: transparent;
-      box-shadow: 0 6px 18px rgba(59,130,246,0.42);
-    }
+    .dtab.center-focus { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.34); }
+    .dtab.center-focus.active { background: #3b82f6; color: #ffffff; border-color: transparent; box-shadow: 0 6px 18px rgba(59,130,246,0.42); }
     html[data-theme="light"] .dtab.center-focus { background: rgba(59,130,246,0.1); color: #2563eb; border-color: rgba(37,99,235,0.24); }
     html[data-theme="light"] .dtab.center-focus.active { background: #2563eb; color: #ffffff; }
 
-    /* Apps Hub: Custom Shortcuts */
-    .apps-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .apps-row .btn { min-height: 44px; flex: 1 1 auto; }
     .apps-sc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
-    .apps-sc-card {
-      display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 10px;
-      border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .dtab.center-orb, .orb-backdrop, .orb-sheet { transition: none !important; }
-    }
+    .apps-sc-card { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; }
 
-    /* Pure Spotify-Style Music Player & Mini-Player */
+    /* Spotify-Style Music Player & Mini-Player */
     .mini-music {
       position: fixed; left: 14px; right: 14px; bottom: calc(var(--safe-bot) + 78px);
       max-width: 532px; margin: 0 auto; z-index: 48; display: none;
@@ -230,33 +258,14 @@
     .mini-music-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px; background: rgba(255,255,255,0.15); }
     .mini-music-prog > i { display: block; height: 100%; width: 0%; background: #1DB954; transition: width 0.25s linear; }
 
-    .sp-search-wrap {
-      display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px;
-      background: rgba(255,255,255,0.95); color: #121212; margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-    }
+    .sp-search-wrap { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,0.95); color: #121212; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
     .sp-search-wrap svg { width: 19px; height: 19px; flex-shrink: 0; color: #121212; }
-    .sp-search-inp {
-      flex: 1; min-width: 0; border: none; background: transparent; color: #121212;
-      font-size: 0.92rem; font-weight: 700; outline: none;
-    }
+    .sp-search-inp { flex: 1; min-width: 0; border: none; background: transparent; color: #121212; font-size: 0.92rem; font-weight: 700; outline: none; }
     .sp-search-inp::placeholder { color: #535353; font-weight: 600; }
     .sp-clear-btn { border: none; background: transparent; color: #535353; font-size: 1rem; font-weight: 800; cursor: pointer; padding: 0 2px; display: none; }
     .sp-clear-btn.show { display: inline-block; }
-
-    .sp-now {
-      padding: 18px 16px 16px; border-radius: 18px; margin-bottom: 14px;
-      background: linear-gradient(180deg, rgba(24,24,24,0.88), rgba(12,12,12,0.92));
-      border: 1px solid rgba(255,255,255,0.08);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
-    }
-    .sp-cover {
-      width: 204px; height: 204px; border-radius: 12px; margin: 0 auto 14px;
-      overflow: hidden; background: #282828;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
-      display: flex; align-items: center; justify-content: center; font-size: 3rem;
-    }
+    .sp-now { padding: 18px 16px 16px; border-radius: 18px; margin-bottom: 14px; background: linear-gradient(180deg, rgba(24,24,24,0.88), rgba(12,12,12,0.92)); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+    .sp-cover { width: 204px; height: 204px; border-radius: 12px; margin: 0 auto 14px; overflow: hidden; background: #282828; box-shadow: 0 18px 40px rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
     .sp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .sp-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .sp-meta-txt { flex: 1; min-width: 0; }
@@ -271,7 +280,6 @@
     .sp-icon-btn.on { color: #1DB954; }
     .sp-icon-btn.main { color: #ffffff; font-size: 1.3rem; }
     .sp-play-btn { width: 58px; height: 58px; border-radius: 50%; border: none; background: #ffffff; color: #000000; font-size: 1.35rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
-
     .sp-list { display: flex; flex-direction: column; gap: 4px; }
     .m-art { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #282828; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; overflow: hidden; }
     .m-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -282,6 +290,27 @@
     .m-track-row.playing .m-track-t { color: #1DB954; }
     .m-track-a { font-size: 0.74rem; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .m-circle-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent; color: #ffffff; font-size: 1rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* 🎄 Mobile New Year 2027 Layer (Auto-disables 2 Jan 2027 15:00; pill vanishes at 00:00 Jan 1) */
+    #nyMobCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; transition: opacity 0.5s ease; }
+    #nyMobGarland { position: fixed; top: 0; left: 0; right: 0; height: 32px; pointer-events: none; z-index: 42; overflow: hidden; transition: opacity 0.5s ease; }
+    #nyMobGarland svg { width: 100%; height: 32px; display: block; }
+    .ny-m-bulb { animation: nyMBulb var(--dur, 3.2s) ease-in-out infinite; animation-delay: var(--del, 0s); }
+    @keyframes nyMBulb { 0%,100% { opacity: 0.5; } 50% { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); } }
+    #nyMobSanta { position: fixed; top: 0; left: 0; width: 190px; height: 66px; pointer-events: none; z-index: 41; opacity: 0; will-change: transform, opacity; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+    #nyMobPill {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 0 14px 6px; padding: 7px 10px 7px 13px; border-radius: 999px;
+      background: rgba(15,23,42,0.78); border: 1px solid rgba(253,224,71,0.38);
+      color: #fefce8; font-size: 0.74rem; font-weight: 800; backdrop-filter: blur(14px);
+      transition: opacity 0.5s ease;
+    }
+    html[data-theme="light"] #nyMobPill { background: rgba(255,255,255,0.9); color: #0f172a; border-color: rgba(217,119,6,0.36); }
+    .ny-m-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(148,163,184,0.28); background: rgba(255,255,255,0.1); color: inherit; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; padding: 0; }
+    body.ny-mob-hidden #nyMobCanvas, body.ny-mob-hidden #nyMobGarland, body.ny-mob-hidden #nyMobSanta { opacity: 0 !important; visibility: hidden !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .page, .ny-m-bulb { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -290,15 +319,16 @@
     <img id="bgPhoto" alt="Фон">
   </div>
   <div class="bg-scrim"></div>
+  <div class="m-toast" id="mToast"></div>
 
   <!-- Pure Cinema Mode -->
   <div class="pure-stage">
-    <div class="pure-time" id="pureTime">00:00:00</div>
+    <div class="pure-time" id="pureTime">00:00</div>
     <div class="pure-date" id="pureDate">Сегодня</div>
     <button type="button" class="pure-exit" onclick="App.togglePure()">✨ Вернуть интерфейс</button>
   </div>
 
-  <!-- Fullscreen Focus Overlay (with Minimize, Pause/Resume, +5m, reliable pointer Hold-to-Exit) -->
+  <!-- Fullscreen Focus Overlay -->
   <div class="lock-overlay" id="lockOverlay">
     <div class="lock-top-bar">
       <button type="button" class="lock-min-btn" onclick="App.minimizeFocus()">▾ Свернуть</button>
@@ -329,6 +359,11 @@
     </div>
   </div>
 
+  <!-- Quick Add Bottom Sheet -->
+  <div class="sheet-bd" id="quickAddSheet" onclick="if(event.target===this) App.closeQuickAdd()">
+    <div class="sheet-card" id="quickAddBody"></div>
+  </div>
+
   <div class="shell">
     <header class="topbar">
       <div class="brand">
@@ -344,6 +379,9 @@
         <button type="button" class="pill" onclick="App.syncCloud(true)"><span class="dot" id="netDot"></span><span id="netTxt">Sync</span></button>
       </div>
     </header>
+
+    <!-- New Year 2027 Countdown Pill mount (only before 00:00 Jan 1) -->
+    <div id="nyMobPillHost"></div>
 
     <!-- Floating Minimized Focus Bar -->
     <div class="mini-focus-pill" id="miniFocusPill" onclick="App.restoreFocus()">
@@ -361,6 +399,13 @@
       <section id="p_infologia" class="page"></section>
       <section id="p_aet" class="page"></section>
       <section id="p_apps" class="page"></section>
+      <section id="p_math" class="page"></section>
+      <section id="p_remote" class="page"></section>
+      <section id="p_errors" class="page"></section>
+      <section id="p_goal" class="page"></section>
+      <section id="p_calendar" class="page"></section>
+      <section id="p_notes" class="page"></section>
+      <section id="p_settings" class="page"></section>
       <section id="p_more" class="page"></section>
     </main>
   </div>
@@ -401,13 +446,14 @@
 
   <input type="file" id="customVideoInp" accept="video/*,image/*" style="display:none;" onchange="App.loadCustomWallpaper(this.files[0])">
   <input type="file" id="customAudioInp" accept="audio/*" style="display:none;" onchange="App.loadCustomAudio(this.files[0])">
-  <input type="file" id="musicUploadInp" accept="audio/*" multiple style="display:none;" onchange="App.addLocalMusicFiles(this.files); this.value='';">
   <audio id="customFocusAudio" src="./gta6_focus.mp3" loop playsinline preload="auto"></audio>
   <audio id="musicPlayerAudio" playsinline preload="auto"></audio>
 
   <script>
   (function () {
     'use strict';
+    const APP_VER = 'v27';
+    const CACHE_VER = 'mylife-cloud-v27';
     const LS = 'mylife_cloud_studio3_v3';
     const LS_KEY = 'mylife_detrayer_mobile_key_v1';
     const IDB_NAME = 'mylife_cloud_media_v1';
@@ -419,6 +465,16 @@
     const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; };
     const esc = (s) => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     const toMins = (s) => { if (!s || !String(s).includes(':')) return -1; const [h, m] = String(s).split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : -1; };
+    const haptic = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} };
+    let toastTm = null;
+    function showToast(msg) {
+      const el = document.getElementById('mToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTm);
+      toastTm = setTimeout(() => el.classList.remove('show'), 2300);
+    }
 
     const DEFAULT_TASKS = [
       { id: 't1', startTime: '04:30', endTime: '05:00', title: 'Подъём и утро', icon: '🌅' },
@@ -433,18 +489,28 @@
     let data = {
       theme: 'dark', opacity: 54, videoOn: true, focusMusicOn: true, voiceOn: true, installDismissed: false,
       tasks: DEFAULT_TASKS, doneByDate: {}, focusMinsByDate: {}, events: [], notes: [], errors: [],
-      mathDone: 0, mathTotal: 4203, entBest: 82,
-      goal: { title: 'Главная цель Копилки', saved: 25000, target: 150000 },
+      mathDone: 0, mathTotal: 4203, mathByDate: {}, entBest: 82,
+      goal: { title: 'Главная цель Копилки', saved: 25000, target: 150000, txs: [] },
+      aetCalc: { m1: 34, m2: 30, ent: 115, prog: 'Cybersecurity', ielts: false, toefl: false, foundEn: false, icode: false, foundCs: false },
       aiMsgs: [], updatedAt: 0
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(LS) || 'null');
-      if (saved && typeof saved === 'object') data = Object.assign(data, saved);
+      if (saved && typeof saved === 'object') {
+        data = Object.assign(data, saved);
+        data.goal = Object.assign({ title: 'Главная цель Копилки', saved: 0, target: 150000, txs: [] }, saved.goal || {});
+        if (!Array.isArray(data.goal.txs)) data.goal.txs = [];
+        data.aetCalc = Object.assign({ m1: 34, m2: 30, ent: 115, prog: 'Cybersecurity', ielts: false, toefl: false, foundEn: false, icode: false, foundCs: false }, saved.aetCalc || {});
+      }
     } catch (e) {}
 
     let tab = 'home', aiBusy = false, deferredInstallPrompt = null, cachePct = 0, customAudioUrl = '', wakeLock = null, holdTimer = null, holdStart = 0;
-    let pomo = { mins: 50, secLeft: 50 * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null };
+    let qaType = 'task';
+    let aetSubTab = 'mods'; // mods | calc | rules
+    let errFilter = 'all', errSearch = '', errHideSol = false, errRevealed = {};
+
+    let pomo = { mins: 50, secLeft: 50 * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null, label: 'Фокус' };
     const LS_FOCUS_SESSION = 'mylife_focus_session_v1';
     function saveFocusSession() {
       try {
@@ -452,7 +518,7 @@
           localStorage.setItem(LS_FOCUS_SESSION, JSON.stringify({
             mins: pomo.mins, secLeft: pomo.secLeft, running: true,
             paused: pomo.paused, minimized: pomo.minimized,
-            endsAt: pomo.endsAt, startedAt: pomo.startedAt
+            endsAt: pomo.endsAt, startedAt: pomo.startedAt, label: pomo.label || 'Фокус'
           }));
         } else {
           localStorage.removeItem(LS_FOCUS_SESSION);
@@ -470,37 +536,21 @@
       const l3 = document.getElementById('pomoDig'); if (l3) l3.textContent = str;
       const pb = document.getElementById('lockPauseBtn'); if (pb) pb.textContent = pomo.paused ? '▶ Продолжить' : '⏸ Пауза';
       const st = document.getElementById('lockStatusLbl'); if (st) st.textContent = pomo.paused ? '⏸ Пауза' : '⏱️ Фокус идёт';
-      const lw = document.getElementById('lockWord'); if (lw) lw.textContent = pomo.paused ? 'Пауза' : 'Фокус';
+      const lw = document.getElementById('lockWord'); if (lw) lw.textContent = pomo.paused ? 'Пауза' : (pomo.label || 'Фокус');
       if (!pomo.paused && pomo.secLeft <= 0) {
         playVoice('focus_end');
         App.exitFocusLock(true);
       }
     }
-    let musicState = {
-      query: '',
-      searching: false,
-      results: [],
-      liked: [],
-      feedLoaded: false,
-      current: null,
-      playing: false,
-      shuffle: false,
-      repeat: false,
-      queue: []
-    };
-    try {
-      const savedLiked = JSON.parse(localStorage.getItem('mylife_sp_liked_v1') || '[]');
-      if (Array.isArray(savedLiked)) musicState.liked = savedLiked;
-    } catch (e) {}
+
+    let musicState = { query: '', searching: false, results: [], liked: [], feedLoaded: false, current: null, playing: false, shuffle: false, repeat: false, queue: [] };
+    try { const savedLiked = JSON.parse(localStorage.getItem('mylife_sp_liked_v1') || '[]'); if (Array.isArray(savedLiked)) musicState.liked = savedLiked; } catch (e) {}
     let spSearchDebounce = null;
-    const fmtSec = (s) => {
-      if (!Number.isFinite(s) || s < 0) return '0:00';
-      const m = Math.floor(s / 60), r = Math.floor(s % 60);
-      return `${m}:${r < 10 ? '0' : ''}${r}`;
-    };
+    const fmtSec = (s) => { if (!Number.isFinite(s) || s < 0) return '0:00'; const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${m}:${r < 10 ? '0' : ''}${r}`; };
     const isLiked = (id) => musicState.liked.some((x) => x.id === id);
-    let customBgType = 'video'; // 'video' | 'image'
+    let customBgType = 'video';
     let voiceAudio = null, aiVoiceDone = false;
+
     function playVoice(name) {
       if (data.voiceOn === false || !name) return;
       try {
@@ -511,33 +561,26 @@
       } catch (e) {}
     }
 
-    /* Audio Engine (Focus Music — never overlaps with regular music player) */
-    const FocusAudio = (() => {
-      return {
-        start() {
-          const mp = document.getElementById('musicPlayerAudio');
-          if (mp && !mp.paused) { try { mp.pause(); musicState.playing = false; updateMiniMusic(); } catch (e) {} }
-          const a = document.getElementById('customFocusAudio');
-          if (a) {
-            if (customAudioUrl && a.src !== customAudioUrl) a.src = customAudioUrl;
-            a.volume = 0.72;
-            const p = a.play();
-            if (p && typeof p.then === 'function') p.then(() => updateLockMusicUi()).catch(() => updateLockMusicUi());
-          }
-        },
-        stop() {
-          const a = document.getElementById('customFocusAudio');
-          if (a) { try { a.pause(); } catch (e) {} }
-          updateLockMusicUi();
-        },
-        isPlaying: () => {
-          const a = document.getElementById('customFocusAudio');
-          return Boolean(a && !a.paused && !a.ended);
+    const FocusAudio = (() => ({
+      start() {
+        const mp = document.getElementById('musicPlayerAudio');
+        if (mp && !mp.paused) { try { mp.pause(); musicState.playing = false; updateMiniMusic(); } catch (e) {} }
+        const a = document.getElementById('customFocusAudio');
+        if (a) {
+          if (customAudioUrl && a.src !== customAudioUrl) a.src = customAudioUrl;
+          a.volume = 0.72;
+          const p = a.play();
+          if (p && typeof p.then === 'function') p.then(() => updateLockMusicUi()).catch(() => updateLockMusicUi());
         }
-      };
-    })();
+      },
+      stop() {
+        const a = document.getElementById('customFocusAudio');
+        if (a) { try { a.pause(); } catch (e) {} }
+        updateLockMusicUi();
+      },
+      isPlaying: () => { const a = document.getElementById('customFocusAudio'); return Boolean(a && !a.paused && !a.ended); }
+    }))();
 
-    /* IndexedDB for custom video/audio */
     function openMediaDb() {
       return new Promise((res) => {
         try {
@@ -563,7 +606,6 @@
       if (pushToCloud) pushCloud();
     }
 
-    /* ☁️ 2-Way Supabase Cloud Sync (PC ⇄ Phone) */
     async function pushCloud() {
       if (!navigator.onLine) return;
       try {
@@ -579,7 +621,7 @@
               focusMinsByDate: data.focusMinsByDate || {},
               events: data.events,
               notes: data.notes,
-              errorBank: (data.errors || []).map((e) => ({ id: e.id, subject: e.subject || 'ЕНТ', topic: e.topic || 'Ошибка', question: e.text || e.question || '', mastered: false })),
+              errorBank: (data.errors || []).map((e) => ({ id: e.id, subject: e.subject || 'ЕНТ', topic: e.topic || 'Ошибка', question: e.text || e.question || '', solution: e.sol || '', mastered: Boolean(e.mastered) })),
               goal: data.goal,
               mathDone: data.mathDone,
               mathTotal: data.mathTotal,
@@ -615,7 +657,12 @@
             }
             if (Array.isArray(rem.events) && rem.events.length) data.events = rem.events;
             if (Array.isArray(rem.errorBank) && rem.errorBank.length) {
-              data.errors = rem.errorBank.slice(0, 40).map((e) => ({ id: e.id || ('er_' + Math.random()), text: e.question || e.topic || e.text || 'Задача' }));
+              data.errors = rem.errorBank.slice(0, 60).map((e) => ({
+                id: e.id || ('er_' + Math.random()),
+                text: e.question || e.topic || e.text || 'Задача',
+                sol: e.solution || e.sol || '',
+                mastered: Boolean(e.mastered)
+              }));
             }
             if (rem.goal && typeof rem.goal.saved === 'number') data.goal = Object.assign({}, data.goal, rem.goal);
             if (typeof rem.mathDone === 'number' && rem.mathDone > data.mathDone) data.mathDone = rem.mathDone;
@@ -634,8 +681,8 @@
       const m = (data.mathByDate && typeof data.mathByDate === 'object') ? data.mathByDate : {};
       return Math.max(0, Number(m[todayIso()] || 0));
     }
-
     function getDoneSet() { return new Set(data.doneByDate[todayIso()] || []); }
+
     function getNextInfoloiga() {
       const now = Date.now();
       const dates = [new Date(2026, 11, 27, 21, 0, 0)];
@@ -648,6 +695,25 @@
         }
       }
       return { week: 16, label: 'Готово' };
+    }
+
+    function getDaysCountdown(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
+      const t = new Date(todayIso() + 'T00:00:00').getTime();
+      const e = new Date(isoStr + 'T00:00:00').getTime();
+      const diff = Math.round((e - t) / 86400000);
+      if (diff === 0) return 'Сегодня';
+      if (diff === 1) return 'Завтра';
+      if (diff > 1) return `Через ${diff} дн.`;
+      return `${Math.abs(diff)} дн. назад`;
+    }
+
+    function getNextEvent() {
+      const tIso = todayIso();
+      const list = (data.events || [])
+        .filter((e) => e && String(e.startDate || e.date || '') >= tIso)
+        .sort((a, b) => String(a.startDate || a.date || '').localeCompare(String(b.startDate || b.date || '')));
+      return list[0] || null;
     }
 
     function applyVisualPrefs() {
@@ -680,12 +746,10 @@
     function updateClocks() {
       const d = new Date();
       const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-      const sec = `:${pad2(d.getSeconds())}`;
       const dateStr = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
       const hc = document.getElementById('heroHm'); if (hc) hc.textContent = hm;
-      const hs = document.getElementById('heroSec'); if (hs) hs.textContent = sec;
       const hd = document.getElementById('heroDate'); if (hd) hd.textContent = dateStr;
-      const pt = document.getElementById('pureTime'); if (pt) pt.textContent = hm + sec;
+      const pt = document.getElementById('pureTime'); if (pt) pt.textContent = hm;
       const pd = document.getElementById('pureDate'); if (pd) pd.textContent = dateStr;
     }
 
@@ -706,12 +770,12 @@
       wrap.innerHTML = `
         <div class="install-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="font-size:0.86rem;font-weight:900;">📲 Скачано (${cachePct}%) — Установи MyLife</div>
+            <div style="font-size:0.86rem;font-weight:900;">📲 Оффлайн-кэш (${cachePct}%) — Установи MyLife</div>
             <button type="button" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:3px 8px;font-weight:800;cursor:pointer;" onclick="App.dismissInstall()">✕</button>
           </div>
           <div class="install-bar"><div class="install-fill" style="width:${cachePct}%"></div></div>
           <div style="font-size:0.74rem;line-height:1.4;">
-            ${isIos ? 'Нажми внизу Safari <b>«Поделиться» (↑) → «На экран Домой»</b> — дальше приложение обновляется само без QR-кода!' : 'Установи на экран телефона — дальше обновляется само!'}
+            ${isIos ? 'Safari → <b>«Поделиться» (↑) → «На экран Домой»</b>.' : 'Установи на экран телефона — дальше обновляется само!'}
           </div>
           ${deferredInstallPrompt ? `<button type="button" class="btn emerald" style="width:100%;margin-top:8px;" onclick="App.triggerInstall()">📥 Установить</button>` : ''}
         </div>
@@ -720,10 +784,10 @@
 
     async function preCacheAllOffline() {
       if (!('caches' in window)) { cachePct = 100; renderInstallBanner(); return; }
-      const urls = ['./', './index.html', './manifest.json', './mylife_logo_3.svg', './app-icon.png', './apple-touch-icon.png', './gta6_bg.mp4', './gta6_focus.mp3'];
+      const urls = ['./', './index.html', './manifest.json', './mylife_logo_3.svg', './nav_logo_aitu.png', './app-icon.png', './apple-touch-icon.png', './gta6_bg.mp4', './gta6_focus.mp3'];
       let ok = 0;
       try {
-        const cache = await caches.open('mylife-studio3-cloud-v4');
+        const cache = await caches.open(CACHE_VER);
         for (const u of urls) {
           const hit = await cache.match(u);
           if (!hit) { try { const r = await fetch(u); if (r && r.ok) await cache.put(u, r.clone()); } catch (e) {} }
@@ -749,149 +813,509 @@
       return { cur, next };
     }
 
-    /* ✨ BRAND-NEW COOLER HOME (NO "План на сегодня"!) */
+    /* ==================== 1. CLEAN TODAY HOME ==================== */
     function renderHome() {
       const el = document.getElementById('p_home');
       const done = getDoneSet();
       const doneCnt = data.tasks.filter((t) => done.has(t.id)).length;
       const pct = data.tasks.length ? Math.round((doneCnt / data.tasks.length) * 100) : 0;
-      const r = 25, circ = 2 * Math.PI * r, off = circ * (1 - pct / 100);
+      const r = 24, circ = 2 * Math.PI * r, off = circ * (1 - pct / 100);
       const entDays = Math.max(0, Math.ceil((new Date(2028, 4, 16, 9, 0, 0).getTime() - Date.now()) / 86400000));
       const info = getNextInfoloiga();
       const mathPct = data.mathTotal > 0 ? Math.min(100, (data.mathDone / data.mathTotal) * 100) : 0;
       const rhythm = getLiveRhythm();
-
-      // 7-day completion bars
-      const days7 = [];
-      const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(Date.now() - i * 86400000);
-        const iso = `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
-        const c = (data.doneByDate[iso] || []).length;
-        const p = data.tasks.length ? Math.min(100, Math.round((c / data.tasks.length) * 100)) : 0;
-        days7.push({ lbl: dayNames[d.getDay()], p: Math.max(14, p) });
-      }
+      const nextEv = getNextEvent();
+      const mToday = getTodayMathDone();
+      const mTodayPct = Math.min(100, Math.round((mToday / MATH_DAILY_GOAL) * 100));
+      const mGoalOk = mToday >= MATH_DAILY_GOAL;
 
       el.innerHTML = `
-        <!-- 1. LIVE CLOCK + FOCUS RING HERO -->
         <div class="hero">
           <div class="hero-clock-row">
-            <div><span class="hero-clock" id="heroHm">00:00</span><span class="hero-sec" id="heroSec">:00</span></div>
+            <div class="hero-clock" id="heroHm">00:00</div>
             <div class="hero-date" id="heroDate">Сегодня</div>
           </div>
           <div class="hero-top">
             <div>
-              <span class="kicker">${navigator.onLine ? '🟢 ПК + ТЕЛЕФОН SYNC' : '⚡ ОФФЛАЙН-РЕЖИМ'}</span>
+              <span class="kicker">${navigator.onLine ? '🟢 СИНХР. С ПК' : '⚡ ОФФЛАЙН'}</span>
               <div class="greet">${greet()}</div>
-              <div class="sub">До ҰБТ 2028: <b>${entDays} дн.</b> • InfoLoiga: <b>${info.label}</b></div>
+              <div class="sub">ҰБТ 2028: <b>${entDays} дн.</b> • InfoLoiga: <b>${info.label}</b></div>
             </div>
             <div class="ring" onclick="App.go('myday')">
-              <svg viewBox="0 0 64 64">
+              <svg viewBox="0 0 60 60">
                 <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
-                <circle class="ring-bg" cx="32" cy="32" r="${r}"/>
-                <circle class="ring-fg" cx="32" cy="32" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+                <circle class="ring-bg" cx="30" cy="30" r="${r}"/>
+                <circle class="ring-fg" cx="30" cy="30" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
               </svg>
               <div class="ring-txt">${pct}%</div>
             </div>
           </div>
-          <div class="qgrid">
-            <button type="button" class="qbtn primary" onclick="App.startFocusLock(50)">🔒 Фокус</button>
-            <button type="button" class="qbtn ai" onclick="App.go('ai')">✦ Detrayer AI</button>
-            <button type="button" class="qbtn" onclick="App.togglePure()">🎬 Чистый экран</button>
-            <button type="button" class="qbtn" onclick="App.go('more')">📘 4200+ & Все</button>
+          <div class="hero-cta-row">
+            <button type="button" class="qbtn primary" onclick="App.openQuickAdd('task')">＋ Быстро добавить</button>
+            <button type="button" class="qbtn" onclick="App.go('ai')" title="Detrayer AI">✦ ИИ</button>
           </div>
         </div>
 
-        <!-- 2. LIVE NOW RHYTHM PULSE -->
+        <!-- Ритм дня + Ближайшее событие -->
         <div class="card">
           <div class="sec-head" style="margin-bottom:6px;">
-            <span class="sec-title">⚡ Сейчас • Ритм дня</span>
-            <button type="button" class="btn" onclick="App.go('myday')">Мой день →</button>
+            <span class="sec-title">⚡ Сейчас</span>
+            <button type="button" class="btn" style="padding:5px 10px;" onclick="App.go('myday')">Мой день →</button>
           </div>
           ${rhythm.cur ? `
-            <div style="font-size:1.02rem;font-weight:900;">${esc(rhythm.cur.task.icon || '⚡')} ${esc(rhythm.cur.task.title)}</div>
+            <div style="font-size:1rem;font-weight:900;">${esc(rhythm.cur.task.icon || '⚡')} ${esc(rhythm.cur.task.title)}</div>
             <div style="font-size:0.74rem;color:var(--accent);font-weight:700;margin-top:2px;">${esc(rhythm.cur.task.startTime)}–${esc(rhythm.cur.task.endTime)} • осталось ${rhythm.cur.left} мин</div>
             <div class="now-bar"><div class="now-fill" style="width:${rhythm.cur.pct}%"></div></div>
           ` : `
-            <div style="font-size:0.96rem;font-weight:800;">Свободное окно — хорошее время для Фокуса 🎯</div>
-            <div class="now-bar"><div class="now-fill" style="width:${Math.max(10, pct)}%"></div></div>
+            <div style="font-size:0.94rem;font-weight:800;">Свободное время • Выполнено ${doneCnt}/${data.tasks.length}</div>
+            <div class="now-bar"><div class="now-fill" style="width:${Math.max(8, pct)}%"></div></div>
           `}
-          <div style="font-size:0.74rem;color:var(--muted);font-weight:600;">
-            ${rhythm.next ? `Дальше в <b>${esc(rhythm.next.startTime)}</b>: ${esc(rhythm.next.title)}` : `Выполнено сегодня: <b>${doneCnt} из ${data.tasks.length}</b>`}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.75rem;color:var(--muted);font-weight:700;">
+            <span>${rhythm.next ? `Дальше (${esc(rhythm.next.startTime)}): ${esc(rhythm.next.title)}` : 'Список на сегодня просмотрен'}</span>
           </div>
+          ${nextEv ? `
+            <div onclick="App.go('calendar')" style="margin-top:10px;padding:9px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;">
+              <div style="font-size:0.8rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📅 ${esc(nextEv.title)}</div>
+              <span style="font-size:0.72rem;font-weight:800;color:var(--accent);flex-shrink:0;">${esc(getDaysCountdown(nextEv.startDate || nextEv.date) || nextEv.date || '')}</span>
+            </div>
+          ` : ''}
         </div>
 
-        <!-- 3. САРЫ КІТАП: ПЛАН 45 ЗАДАЧ В ДЕНЬ + ПУЛЬС 7 ДНЕЙ -->
-        ${(() => {
-          const mToday = getTodayMathDone();
-          const mTodayPct = Math.min(100, Math.round((mToday / MATH_DAILY_GOAL) * 100));
-          const mGoalOk = mToday >= MATH_DAILY_GOAL;
-          return `
-            <div class="card">
-              <div class="sec-head" style="margin-bottom:6px;">
-                <span class="sec-title">📘 Математика • План на сегодня</span>
-                <button type="button" class="btn primary" style="padding:5px 11px;" onclick="App.addMath(1)">+1 есеп</button>
-              </div>
-              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
-                <div style="font-size:1.25rem;font-weight:900;color:${mGoalOk ? '#10b981' : 'var(--accent)'};">${mToday} / ${MATH_DAILY_GOAL} задач</div>
-                <div style="font-size:0.74rem;font-weight:700;color:var(--muted);">${mGoalOk ? '✓ Норма выполнена!' : `Осталось: ${MATH_DAILY_GOAL - mToday}`}</div>
-              </div>
-              <div class="now-bar" style="margin:8px 0;"><div class="now-fill" style="width:${mTodayPct}%;background:${mGoalOk ? '#10b981' : 'linear-gradient(90deg,#3b82f6,#06b6d4)'};"></div></div>
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:var(--muted);font-weight:700;">
-                <span>Всего: ${data.mathDone.toLocaleString('ru-RU')} / ${data.mathTotal.toLocaleString('ru-RU')} (${mathPct.toFixed(1)}%)</span>
-                <span>InfoLoiga ${info.week}-апта</span>
-              </div>
+        <!-- Математика 45 задач/день -->
+        <div class="card">
+          <div class="sec-head" style="margin-bottom:6px;">
+            <span class="sec-title">📘 Математика • 45/день</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn primary" style="padding:5px 11px;" onclick="App.addMath(1)">+1</button>
+              <button type="button" class="btn emerald" style="padding:5px 10px;" onclick="App.addMath(5)">+5</button>
             </div>
-          `;
-        })()}
-
-        <!-- 3.5. ПОРТАЛ INFOLOGIA (app.infologia.kz) -->
-        <div class="card" style="padding:14px 15px;">
-          <div class="sec-head" style="margin-bottom:8px;">
-            <div>
-              <div class="sec-title">🎓 InfoLoiga • Портал</div>
-              <div style="font-size:0.72rem;color:var(--muted);font-weight:700;margin-top:2px;">app.infologia.kz • Уроки, ДЗ и тесты</div>
-            </div>
-            <span class="info-accent" style="font-size:0.72rem;font-weight:800;">${info.week}-апта</span>
           </div>
-          <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
-            <button type="button" class="btn primary" style="padding:10px 12px;" onclick="App.openInfologia()">Открыть портал</button>
-            <button type="button" class="btn" style="padding:10px 12px;" onclick="App.openInfologiaExternal()" title="Открыть в браузере телефона">↗ Браузер</button>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+            <div style="font-size:1.22rem;font-weight:900;color:${mGoalOk ? '#10b981' : 'var(--accent)'};">${mToday} / ${MATH_DAILY_GOAL}</div>
+            <div style="font-size:0.74rem;font-weight:700;color:var(--muted);">${mGoalOk ? '✓ Норма выполнена!' : `Осталось: ${MATH_DAILY_GOAL - mToday}`}</div>
           </div>
+          <div class="now-bar" style="margin:7px 0;"><div class="now-fill" style="width:${mTodayPct}%;background:${mGoalOk ? '#10b981' : 'linear-gradient(90deg,#3b82f6,#06b6d4)'};"></div></div>
+          <div style="font-size:0.72rem;color:var(--muted);font-weight:700;">Всего: ${data.mathDone.toLocaleString('ru-RU')} / ${data.mathTotal.toLocaleString('ru-RU')} (${mathPct.toFixed(1)}%)</div>
         </div>
 
-        <!-- 4. QUICK AI BAR -->
-        <div class="card" style="padding:13px 14px;">
-          <div class="inp-row" style="margin:0;">
-            <input id="homeQuickAiInp" class="inp" placeholder="✦ Быстрый вопрос ИИ-помощнику..." onkeydown="if(event.key==='Enter')App.quickAskHome()">
-            <button type="button" class="btn primary" onclick="App.quickAskHome()">→</button>
+        <!-- Главные учебные входы: InfoLoiga + AITU AET -->
+        <div class="kpi-grid">
+          <div class="kpi" onclick="App.openInfologia()">
+            <div class="kpi-l">🎓 INFOLOIGA</div>
+            <div class="kpi-v info-accent">Портал</div>
+            <div class="kpi-s">МАТ-17 • ИНФО-64 • ${info.week}-апта</div>
+          </div>
+          <div class="kpi" onclick="App.go('aet')">
+            <div class="kpi-l">🏛️ ASTANA IT</div>
+            <div class="kpi-v" style="color:#34d399;">AET</div>
+            <div class="kpi-s">Модули • Калькулятор →</div>
           </div>
         </div>
       `;
       updateClocks();
     }
 
+    /* ==================== 2. QUICK ADD BOTTOM SHEET ==================== */
+    function renderQuickAddSheet() {
+      const box = document.getElementById('quickAddBody');
+      if (!box) return;
+      const placeholders = {
+        task: 'Например: 18:30-19:30 Алгебра',
+        event: 'Например: БЖБ по физике',
+        err: 'Тема или формула ошибки...',
+        note: 'Короткая заметка...'
+      };
+      box.innerHTML = `
+        <div class="sec-head" style="margin:0;">
+          <span class="sec-title">＋ Быстро добавить</span>
+          <button type="button" class="btn" style="padding:5px 10px;" onclick="App.closeQuickAdd()">✕</button>
+        </div>
+        <div class="ptabs">
+          <button type="button" class="ptab ${qaType === 'task' ? 'active' : ''}" onclick="App.setQuickAddType('task')">☀️ Задача</button>
+          <button type="button" class="ptab ${qaType === 'event' ? 'active' : ''}" onclick="App.setQuickAddType('event')">📅 Событие</button>
+          <button type="button" class="ptab ${qaType === 'err' ? 'active' : ''}" onclick="App.setQuickAddType('err')">📕 Ошибка</button>
+          <button type="button" class="ptab ${qaType === 'note' ? 'active' : ''}" onclick="App.setQuickAddType('note')">📝 Заметка</button>
+        </div>
+        <input id="qaMainInp" class="inp" placeholder="${placeholders[qaType]}" onkeydown="if(event.key==='Enter') App.submitQuickAdd()">
+        ${qaType === 'event' ? `<input id="qaDateInp" type="date" class="inp" value="${todayIso()}">` : ''}
+        ${qaType === 'err' ? `<input id="qaSolInp" class="inp" placeholder="Подсказка или правильный ответ (необязательно)">` : ''}
+        <button type="button" class="btn primary" style="width:100%;padding:12px;" onclick="App.submitQuickAdd()">Сохранить ✓</button>
+      `;
+      setTimeout(() => document.getElementById('qaMainInp')?.focus(), 40);
+    }
+
+    /* ==================== 3. MY DAY ==================== */
     function renderMyDay() {
       const el = document.getElementById('p_myday');
       const done = getDoneSet();
+      const doneCnt = data.tasks.filter((t) => done.has(t.id)).length;
       el.innerHTML = `
         <div class="card">
           <div class="sec-head">
-            <span class="sec-title">☀️ My Day • ${todayIso()}</span>
-            <button type="button" class="btn" onclick="App.syncCloud(true)">🔄 Sync</button>
+            <span class="sec-title">☀️ Мой день • ${doneCnt}/${data.tasks.length}</span>
+            <div style="display:flex;gap:6px;">
+              ${doneCnt > 0 ? `<button type="button" class="btn" style="padding:5px 9px;" onclick="App.resetDoneToday()" title="Сбросить галочки">↺</button>` : ''}
+              <button type="button" class="btn" style="padding:5px 9px;" onclick="App.syncCloud(true)">🔄</button>
+            </div>
           </div>
           <div class="inp-row">
-            <input id="newTaskInp" class="inp" placeholder="Новая задача (например: 18:00 Алгебра)...">
+            <input id="newTaskInp" class="inp" placeholder="18:30-19:30 Алгебра или дело..." onkeydown="if(event.key==='Enter') App.addTask()">
             <button type="button" class="btn primary" onclick="App.addTask()">➕</button>
           </div>
           ${data.tasks.map((t) => {
             const isD = done.has(t.id);
             return `<div class="task ${isD ? 'done' : ''}" onclick="App.toggleTask('${t.id}')">
               <div class="chk">${isD ? '✓' : ''}</div>
-              <div style="flex:1;"><div class="t-title">${esc(t.icon || '⚡')} ${esc(t.title)}</div><div class="t-time">${esc(t.startTime || '')}${t.endTime ? ' – ' + esc(t.endTime) : ''}</div></div>
+              <div style="flex:1;min-width:0;">
+                <div class="t-title">${esc(t.icon || '⚡')} ${esc(t.title)}</div>
+                ${t.startTime ? `<div class="t-time">${esc(t.startTime)}${t.endTime ? ' – ' + esc(t.endTime) : ''}</div>` : ''}
+              </div>
+              <button type="button" class="btn" style="padding:4px 8px;" title="Фокус 25м" onclick="event.stopPropagation(); App.startFocusLock(25, '${esc(t.title).replace(/'/g, "\\'")}')">🎯</button>
               <button type="button" class="btn" style="padding:4px 8px;" onclick="event.stopPropagation(); App.delTask('${t.id}')">✕</button>
             </div>`;
-          }).join('')}
+          }).join('') || `<div style="font-size:0.8rem;color:var(--muted);text-align:center;padding:16px 0;">Задач пока нет</div>`}
+        </div>
+      `;
+    }
+
+    /* ==================== 4. MODULAR "MORE" HUB (ZERO PROSTYNYA!) ==================== */
+    function renderMore() {
+      const el = document.getElementById('p_more');
+      const mToday = getTodayMathDone();
+      const info = getNextInfoloiga();
+      const activeErrs = (data.errors || []).filter((e) => !e.mastered).length;
+      const savedKzt = Number((data.goal && data.goal.saved) || 0).toLocaleString('ru-RU');
+
+      el.innerHTML = `
+        <div>
+          <div class="hub-sec-lbl">🎓 Учёба</div>
+          <div class="hub-grid">
+            <button type="button" class="hub-tile" onclick="App.go('math')">
+              <div class="hub-ico">📘</div>
+              <div class="hub-body">
+                <div class="hub-t">Математика 4200</div>
+                <div class="hub-s">Сегодня: ${mToday}/${MATH_DAILY_GOAL}</div>
+              </div>
+            </button>
+            <button type="button" class="hub-tile" onclick="App.openInfologia()">
+              <div class="hub-ico">🎓</div>
+              <div class="hub-body">
+                <div class="hub-t">InfoLoiga</div>
+                <div class="hub-s">МАТ-17 • ИНФО-64 • ${info.week}-апта</div>
+              </div>
+            </button>
+            <button type="button" class="hub-tile" onclick="App.go('aet')">
+              <div class="hub-ico" style="background:#fff;"><img src="./nav_logo_aitu.png" alt="AITU"></div>
+              <div class="hub-body">
+                <div class="hub-t">AITU AET</div>
+                <div class="hub-s">Модули и Калькулятор</div>
+              </div>
+            </button>
+            <button type="button" class="hub-tile" onclick="App.go('errors')">
+              <div class="hub-ico">📕</div>
+              <div class="hub-body">
+                <div class="hub-t">Банк ошибок</div>
+                <div class="hub-s">${activeErrs ? `На повтор: ${activeErrs}` : 'Все освоены ✓'}</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="hub-sec-lbl">🛠️ Инструменты</div>
+          <div class="hub-grid">
+            <button type="button" class="hub-tile" onclick="App.go('remote')">
+              <div class="hub-ico">💻</div>
+              <div class="hub-body">
+                <div class="hub-t">Пульт от ПК</div>
+                <div class="hub-s">Звук, экран, буфер</div>
+              </div>
+            </button>
+            <button type="button" class="hub-tile" onclick="App.go('calendar')">
+              <div class="hub-ico">📅</div>
+              <div class="hub-body">
+                <div class="hub-t">Календарь</div>
+                <div class="hub-s">Событий: ${(data.events || []).length}</div>
+              </div>
+            </button>
+            <button type="button" class="hub-tile" onclick="App.go('goal')">
+              <div class="hub-ico">💳</div>
+              <div class="hub-body">
+                <div class="hub-t">Копилка</div>
+                <div class="hub-s">${savedKzt} ₸</div>
+              </div>
+            </button>
+            <button type="button" class="hub-tile" onclick="App.go('notes')">
+              <div class="hub-ico">📝</div>
+              <div class="hub-body">
+                <div class="hub-t">Заметки</div>
+                <div class="hub-s">Записей: ${(data.notes || []).length}</div>
+              </div>
+            </button>
+            <button type="button" class="hub-tile" onclick="App.go('ai')">
+              <div class="hub-ico">✦</div>
+              <div class="hub-body">
+                <div class="hub-t">Detrayer AI</div>
+                <div class="hub-s">ИИ-помощник</div>
+              </div>
+            </button>
+            <button type="button" class="hub-tile" onclick="App.go('apps')">
+              <div class="hub-ico">🔗</div>
+              <div class="hub-body">
+                <div class="hub-t">Приложения</div>
+                <div class="hub-s">Мои ярлыки</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="hub-sec-lbl">⚙️ Система</div>
+          <button type="button" class="hub-tile" style="width:100%;" onclick="App.go('settings')">
+            <div class="hub-ico">⚙️</div>
+            <div class="hub-body">
+              <div class="hub-t">Настройки и обновление</div>
+              <div class="hub-s">Тема, обои, голос, бэкап • ${APP_VER}</div>
+            </div>
+            <span style="font-weight:900;color:var(--muted);">›</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function backHeader(title, rightHtml) {
+      return `
+        <div class="sub-head">
+          <button type="button" class="btn" style="padding:6px 11px;" onclick="App.go('more')">← Назад</button>
+          <span class="sub-title">${title}</span>
+          <div>${rightHtml || ''}</div>
+        </div>
+      `;
+    }
+
+    /* ==================== SUB-PAGES FROM "MORE" ==================== */
+    function renderMathPage() {
+      const el = document.getElementById('p_math');
+      const mToday = getTodayMathDone();
+      const mTodayPct = Math.min(100, Math.round((mToday / MATH_DAILY_GOAL) * 100));
+      const totalPct = data.mathTotal > 0 ? ((data.mathDone / data.mathTotal) * 100).toFixed(1) : '0.0';
+      const leftTotal = Math.max(0, data.mathTotal - data.mathDone);
+      const daysLeft = Math.ceil(leftTotal / MATH_DAILY_GOAL);
+      el.innerHTML = `
+        <div class="card">
+          ${backHeader('📘 Математика 4200+', `<span class="math-accent" style="font-size:0.8rem;font-weight:900;">${totalPct}%</span>`)}
+          <div style="margin-top:12px;font-size:1.4rem;font-weight:900;">${data.mathDone.toLocaleString('ru-RU')} / ${data.mathTotal.toLocaleString('ru-RU')}</div>
+          <div style="font-size:0.78rem;font-weight:800;color:${mToday >= MATH_DAILY_GOAL ? '#10b981' : 'var(--accent)'};margin-top:4px;">
+            Сегодня: ${mToday} / ${MATH_DAILY_GOAL} задач ${mToday >= MATH_DAILY_GOAL ? '✓' : `• осталось ${MATH_DAILY_GOAL - mToday}`}
+          </div>
+          <div class="now-bar"><div class="now-fill" style="width:${mTodayPct}%;background:${mToday >= MATH_DAILY_GOAL ? '#10b981' : 'linear-gradient(90deg,#3b82f6,#06b6d4)'};"></div></div>
+          <div style="font-size:0.74rem;color:var(--muted);margin-bottom:12px;">Осталось всего: ${leftTotal.toLocaleString('ru-RU')} (~${daysLeft} дн. по 45/день)</div>
+          <div class="pomo-row" style="justify-content:flex-start;">
+            <button type="button" class="btn primary" onclick="App.addMath(1)">+1 есеп</button>
+            <button type="button" class="btn emerald" onclick="App.addMath(5)">+5 есеп</button>
+            <button type="button" class="btn" onclick="App.addMath(10)">+10 есеп</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRemotePage() {
+      const el = document.getElementById('p_remote');
+      el.innerHTML = `
+        <div class="card">
+          ${backHeader('💻 Пульт от ПК', `<span id="pcRemoteStatusLbl" style="font-size:0.72rem;font-weight:800;color:var(--muted);">Готов</span>`)}
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 10px;">
+            <button type="button" class="btn" onclick="App.sendPcCmd('vol_down')">🔉 Тише</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('vol_mute')">🔇 Звук</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('vol_up')">🔊 Громче</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('media_prev')">⏮ Назад</button>
+            <button type="button" class="btn primary" onclick="App.sendPcCmd('media_play_pause')">⏯ Пауза</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('media_next')">⏭ Далее</button>
+          </div>
+          <div class="inp-row" style="margin-bottom:8px;">
+            <input id="pcOpenUrlInp" class="inp" placeholder="Ссылка на экран ПК (https://...)">
+            <button type="button" class="btn primary" onclick="App.openUrlOnPc()">📺 На ПК</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px;">
+            <button type="button" class="btn" onclick="App.sendPcCmd('peek_screen')">🖥 Глянуть экран</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('lock_pc')">🔒 Блок ПК</button>
+            <button type="button" class="btn" onclick="App.sendPcCmd('sleep_pc')">🌙 Сон ПК</button>
+            <button type="button" class="btn" onclick="App.pcShutdownPrompt()">⏱ Таймер выкл.</button>
+          </div>
+          <div id="pcPeekWrap" style="display:none;margin-bottom:10px;">
+            <img id="pcPeekImg" alt="Экран ПК" style="width:100%;border-radius:12px;border:1px solid var(--border);">
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-head">
+            <span class="sec-title">📋 Общий буфер ПК ⇄ Телефон</span>
+            <button type="button" class="btn" style="padding:5px 10px;" onclick="App.refreshPcClipboard()">↻ Взять с ПК</button>
+          </div>
+          <div id="pcClipPreview" style="font-size:0.8rem;padding:9px 11px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;word-break:break-word;cursor:pointer;" onclick="App.copyPcClipboard()">Нажми «↻ Взять с ПК», чтобы скопировать текст с компьютера</div>
+          <div class="inp-row" style="margin:0;">
+            <input id="phoneToPcClipInp" class="inp" placeholder="Отправить текст в Ctrl+V на ПК...">
+            <button type="button" class="btn emerald" onclick="App.sendClipboardToPc()">→ ПК</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderErrorsPage() {
+      const el = document.getElementById('p_errors');
+      const all = data.errors || [];
+      const activeCnt = all.filter((x) => !x.mastered).length;
+      const doneCnt = all.filter((x) => x.mastered).length;
+      const q = errSearch.trim().toLowerCase();
+      const list = all.filter((e) => {
+        if (errFilter === 'active' && e.mastered) return false;
+        if (errFilter === 'done' && !e.mastered) return false;
+        if (q && !`${e.text || ''} ${e.sol || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      el.innerHTML = `
+        <div class="card">
+          ${backHeader('📕 Банк ошибок', `<button type="button" class="btn ${errHideSol ? 'primary' : ''}" style="padding:5px 9px;font-size:0.72rem;" onclick="App.toggleErrHide()">👁️ Проверка</button>`)}
+          <div class="inp-row" style="margin-top:10px;margin-bottom:7px;">
+            <input id="newErrInp" class="inp" placeholder="Ошибка / задача...">
+            <button type="button" class="btn primary" onclick="App.addErr()">➕</button>
+          </div>
+          <input id="newErrSolInp" class="inp" style="width:100%;margin-bottom:10px;" placeholder="Подсказка или ответ (необязательно)">
+          <div class="ptabs" style="margin-bottom:8px;">
+            <button type="button" class="ptab ${errFilter === 'all' ? 'active' : ''}" onclick="App.setErrFilter('all')">Все (${all.length})</button>
+            <button type="button" class="ptab ${errFilter === 'active' ? 'active' : ''}" onclick="App.setErrFilter('active')">Повтор (${activeCnt})</button>
+            <button type="button" class="ptab ${errFilter === 'done' ? 'active' : ''}" onclick="App.setErrFilter('done')">Освоено (${doneCnt})</button>
+          </div>
+          ${all.length > 2 ? `<input class="inp" style="width:100%;margin-bottom:10px;" placeholder="🔍 Поиск..." value="${esc(errSearch)}" oninput="App.setErrSearch(this.value)">` : ''}
+          ${list.map((er) => {
+            const hideS = errHideSol && er.sol && !errRevealed[er.id];
+            return `
+              <div class="task ${er.mastered ? 'done' : ''}" style="align-items:flex-start;">
+                <div class="chk" onclick="App.toggleErrDone('${er.id}')">${er.mastered ? '✓' : ''}</div>
+                <div style="flex:1;min-width:0;">
+                  <div class="t-title">${esc(er.text)}</div>
+                  ${er.sol ? (hideS
+                    ? `<button type="button" class="btn" style="margin-top:6px;padding:4px 9px;font-size:0.72rem;" onclick="App.revealErr('${er.id}')">👁️ Показать ответ</button>`
+                    : `<div style="font-size:0.75rem;color:var(--accent);margin-top:4px;font-weight:700;">💡 ${esc(er.sol)}</div>`) : ''}
+                </div>
+                <button type="button" class="btn" style="padding:4px 8px;" onclick="App.delErr('${er.id}')">✕</button>
+              </div>
+            `;
+          }).join('') || `<div style="font-size:0.8rem;color:var(--muted);text-align:center;padding:14px 0;">Список пуст</div>`}
+        </div>
+      `;
+    }
+
+    function renderGoalPage() {
+      const el = document.getElementById('p_goal');
+      const g = data.goal;
+      const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+      const txs = (g.txs || []).slice(0, 8);
+      el.innerHTML = `
+        <div class="card">
+          ${backHeader('💳 Копилка', `<button type="button" class="btn" style="padding:5px 9px;" onclick="App.editGoalTarget()">✏️ Цель</button>`)}
+          <div style="margin-top:12px;font-size:0.8rem;font-weight:800;color:var(--muted);">${esc(g.title || 'Копилка')}</div>
+          <div style="font-size:1.55rem;font-weight:900;color:#fde047;margin:4px 0;">${Number(g.saved || 0).toLocaleString('ru-RU')} ₸</div>
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);font-weight:700;">
+            <span>Цель: ${Number(g.target || 0).toLocaleString('ru-RU')} ₸</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="now-bar"><div class="now-fill" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn" onclick="App.quickMoney(1000)">+1 000</button>
+            <button type="button" class="btn" onclick="App.quickMoney(5000)">+5 000</button>
+            <button type="button" class="btn" onclick="App.quickMoney(10000)">+10 000</button>
+          </div>
+          <div class="inp-row" style="margin-bottom:8px;">
+            <input id="addMoneyInp" type="number" min="1" class="inp" placeholder="Своя сумма (₸)">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn emerald" onclick="App.adjustMoney(1)">+ Пополнить</button>
+            <button type="button" class="btn danger" onclick="App.adjustMoney(-1)">− Снять</button>
+          </div>
+        </div>
+        ${txs.length ? `
+          <div class="card">
+            <div class="sec-head"><span class="sec-title">История операций</span></div>
+            ${txs.map((tx) => `
+              <div class="task" style="justify-content:space-between;cursor:default;">
+                <span style="font-size:0.84rem;font-weight:800;color:${tx.d > 0 ? '#34d399' : '#fda4af'};">${tx.d > 0 ? '+' : '−'}${Math.abs(tx.d).toLocaleString('ru-RU')} ₸</span>
+                <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">${esc(tx.date)}</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderCalendarPage() {
+      const el = document.getElementById('p_calendar');
+      const evs = [...(data.events || [])].sort((a, b) => String(a.startDate || a.date || '').localeCompare(String(b.startDate || b.date || '')));
+      el.innerHTML = `
+        <div class="card">
+          ${backHeader('📅 Календарь', `<button type="button" class="btn" style="padding:5px 9px;" onclick="App.enableCalReminders()">🔔</button>`)}
+          <div class="inp-row" style="margin-top:10px;margin-bottom:7px;">
+            <input id="newEvInp" class="inp" placeholder="Событие (БЖБ, встреча, ЕНТ)..." onkeydown="if(event.key==='Enter') App.addEvent()">
+            <button type="button" class="btn primary" onclick="App.addEvent()">➕</button>
+          </div>
+          <input id="newEvDateInp" type="date" class="inp" style="width:100%;margin-bottom:10px;" value="${todayIso()}">
+          ${evs.map((ev) => {
+            const dIso = ev.startDate || ev.date || '';
+            const cd = getDaysCountdown(dIso);
+            return `<div class="task" style="justify-content:space-between;cursor:default;">
+              <div style="min-width:0;flex:1;">
+                <div class="t-title">📅 ${esc(ev.title)}</div>
+                <div class="t-time">${esc(dIso)}${cd ? ' • ' + esc(cd) : ''}</div>
+              </div>
+              <button type="button" class="btn" style="padding:4px 8px;" onclick="App.delEvent('${ev.id}')">✕</button>
+            </div>`;
+          }).join('') || `<div style="font-size:0.8rem;color:var(--muted);text-align:center;padding:14px 0;">Событий пока нет</div>`}
+        </div>
+      `;
+    }
+
+    function renderNotesPage() {
+      const el = document.getElementById('p_notes');
+      el.innerHTML = `
+        <div class="card">
+          ${backHeader('📝 Заметки', '')}
+          <div class="inp-row" style="margin-top:10px;">
+            <input id="newNoteInp" class="inp" placeholder="Записать мысль..." onkeydown="if(event.key==='Enter') App.addNote()">
+            <button type="button" class="btn primary" onclick="App.addNote()">➕</button>
+          </div>
+          ${(data.notes || []).map((n) => `
+            <div class="task" style="justify-content:space-between;cursor:default;">
+              <div class="t-title" style="flex:1;min-width:0;font-weight:600;">${esc(n.text)}</div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button type="button" class="btn" style="padding:4px 7px;" title="Скопировать" onclick="App.copyNoteText('${n.id}')">📋</button>
+                <button type="button" class="btn" style="padding:4px 7px;" title="В буфер ПК" onclick="App.sendNoteToPc('${n.id}')">💻</button>
+                <button type="button" class="btn" style="padding:4px 7px;" onclick="App.delNote('${n.id}')">✕</button>
+              </div>
+            </div>
+          `).join('') || `<div style="font-size:0.8rem;color:var(--muted);text-align:center;padding:14px 0;">Заметок пока нет</div>`}
+        </div>
+      `;
+    }
+
+    function renderSettingsPage() {
+      const el = document.getElementById('p_settings');
+      el.innerHTML = `
+        <div class="card">
+          ${backHeader('⚙️ Настройки', `<span style="font-size:0.74rem;font-weight:900;color:var(--accent);">${APP_VER}</span>`)}
+          <div class="slider-row" style="margin:12px 0;">
+            <span style="font-size:0.78rem;font-weight:700;color:var(--muted);">🎛 Стекло</span>
+            <input type="range" min="20" max="90" value="${data.opacity}" oninput="App.setOpacity(this.value)">
+            <span id="opLbl" style="font-size:0.78rem;font-weight:800;min-width:34px;text-align:right;">${data.opacity}%</span>
+          </div>
+          <div class="qgrid">
+            <button type="button" class="btn primary" onclick="document.getElementById('customVideoInp').click()">🎞️ Свой фон</button>
+            <button type="button" class="btn" onclick="App.toggleVideo()">🎥 Фон: ${data.videoOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
+            <button type="button" class="btn" onclick="App.toggleTheme()">${data.theme === 'light' ? '☀️ Светлая' : '🌙 Тёмная'}</button>
+            <button type="button" class="btn" onclick="App.toggleVoice()">🔊 Голос: ${data.voiceOn !== false ? 'ВКЛ' : 'ВЫКЛ'}</button>
+            <button type="button" class="btn" onclick="App.promptKey()">🔑 Ключ AI</button>
+            <button type="button" class="btn" onclick="App.syncCloud(true)">☁️ Синхр.</button>
+            <button type="button" class="btn" onclick="App.exportMobileBackup()">📥 Бэкап</button>
+            <button type="button" class="btn emerald" onclick="App.forceAppUpdate()">🔄 Обновить</button>
+          </div>
         </div>
       `;
     }
@@ -902,16 +1326,17 @@
       el.innerHTML = `
         <div class="card">
           <div class="sec-head">
+            <button type="button" class="btn" style="padding:5px 10px;" onclick="App.go('home')">←</button>
             <span class="sec-title">✦ Detrayer AI</span>
-            <button type="button" class="btn" onclick="App.promptKey()">🔑 ${hasKey ? 'Ключ ✓' : 'Ввести ключ'}</button>
+            <button type="button" class="btn" style="padding:5px 10px;" onclick="App.promptKey()">🔑 ${hasKey ? '✓' : 'Ключ'}</button>
           </div>
           <div class="chat-box" id="aiBox">
             ${data.aiMsgs.length ? data.aiMsgs.map((m) => `<div class="msg ${m.r === 'u' ? 'user' : 'ai'}">${esc(m.t).replace(/\n/g,'<br>')}</div>`).join('') :
-              `<div class="msg ai">Привет, Даниял! Я <b>Detrayer AI</b>. Нажми <b>🔑 Ввести ключ</b> и вставь ключ Google Gemini (<code>AQ....</code>) — и я буду отвечать прямо с телефона.</div>`}
+              `<div class="msg ai">Привет, Даниял! Спроси по ҰБТ, AET или InfoLoiga.</div>`}
             ${aiBusy ? `<div class="msg ai">Думаю…</div>` : ''}
           </div>
           <div class="inp-row" style="margin:0;">
-            <input id="aiInp" class="inp" placeholder="Спроси Detrayer..." onkeydown="if(event.key==='Enter')App.sendAi()">
+            <input id="aiInp" class="inp" placeholder="Напиши вопрос..." onkeydown="if(event.key==='Enter')App.sendAi()">
             <button type="button" class="btn primary" onclick="App.sendAi()">→</button>
           </div>
         </div>
@@ -932,13 +1357,9 @@
 
       el.innerHTML = `
         <div class="card" style="text-align:center;">
-          <div class="kicker" style="margin-bottom:6px;">⏱️ РЕЖИМ ФОКУСА • СЕГОДНЯ: ${focusToday} МИН</div>
+          <div class="kicker" style="margin-bottom:6px;">⏱️ ФОКУС • СЕГОДНЯ: ${focusToday} МИН</div>
           <div class="pomo-digits" id="pomoDig">${mm}:${ss}</div>
-
           ${pomo.running ? `
-            <div style="font-size:0.8rem;font-weight:700;color:var(--accent);margin-bottom:12px;">
-              ${pomo.paused ? 'Таймер на паузе' : 'Сессия активна — время считается точно даже в фоне'}
-            </div>
             <div class="pomo-row" style="margin-bottom:10px;">
               <button type="button" class="btn primary" style="padding:12px 20px;" onclick="App.restoreFocus()">🔒 На весь экран</button>
               <button type="button" class="btn" style="padding:12px 16px;" onclick="App.toggleFocusPause()">${pomo.paused ? '▶ Продолжить' : '⏸ Пауза'}</button>
@@ -949,213 +1370,156 @@
             </div>
           ` : `
             <div class="pomo-row" style="margin-bottom:12px;">
-              ${presets.map((m) => `
-                <button type="button" class="btn ${pomo.mins === m ? 'primary' : ''}" onclick="App.setPomo(${m})">${m} мин</button>
-              `).join('')}
+              ${presets.map((m) => `<button type="button" class="btn ${pomo.mins === m ? 'primary' : ''}" onclick="App.setPomo(${m})">${m} м</button>`).join('')}
             </div>
             <div class="pomo-row" style="margin-bottom:12px;">
-              <button type="button" class="btn primary" style="padding:13px 28px;font-size:0.94rem;width:100%;" onclick="App.startFocusLock()">🔒 Старт Фокус (${pomo.mins} мин)</button>
+              <button type="button" class="btn primary" style="padding:13px 28px;font-size:0.94rem;width:100%;" onclick="App.startFocusLock()">🔒 Старт (${pomo.mins} мин)</button>
             </div>
           `}
-
           <div class="pomo-row">
-            <button type="button" class="btn" onclick="App.toggleFocusMusicPref()">🎵 Фон-музыка: ${data.focusMusicOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
-            <button type="button" class="btn" onclick="document.getElementById('customAudioInp').click()">📁 Свой MP3</button>
+            <button type="button" class="btn" onclick="App.toggleFocusMusicPref()">🎵 Фон: ${data.focusMusicOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
+            <button type="button" class="btn" onclick="document.getElementById('customAudioInp').click()">📁 MP3</button>
           </div>
         </div>
       `;
     }
 
-    function renderMore() {
-      const el = document.getElementById('p_more');
-      const mathPct = data.mathTotal > 0 ? ((data.mathDone / data.mathTotal) * 100).toFixed(1) : '0.0';
-      const info = getNextInfoloiga();
-      const entDays = Math.max(0, Math.ceil((new Date(2028, 4, 16, 9, 0, 0).getTime() - Date.now()) / 86400000));
+    /* ==================== 5. UPGRADED MOBILE AITU AET ==================== */
+    const INFOLOGIA_PORTAL_URL = 'https://app.infologia.kz/';
+    const AITU_COURSES_URL = 'https://cce.astanait.edu.kz/instruc-engmath';
+    const LS_AET_DONE = 'mylife_mobile_aet_done_v1';
+    const AET_M1_LINKS = [
+      { t: 'Cambridge English (B1–B2)', u: 'https://www.cambridgeenglish.org/learning-english/activities-for-learners/?level=independent' },
+      { t: 'British Council — Grammar', u: 'https://learnenglish.britishcouncil.org/grammar' },
+      { t: 'Test-English — Grammar B1–B2', u: 'https://test-english.com/grammar-points/b1-b2/' },
+      { t: 'Test-English — Use of English B2', u: 'https://test-english.com/use-of-english/b2/' },
+      { t: 'EngExam — FCE / IELTS Practice', u: 'https://engexam.info/fce-reading-and-use-of-english-practice-tests/' },
+      { t: "Oxford Learner's Dictionaries", u: 'https://www.oxfordlearnersdictionaries.com/' }
+    ];
+    const AET_M2_LINKS = [
+      { t: 'FacePrep — Logical Reasoning', u: 'https://www.faceprep.in/logical-reasoning' },
+      { t: 'AssessmentDay — Logical Reasoning Tips', u: 'https://www.assessmentday.co.uk/resources/logical-reasoning-tips.html' },
+      { t: 'PacketPrep — Logical Reasoning', u: 'https://packetprep.com/logical-reasoning' },
+      { t: 'Wikibooks — Computers for Beginners', u: 'https://en.wikibooks.org/wiki/Computers_for_Beginners/Print_version' },
+      { t: 'JUST CIS99 — Intro to Computers PDF', u: 'https://www.just.edu.jo/~mqais/CIS99/PDF/Ch.01_Introduction_%20to_computers.pdf' },
+      { t: 'TutorialsPoint — Computer Fundamentals', u: 'https://www.tutorialspoint.com/computer_fundamentals/index.htm' },
+      { t: 'GeeksforGeeks — Computer Fundamentals', u: 'https://www.geeksforgeeks.org/computer-science-fundamentals/computer-fundamentals-tutorial/' },
+      { t: 'Khan Academy — Computing', u: 'https://www.khanacademy.org/computing' },
+      { t: 'Cloudflare Learning Center', u: 'https://www.cloudflare.com/en-gb/learning/' },
+      { t: 'W3Schools', u: 'https://www.w3schools.com' },
+      { t: 'MIT OCW 6.100L — CS & Python', u: 'https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/' },
+      { t: 'MIT OCW 6.006 — Algorithms', u: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/' }
+    ];
+    const AET_PROGS = { 'Software Engineering': 118, 'Computer Science': 115, 'Cybersecurity': 112, 'Big Data Analysis': 110, 'IT Management': 100 };
+    function getAetDone() { try { return JSON.parse(localStorage.getItem(LS_AET_DONE) || '{}'); } catch (e) { return {}; } }
+    function toggleAetDone(k) { const d = getAetDone(); d[k] = !d[k]; try { localStorage.setItem(LS_AET_DONE, JSON.stringify(d)); } catch (e) {} haptic(10); renderAet(); }
+
+    function renderAet() {
+      const el = document.getElementById('p_aet');
+      if (!el) return;
+      const done = getAetDone();
+      const c = data.aetCalc;
+      let inner = '';
+
+      if (aetSubTab === 'mods') {
+        inner = `
+          <div class="card">
+            <div class="sec-head"><span class="sec-title">📘 1 модуль — English (6 сайтов)</span><span style="font-size:0.72rem;font-weight:800;color:var(--accent);">Грант: 30–50</span></div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-bottom:8px;">0–19 пересдача • 20–29 платное+курсы • 30–50 грант ✓</div>
+            ${AET_M1_LINKS.map((l, i) => {
+              const k = 'm1l_' + i; const isD = Boolean(done[k]);
+              return `<div class="task ${isD ? 'done' : ''}" style="justify-content:space-between;" onclick="App.toggleAetDone('${k}')">
+                <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;"><div class="chk">${isD ? '✓' : ''}</div><div class="t-title" style="font-size:0.8rem;">${esc(l.t)}</div></div>
+                <button type="button" class="btn primary" style="padding:5px 9px;font-size:0.72rem;" onclick="event.stopPropagation(); window.open('${esc(l.u)}','_blank','noopener')">↗</button>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="card">
+            <div class="sec-head"><span class="sec-title">💻 2 модуль — КН и Логика (12 сайтов)</span><span style="font-size:0.72rem;font-weight:800;color:#34d399;">Успешно: 25–50</span></div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-bottom:8px;">0–9 пересдача • 10–24 платное+курсы • 25–50 грант ✓</div>
+            ${AET_M2_LINKS.map((l, i) => {
+              const k = 'm2l_' + i; const isD = Boolean(done[k]);
+              return `<div class="task ${isD ? 'done' : ''}" style="justify-content:space-between;" onclick="App.toggleAetDone('${k}')">
+                <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;"><div class="chk">${isD ? '✓' : ''}</div><div class="t-title" style="font-size:0.8rem;">${esc(l.t)}</div></div>
+                <button type="button" class="btn primary" style="padding:5px 9px;font-size:0.72rem;" onclick="event.stopPropagation(); window.open('${esc(l.u)}','_blank','noopener')">↗</button>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+      } else if (aetSubTab === 'calc') {
+        const m1Ex = c.ielts || c.toefl || c.foundEn;
+        const m2Ex = c.icode || c.foundCs;
+        const m1Grant = m1Ex || c.m1 >= 30, m1Paid = m1Ex || c.m1 >= 20;
+        const m2Grant = m2Ex || c.m2 >= 25, m2Paid = m2Ex || c.m2 >= 10;
+        const minEnt = AET_PROGS[c.prog] || 112;
+        let vText = '', vCol = '#10b981';
+        if (!m1Paid || !m2Paid) { vText = '❌ Нужна пересдача AET'; vCol = '#f43f5e'; }
+        else if (!m1Grant || !m2Grant) { vText = '🟡 Только платное + курсы AITU (без гранта)'; vCol = '#f59e0b'; }
+        else if (c.ent >= minEnt) { vText = `🏆 Отличные шансы на грант (${c.prog})!`; vCol = '#10b981'; }
+        else { vText = `📘 AET пройден на грант ✓ (до ЕНТ ~${minEnt}: +${minEnt - c.ent} б.)`; vCol = '#38bdf8'; }
+
+        inner = `
+          <div class="card">
+            <div style="padding:12px;border-radius:14px;background:${vCol}22;border:1.5px solid ${vCol}66;font-size:0.86rem;font-weight:900;margin-bottom:12px;">${vText}</div>
+            <div class="slider-row" style="margin-bottom:8px;">
+              <span style="font-size:0.78rem;font-weight:800;min-width:92px;">📘 English: ${m1Ex ? 'Осв.' : c.m1}</span>
+              <input type="range" min="0" max="50" value="${c.m1}" ${m1Ex ? 'disabled' : ''} oninput="App.setAetCalc('m1', Number(this.value))">
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.74rem;margin-bottom:12px;">
+              <label><input type="checkbox" ${c.ielts ? 'checked' : ''} onchange="App.setAetCalc('ielts', this.checked)"> IELTS ≥ 5.5</label>
+              <label><input type="checkbox" ${c.toefl ? 'checked' : ''} onchange="App.setAetCalc('toefl', this.checked)"> TOEFL</label>
+              <label><input type="checkbox" ${c.foundEn ? 'checked' : ''} onchange="App.setAetCalc('foundEn', this.checked)"> Foundation EN</label>
+            </div>
+            <div class="slider-row" style="margin-bottom:8px;">
+              <span style="font-size:0.78rem;font-weight:800;min-width:92px;">💻 КН/Лог: ${m2Ex ? 'Осв.' : c.m2}</span>
+              <input type="range" min="0" max="50" value="${c.m2}" ${m2Ex ? 'disabled' : ''} oninput="App.setAetCalc('m2', Number(this.value))">
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.74rem;margin-bottom:12px;">
+              <label><input type="checkbox" ${c.icode ? 'checked' : ''} onchange="App.setAetCalc('icode', this.checked)"> AITU iCode</label>
+              <label><input type="checkbox" ${c.foundCs ? 'checked' : ''} onchange="App.setAetCalc('foundCs', this.checked)"> Foundation CS</label>
+            </div>
+            <select class="inp" style="width:100%;margin-bottom:8px;" onchange="App.setAetCalc('prog', this.value)">
+              ${Object.entries(AET_PROGS).map(([k, v]) => `<option value="${esc(k)}" ${c.prog === k ? 'selected' : ''}>${esc(k)} (~${v}+ ЕНТ)</option>`).join('')}
+            </select>
+            <div class="slider-row">
+              <span style="font-size:0.78rem;font-weight:800;min-width:92px;">🎯 ЕНТ: ${c.ent}</span>
+              <input type="range" min="50" max="140" value="${c.ent}" oninput="App.setAetCalc('ent', Number(this.value))">
+            </div>
+          </div>
+        `;
+      } else {
+        inner = `
+          <div class="card">
+            <div class="sec-head"><span class="sec-title">📋 Порядок сдачи AET</span></div>
+            <div style="font-size:0.78rem;line-height:1.5;display:flex;flex-direction:column;gap:6px;">
+              <div><b>1. Проверка техники:</b> камера, микрофон, демонстрация экрана; тихая комната.</div>
+              <div><b>2. Идентификация:</b> оригинал удостоверения личности или паспорта в камеру.</div>
+              <div><b>3. Запуск:</b> 1 модуль English (50 вопр., 60 мин) → 2 модуль КН и логика (50 вопр., 60 мин).</div>
+              <div><b>4. Прокторинг OES:</b> контроль взгляда, звука и ПК (без телефона, наушников и вкладок).</div>
+              <div><b>5. Разбор:</b> проверка работы и 10 минут на просмотр ответов.</div>
+              <div style="margin-top:4px;padding:9px 11px;border-radius:11px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);font-size:0.75rem;">
+                ⚠️ <b>2 попытки × 3 000 ₸</b> • Сдача только с ПК или ноутбука.<br>
+                <a href="${AITU_COURSES_URL}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Курсы на базе AITU ↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
 
       el.innerHTML = `
-        <!-- 📱 Приложения и помощник -->
-        <div class="card">
-          <div class="sec-head"><span class="sec-title">📱 Приложения и помощник</span></div>
-          <div class="apps-row">
-            <button type="button" class="btn primary" onclick="App.go('apps')">🔗 Приложения</button>
-            <button type="button" class="btn" onclick="App.go('ai')">✦ ИИ-помощник</button>
+        <div class="card" style="padding:13px 14px;">
+          ${backHeader('🏛️ AITU AET', `<button type="button" class="btn primary" style="padding:5px 10px;" onclick="window.open('https://astanait.edu.kz/','_blank','noopener')">Сайт ↗</button>`)}
+          <div class="ptabs" style="margin-top:10px;">
+            <button type="button" class="ptab ${aetSubTab === 'mods' ? 'active' : ''}" onclick="App.setAetTab('mods')">📘 Модули</button>
+            <button type="button" class="ptab ${aetSubTab === 'calc' ? 'active' : ''}" onclick="App.setAetTab('calc')">🎯 Калькулятор</button>
+            <button type="button" class="ptab ${aetSubTab === 'rules' ? 'active' : ''}" onclick="App.setAetTab('rules')">📋 Порядок</button>
           </div>
         </div>
-
-        <!-- 📘 Математика 4200+ (Сары кітап • 45 задач/день) -->
-        ${(() => {
-          const mToday = getTodayMathDone();
-          const mTodayPct = Math.min(100, Math.round((mToday / MATH_DAILY_GOAL) * 100));
-          const mGoalOk = mToday >= MATH_DAILY_GOAL;
-          return `
-            <div class="card">
-              <div class="sec-head">
-                <span class="sec-title">📘 Математика 4200+ (Сары кітап)</span>
-                <span class="math-accent" style="font-size:0.78rem;font-weight:800;">${mathPct}%</span>
-              </div>
-              <div style="font-size:1.25rem;font-weight:900;margin-bottom:4px;">${data.mathDone.toLocaleString('ru-RU')} / ${data.mathTotal.toLocaleString('ru-RU')} есеп</div>
-              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;color:${mGoalOk ? '#10b981' : 'var(--accent)'};margin-bottom:4px;">
-                <span>Сегодня: ${mToday} / ${MATH_DAILY_GOAL} задач</span>
-                <span>${mGoalOk ? '✓ Готово!' : `Осталось: ${MATH_DAILY_GOAL - mToday}`}</span>
-              </div>
-              <div class="now-bar" style="margin:0 0 10px;"><div class="now-fill" style="width:${mTodayPct}%;background:${mGoalOk ? '#10b981' : 'linear-gradient(90deg,#3b82f6,#06b6d4)'};"></div></div>
-              <div class="pomo-row" style="justify-content:flex-start;">
-                <button type="button" class="btn primary" onclick="App.addMath(1)">+1 есеп</button>
-                <button type="button" class="btn emerald" onclick="App.addMath(5)">+5 есеп</button>
-                <button type="button" class="btn" onclick="App.addMath(10)">+10 есеп</button>
-              </div>
-            </div>
-          `;
-        })()}
-
-        <!-- 🚀 InfoLoiga & 🎯 ҰТО / ЕНТ -->
-        <div class="kpi-grid">
-          <div class="kpi" style="cursor:pointer;" onclick="App.openInfologia()">
-            <div class="kpi-l">🎓 INFOLOIGA</div>
-            <div class="kpi-v info-accent">app.infologia.kz</div>
-            <div class="kpi-s">${info.week}-апта • Нажми, чтобы открыть →</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-l">🎯 ҰТО / ЕНТ 2028</div>
-            <div class="kpi-v math-accent">${entDays} дн.</div>
-            <div class="kpi-s">Рекорд: ${data.entBest}/140</div>
-          </div>
-        </div>
-
-        <!-- 🎓 Astana IT University AET -->
-        <div class="card" style="cursor:pointer;" onclick="App.go('aet')">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div style="width:42px;height:42px;border-radius:11px;background:#fff;padding:5px;display:grid;place-items:center;flex-shrink:0;">
-              <img src="./nav_logo_aitu.png" alt="AITU" style="width:100%;height:100%;object-fit:contain;">
-            </div>
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:0.94rem;font-weight:900;">Astana IT University AET</div>
-              <div style="font-size:0.74rem;color:var(--muted);font-weight:700;margin-top:2px;">1 модуль (English) • 2 модуль (КН и Логика • 12 сайтов) →</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 💻 Пульт от ПК + Общий буфер обмена (Wi-Fi / 4G) -->
-        <div class="card">
-          <div class="sec-head" style="margin-bottom:8px;">
-            <span class="sec-title">💻 Пульт от ПК и Общий буфер</span>
-            <span id="pcRemoteStatusLbl" style="font-size:0.7rem;font-weight:800;color:var(--muted);">Готов</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;">
-            <button type="button" class="btn" onclick="App.sendPcCmd('vol_down')">🔉 Тише</button>
-            <button type="button" class="btn" onclick="App.sendPcCmd('vol_mute')">🔇 Звук</button>
-            <button type="button" class="btn" onclick="App.sendPcCmd('vol_up')">🔊 Громче</button>
-            <button type="button" class="btn" onclick="App.sendPcCmd('media_prev')">⏮ Назад</button>
-            <button type="button" class="btn primary" onclick="App.sendPcCmd('media_play_pause')">⏯ Пауза</button>
-            <button type="button" class="btn" onclick="App.sendPcCmd('media_next')">⏭ Далее</button>
-          </div>
-          <div class="inp-row" style="margin-bottom:8px;">
-            <input id="pcOpenUrlInp" class="inp" placeholder="Ссылка на экран ПК (https://...)">
-            <button type="button" class="btn primary" onclick="App.openUrlOnPc()">📺 На ПК</button>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;">
-            <button type="button" class="btn" onclick="App.sendPcCmd('peek_screen')">🖥 Глянуть экран</button>
-            <button type="button" class="btn" onclick="App.sendPcCmd('lock_pc')">🔒 Блок ПК</button>
-            <button type="button" class="btn" onclick="App.sendPcCmd('sleep_pc')">🌙 Сон ПК</button>
-            <button type="button" class="btn" onclick="App.pcShutdownPrompt()">⏱ Выкл. таймер</button>
-          </div>
-          <div id="pcPeekWrap" style="display:none;margin-bottom:10px;">
-            <img id="pcPeekImg" alt="Экран ПК" style="width:100%;border-radius:12px;border:1px solid var(--border);">
-          </div>
-          <div style="padding-top:8px;border-top:1px solid var(--border);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
-              <span style="font-size:0.74rem;font-weight:800;color:var(--muted);">📋 Буфер обмена с ПК</span>
-              <button type="button" class="btn" style="padding:4px 9px;font-size:0.72rem;" onclick="App.refreshPcClipboard()">↻ Обновить</button>
-            </div>
-            <div id="pcClipPreview" style="font-size:0.78rem;padding:8px 10px;border-radius:10px;background:rgba(148,163,184,0.1);border:1px solid var(--border);margin-bottom:7px;word-break:break-word;cursor:pointer;" onclick="App.copyPcClipboard()">Нажми «↻ Обновить», чтобы подтянуть текст с ПК</div>
-            <div class="inp-row" style="margin:0;">
-              <input id="phoneToPcClipInp" class="inp" placeholder="Отправить текст в Ctrl+V на ПК...">
-              <button type="button" class="btn emerald" onclick="App.sendClipboardToPc()">→ ПК</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 📕 Банк ошибок -->
-        <div class="card">
-          <div class="sec-head"><span class="sec-title">📕 Банк ошибок (${data.errors.length})</span></div>
-          <div class="inp-row">
-            <input id="newErrInp" class="inp" placeholder="Добавить ошибку / формулу для повтора...">
-            <button type="button" class="btn primary" onclick="App.addErr()">➕</button>
-          </div>
-          ${data.errors.map((er) => `<div class="task" style="justify-content:space-between;">
-            <div class="t-title" style="font-weight:600;">📕 ${esc(er.text)}</div>
-            <button type="button" class="btn" style="padding:4px 8px;" onclick="App.delErr('${er.id}')">✕</button>
-          </div>`).join('') || `<div style="font-size:0.76rem;color:var(--muted);">Пока пусто — записывай сложные задачи сюда.</div>`}
-        </div>
-
-        <!-- 💳 Копилка -->
-        <div class="card">
-          <div class="sec-head"><span class="sec-title">💳 Копилка</span></div>
-          <div style="font-size:1.25rem;font-weight:900;color:#fde047;margin-bottom:8px;">${data.goal.saved.toLocaleString('ru-RU')} ₸ / ${data.goal.target.toLocaleString('ru-RU')} ₸</div>
-          <div class="inp-row" style="margin-bottom:8px;">
-            <input id="addMoneyInp" type="number" min="1" class="inp" placeholder="Сумма (₸)">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" class="btn emerald" onclick="App.adjustMoney(1)">+ Пополнить</button>
-            <button type="button" class="btn danger" onclick="App.adjustMoney(-1)">− Снять</button>
-          </div>
-        </div>
-
-        <!-- 📅 Календарь + Напоминания -->
-        <div class="card">
-          <div class="sec-head">
-            <span class="sec-title">📅 Календарь событий</span>
-            <button type="button" class="btn" onclick="App.enableCalReminders()">🔔 Напоминания</button>
-          </div>
-          <div class="inp-row">
-            <input id="newEvInp" class="inp" placeholder="Новое событие (БЖБ / ЕНТ)...">
-            <button type="button" class="btn primary" onclick="App.addEvent()">➕</button>
-          </div>
-          ${data.events.map((ev) => `<div class="task" style="justify-content:space-between;">
-            <div><div class="t-title">📅 ${esc(ev.title)}</div><div class="t-time">${esc(ev.date || ev.startDate || '')}</div></div>
-            <button type="button" class="btn" style="padding:4px 8px;" onclick="App.delEvent('${ev.id}')">✕</button>
-          </div>`).join('')}
-        </div>
-
-        <!-- 📝 Заметки -->
-        <div class="card">
-          <div class="sec-head"><span class="sec-title">📝 Заметки (оффлайн)</span></div>
-          <div class="inp-row">
-            <input id="newNoteInp" class="inp" placeholder="Записать мысль...">
-            <button type="button" class="btn primary" onclick="App.addNote()">➕</button>
-          </div>
-          ${data.notes.map((n) => `<div class="task" style="justify-content:space-between;">
-            <div class="t-title" style="font-weight:600;">${esc(n.text)}</div>
-            <button type="button" class="btn" style="padding:4px 8px;" onclick="App.delNote('${n.id}')">✕</button>
-          </div>`).join('')}
-        </div>
-
-        <!-- ⚙️ Настройки и Инструменты -->
-        <div class="card">
-          <div class="sec-head">
-            <span class="sec-title">⚙️ Настройки и Инструменты</span>
-            <span style="font-size:0.72rem;font-weight:800;color:var(--accent);">v26</span>
-          </div>
-          <div class="slider-row" style="margin-bottom:10px;">
-            <span style="font-size:0.76rem;font-weight:700;color:var(--muted);">🎛 Стекло</span>
-            <input type="range" min="20" max="90" value="${data.opacity}" oninput="App.setOpacity(this.value)">
-            <span id="opLbl" style="font-size:0.76rem;font-weight:800;min-width:34px;text-align:right;">${data.opacity}%</span>
-          </div>
-          <div class="qgrid" style="margin-top:0;">
-            <button type="button" class="btn primary" onclick="document.getElementById('customVideoInp').click()">🎞️ Свой фон (Видео/Фото)</button>
-            <button type="button" class="btn" onclick="App.toggleVideo()">🎥 Фон: ${data.videoOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
-            <button type="button" class="btn" onclick="App.toggleTheme()">${data.theme === 'light' ? '☀️ Тема: Светлая' : '🌙 Тема: Тёмная'}</button>
-            <button type="button" class="btn" onclick="App.toggleVoice()">🔊 Голос: ${data.voiceOn !== false ? 'ВКЛ' : 'ВЫКЛ'}</button>
-            <button type="button" class="btn" onclick="App.promptKey()">🔑 Ключ Detrayer AI</button>
-            <button type="button" class="btn emerald" onclick="App.go('focus')">🔒 Раздел Фокус</button>
-            <button type="button" class="btn" onclick="App.syncCloud(true)">☁️ Синхронизация</button>
-            <button type="button" class="btn" onclick="App.exportMobileBackup()">📥 Бэкап JSON</button>
-            <button type="button" class="btn primary" style="grid-column:1/-1;" onclick="App.forceAppUpdate()">🔄 Проверить и обновить приложение</button>
-          </div>
-        </div>
+        ${inner}
       `;
     }
 
+    /* ==================== MUSIC PLAYER ==================== */
     function renderMusicNow() {
       const wrap = document.getElementById('spNowWrap');
       if (!wrap) return;
@@ -1169,10 +1533,7 @@
         <div class="sp-now">
           <div class="sp-cover">${cur.art ? `<img src="${esc(cur.art)}" alt="">` : '🎵'}</div>
           <div class="sp-meta-row">
-            <div class="sp-meta-txt">
-              <div class="sp-title">${esc(cur.title)}</div>
-              <div class="sp-artist">${esc(cur.artist)}</div>
-            </div>
+            <div class="sp-meta-txt"><div class="sp-title">${esc(cur.title)}</div><div class="sp-artist">${esc(cur.artist)}</div></div>
             <button type="button" class="sp-heart ${liked ? 'liked' : ''}" onclick="App.toggleLikeCurrent()">${liked ? '♥' : '♡'}</button>
           </div>
           <input type="range" id="spSeekBar" class="sp-seek" min="0" max="${Math.ceil(durT)}" value="${Math.floor(curT)}" oninput="App.musicSeek(this.value)">
@@ -1187,32 +1548,24 @@
         </div>
       `;
     }
-
     function renderMusicList() {
       const box = document.getElementById('spTrackList');
       if (!box) return;
       const cur = musicState.current;
       const list = musicState.query ? musicState.results : (musicState.results.length ? musicState.results : musicState.liked);
-      if (musicState.searching) {
-        box.innerHTML = `<div style="text-align:center;padding:24px;font-size:0.86rem;color:#b3b3b3;">⏳ …</div>`;
-        return;
-      }
+      if (musicState.searching) { box.innerHTML = `<div style="text-align:center;padding:24px;font-size:0.86rem;color:#b3b3b3;">⏳ …</div>`; return; }
       box.innerHTML = list.map((tr, i) => {
         const active = cur && cur.id === tr.id;
         const liked = isLiked(tr.id);
         return `
           <div class="m-track-row ${active ? 'playing' : ''}" onclick="App.playTrackFromList(${i})">
             <div class="m-art">${tr.art ? `<img src="${esc(tr.art)}" alt="">` : '🎵'}</div>
-            <div class="m-track-info">
-              <div class="m-track-t">${esc(tr.title)}</div>
-              <div class="m-track-a">${esc(tr.artist)}</div>
-            </div>
+            <div class="m-track-info"><div class="m-track-t">${esc(tr.title)}</div><div class="m-track-a">${esc(tr.artist)}</div></div>
             <button type="button" class="sp-heart ${liked ? 'liked' : ''}" style="font-size:1.15rem;" onclick="event.stopPropagation(); App.toggleLikeTrack(${i})">${liked ? '♥' : '♡'}</button>
           </div>
         `;
       }).join('');
     }
-
     function renderMusic() {
       const el = document.getElementById('p_music');
       if (!el) return;
@@ -1226,18 +1579,11 @@
           <div id="spNowWrap"></div>
           <div id="spTrackList" class="sp-list"></div>
         `;
-      } else {
-        const cb = document.getElementById('spClearBtn');
-        if (cb) cb.classList.toggle('show', Boolean(musicState.query));
       }
       renderMusicNow();
       renderMusicList();
-      if (!musicState.feedLoaded && !musicState.query && navigator.onLine) {
-        musicState.feedLoaded = true;
-        App.loadSpotifyFeed();
-      }
+      if (!musicState.feedLoaded && !musicState.query && navigator.onLine) { musicState.feedLoaded = true; App.loadSpotifyFeed(); }
     }
-
     function updateMiniMusic() {
       const bar = document.getElementById('miniMusicBar');
       if (!bar) return;
@@ -1247,168 +1593,19 @@
       const t = document.getElementById('miniMusicTitle'); if (t) t.textContent = cur.title;
       const a = document.getElementById('miniMusicArtist'); if (a) a.textContent = cur.artist;
       const p = document.getElementById('miniMusicPlayBtn'); if (p) p.textContent = musicState.playing ? '❚❚' : '▶';
-      const art = document.getElementById('miniMusicArt');
-      if (art) art.innerHTML = cur.art ? `<img src="${esc(cur.art)}" alt="">` : '🎵';
+      const art = document.getElementById('miniMusicArt'); if (art) art.innerHTML = cur.art ? `<img src="${esc(cur.art)}" alt="">` : '🎵';
     }
-
     function tickMusicProgress() {
       const audio = document.getElementById('musicPlayerAudio');
       if (!audio || !musicState.current) return;
       const curT = audio.currentTime || 0;
       const durT = (Number.isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 30;
-      const seek = document.getElementById('spSeekBar');
-      if (seek) { seek.max = Math.ceil(durT); seek.value = Math.floor(curT); }
+      const seek = document.getElementById('spSeekBar'); if (seek) { seek.max = Math.ceil(durT); seek.value = Math.floor(curT); }
       const cEl = document.getElementById('spTimeCur'); if (cEl) cEl.textContent = fmtSec(curT);
       const dEl = document.getElementById('spTimeDur'); if (dEl) dEl.textContent = fmtSec(durT);
-      const fill = document.getElementById('miniMusicProgFill');
-      if (fill) fill.style.width = Math.min(100, (curT / durT) * 100).toFixed(1) + '%';
+      const fill = document.getElementById('miniMusicProgFill'); if (fill) fill.style.width = Math.min(100, (curT / durT) * 100).toFixed(1) + '%';
     }
 
-    function renderAll() {
-      applyVisualPrefs();
-      document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
-      const cur = document.getElementById('p_' + tab);
-      if (cur) cur.classList.add('active');
-      document.querySelectorAll('.dtab').forEach((b) => b.classList.toggle('active', b.dataset.t === tab));
-      if (tab === 'home') renderHome();
-      if (tab === 'myday') renderMyDay();
-      if (tab === 'music') renderMusic();
-      if (tab === 'ai') renderAi();
-      if (tab === 'focus') renderFocus();
-      if (tab === 'infologia') renderInfologia();
-      if (tab === 'aet') renderAet();
-      if (tab === 'apps') renderApps();
-      if (tab === 'more') renderMore();
-      updateMiniMusic();
-    }
-
-    const INFOLOGIA_PORTAL_URL = 'https://app.infologia.kz/';
-    const AITU_COURSES_URL = 'https://cce.astanait.edu.kz/instruc-engmath';
-    const LS_AET_DONE = 'mylife_mobile_aet_done_v1';
-    const AET_M2_LINKS = [
-      { t: 'FacePrep — Logical Reasoning', u: 'https://www.faceprep.in/logical-reasoning' },
-      { t: 'AssessmentDay — Logical Reasoning Tips', u: 'https://www.assessmentday.co.uk/resources/logical-reasoning-tips.html' },
-      { t: 'PacketPrep — Logical Reasoning', u: 'https://packetprep.com/logical-reasoning' },
-      { t: 'Wikibooks — Computers for Beginners', u: 'https://en.wikibooks.org/wiki/Computers_for_Beginners/Print_version' },
-      { t: 'JUST CIS99 — Ch.01 Introduction to Computers PDF', u: 'https://www.just.edu.jo/~mqais/CIS99/PDF/Ch.01_Introduction_%20to_computers.pdf' },
-      { t: 'TutorialsPoint — Computer Fundamentals', u: 'https://www.tutorialspoint.com/computer_fundamentals/index.htm' },
-      { t: 'GeeksforGeeks — Computer Fundamentals', u: 'https://www.geeksforgeeks.org/computer-science-fundamentals/computer-fundamentals-tutorial/' },
-      { t: 'Khan Academy — Computing', u: 'https://www.khanacademy.org/computing' },
-      { t: 'Cloudflare Learning Center', u: 'https://www.cloudflare.com/en-gb/learning/' },
-      { t: 'W3Schools', u: 'https://www.w3schools.com' },
-      { t: 'MIT OCW 6.100L — Intro to CS & Python', u: 'https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/' },
-      { t: 'MIT OCW 6.006 — Intro to Algorithms', u: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/' }
-    ];
-    function getAetDone() { try { return JSON.parse(localStorage.getItem(LS_AET_DONE) || '{}'); } catch (e) { return {}; } }
-    function toggleAetDone(k) { const d = getAetDone(); d[k] = !d[k]; try { localStorage.setItem(LS_AET_DONE, JSON.stringify(d)); } catch (e) {} renderAet(); }
-
-    function renderAet() {
-      const el = document.getElementById('p_aet');
-      if (!el) return;
-      const done = getAetDone();
-      el.innerHTML = `
-        <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-            <button type="button" class="btn" style="padding:6px 10px;" onclick="App.go('more')">← Назад</button>
-            <span style="font-size:0.84rem;font-weight:900;">Astana IT University AET</span>
-            <button type="button" class="btn primary" style="padding:6px 10px;" onclick="window.open('https://astanait.edu.kz/','_blank','noopener')">Сайт ↗</button>
-          </div>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div style="width:46px;height:46px;border-radius:12px;background:#fff;padding:6px;display:grid;place-items:center;flex-shrink:0;">
-              <img src="./nav_logo_aitu.png" alt="AITU" style="width:100%;height:100%;object-fit:contain;">
-            </div>
-            <div style="font-size:0.76rem;color:var(--muted);line-height:1.45;font-weight:700;">
-              <b>1 модуль (English):</b> 50 вопр. / 60 мин • Грант: 30–50<br>
-              <b>2 модуль (КН и Логика):</b> 50 вопр. / 60 мин • Успешно: 25–50
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="sec-head"><span class="sec-title">📘 1 модуль — Английский язык</span></div>
-          <div style="font-size:0.77rem;line-height:1.5;display:flex;flex-direction:column;gap:6px;">
-            <div><b>50 вопросов • 60 минут</b></div>
-            <div>• <b>0–19 баллов</b> — пересдача модуля.</div>
-            <div>• <b>20–29 баллов</b> — платное обучение + <a href="${AITU_COURSES_URL}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">курсы AITU</a>; участие в конкурсе на грант исключается.</div>
-            <div>• <b>30–50 баллов</b> — успешная сдача (платное + участие в конкурсе на грант).</div>
-            <div style="padding:8px 10px;border-radius:10px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);font-size:0.74rem;">
-              <b>Освобождение (оригиналы сертификатов):</b> IELTS ≥ 5.5 • TOEFL ITP ≥ 460 • TOEFL iBT 46–59 • AITU Foundation.
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="sec-head"><span class="sec-title">💻 2 модуль — Основы КН и логика</span></div>
-          <div style="font-size:0.77rem;line-height:1.5;display:flex;flex-direction:column;gap:6px;">
-            <div><b>50 вопросов • 60 минут</b></div>
-            <div>• <b>0–9 баллов</b> — пересдача модуля.</div>
-            <div>• <b>10–24 балла</b> — платное обучение + <a href="${AITU_COURSES_URL}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">курсы AITU</a>; участие в конкурсе на грант исключается.</div>
-            <div>• <b>25–50 баллов</b> — успешное прохождение модуля.</div>
-            <div style="padding:8px 10px;border-radius:10px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);font-size:0.74rem;">
-              <b>Освобождение:</b> сертификат призёра AITU iCode • AITU Foundation по информатике.
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="sec-head"><span class="sec-title">🌐 2 модуль: Интернет-ресурсы (12)</span></div>
-          ${AET_M2_LINKS.map((l, i) => {
-            const k = 'm2l_' + i; const isD = Boolean(done[k]);
-            return `<div class="task ${isD ? 'done' : ''}" style="justify-content:space-between;" onclick="App.toggleAetDone('${k}')">
-              <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;"><div class="chk">${isD ? '✓' : ''}</div><div class="t-title" style="font-size:0.8rem;font-weight:700;">${esc(l.t)}</div></div>
-              <button type="button" class="btn primary" style="padding:5px 9px;font-size:0.72rem;" onclick="event.stopPropagation(); window.open('${esc(l.u)}','_blank','noopener')">↗</button>
-            </div>`;
-          }).join('')}
-        </div>
-
-        <div class="card">
-          <div class="sec-head"><span class="sec-title">📋 Порядок сдачи и важные нюансы</span></div>
-          <div style="font-size:0.77rem;line-height:1.5;display:flex;flex-direction:column;gap:5px;">
-            <div><b>1. Проверка техники:</b> камера, микрофон, демонстрация экрана; без людей, шума и лишних предметов.</div>
-            <div><b>2. Идентификация:</b> оригинал удостоверения личности или паспорта в веб-камеру.</div>
-            <div><b>3. Запуск теста:</b> таймер на каждый модуль прямо в окне браузера.</div>
-            <div><b>4. Прокторинг:</b> контроль взгляда, звука и ПК (нельзя сворачивать окно, открывать вкладки, телефон и наушники).</div>
-            <div><b>5. Проверка + 10 мин:</b> отправка работы на проверку, затем 10 минут на просмотр ответов.</div>
-            <div style="margin-top:4px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);font-size:0.74rem;">
-              ⚠️ <b>2 попытки × 3 000 ₸</b> (при провале обеих поступить в AITU в этот набор нельзя).<br>
-              💻 Сдавать можно <b>только с ПК или ноутбука</b> с камерой и стабильным интернетом.
-            </div>
-          </div>
-        </div>
-      `;
-    }
-    const REMOTE_ROW_ID = 'daniyal_mylife_remote_v1';
-    let lastPcClipText = '';
-
-    async function readRemoteRelay() {
-      const resp = await fetch(`${SB_URL}?id=eq.${REMOTE_ROW_ID}&select=payload,updated_at`, {
-        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
-      });
-      if (!resp.ok) return {};
-      const rows = await resp.json();
-      return (rows && rows[0] && rows[0].payload) ? rows[0].payload : {};
-    }
-
-    async function writeRemoteRelay(patch) {
-      const cur = await readRemoteRelay().catch(() => ({}));
-      const next = Object.assign({}, cur, patch, { updatedAt: Date.now() });
-      const resp = await fetch(SB_URL, {
-        method: 'POST',
-        headers: {
-          apikey: SB_KEY,
-          Authorization: 'Bearer ' + SB_KEY,
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates,return=minimal'
-        },
-        body: JSON.stringify({ id: REMOTE_ROW_ID, payload: next, updated_at: new Date().toISOString() })
-      });
-      return resp.ok;
-    }
-
-    function setRemoteStatus(txt) {
-      const el = document.getElementById('pcRemoteStatusLbl');
-      if (el) el.textContent = txt;
-    }
     function renderInfologia() {
       const el = document.getElementById('p_infologia');
       if (!el) return;
@@ -1419,145 +1616,178 @@
               <button type="button" class="btn" style="padding:6px 10px;" onclick="App.go('home')">← Назад</button>
               <span style="font-size:0.8rem;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎓 app.infologia.kz</span>
               <div style="display:flex;gap:5px;">
-                <button type="button" class="btn" style="padding:6px 9px;" onclick="App.reloadInfologia()" title="Обновить">↻</button>
+                <button type="button" class="btn" style="padding:6px 9px;" onclick="App.reloadInfologia()">↻</button>
                 <button type="button" class="btn primary" style="padding:6px 10px;" onclick="App.openInfologiaExternal()">↗</button>
               </div>
             </div>
-            <div style="width:100%;height:calc(100vh - 210px);min-height:460px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#fff;">
+            <div style="width:100%;height:calc(100vh - 210px);min-height:440px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#fff;">
               <iframe id="infologiaMobileFrame" src="${INFOLOGIA_PORTAL_URL}" title="Портал InfoLoiga" style="width:100%;height:100%;border:0;background:#fff;" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
-            </div>
-            <div style="font-size:0.7rem;color:var(--muted);text-align:center;font-weight:600;">
-              Если вход в аккаунт не сохраняется внутри окна, нажми <b>↗</b> справа сверху, чтобы открыть в браузере телефона.
             </div>
           </div>
         `;
       }
     }
 
-    /* ---------------- 📱 Раздел «Приложения» (Ярлыки приложений) ---------------- */
     const LS_SHORTCUTS = 'mylife_app_shortcuts_v1';
     function getShortcuts() { try { const a = JSON.parse(localStorage.getItem(LS_SHORTCUTS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
     function saveShortcuts(a) { try { localStorage.setItem(LS_SHORTCUTS, JSON.stringify(a)); } catch (e) {} }
-
     function renderApps() {
       const el = document.getElementById('p_apps');
       if (!el) return;
       const scs = getShortcuts();
-
       el.innerHTML = `
         <div class="card">
-          <div class="sec-head">
-            <span class="sec-title">🔗 Ярлыки приложений</span>
-            <button type="button" class="btn primary" onclick="App.addShortcutPrompt()">＋ Добавить</button>
-          </div>
-          ${scs.length
-            ? `<div class="apps-sc-grid">
-                 ${scs.map((s) => `
-                   <div class="apps-sc-card" onclick="App.openShortcut('${esc(s.id)}')">
-                     <span style="font-size:1.25rem;">${esc(s.icon || '🔗')}</span>
-                     <div style="flex:1;min-width:0;">
-                       <div style="font-size:0.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</div>
-                     </div>
-                     <button type="button" class="btn" style="padding:4px 8px;" onclick="event.stopPropagation(); App.delShortcut('${esc(s.id)}')">✕</button>
-                   </div>
-                 `).join('')}
-               </div>`
-            : `<p style="margin:6px 0 0;font-size:0.78rem;color:var(--muted);">Ярлыков пока нет. Нажмите «＋ Добавить», чтобы добавить нужное приложение или сайт.</p>`
-          }
+          ${backHeader('🔗 Приложения', `<button type="button" class="btn primary" style="padding:5px 10px;" onclick="App.addShortcutPrompt()">＋</button>`)}
+          ${scs.length ? `<div class="apps-sc-grid">${scs.map((s) => `
+            <div class="apps-sc-card" onclick="App.openShortcut('${esc(s.id)}')">
+              <span style="font-size:1.25rem;">${esc(s.icon || '🔗')}</span>
+              <div style="flex:1;min-width:0;"><div style="font-size:0.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</div></div>
+              <button type="button" class="btn" style="padding:4px 8px;" onclick="event.stopPropagation(); App.delShortcut('${esc(s.id)}')">✕</button>
+            </div>`).join('')}</div>`
+            : `<p style="margin:12px 0 0;font-size:0.8rem;color:var(--muted);">Нажми «＋», чтобы добавить нужное приложение или сайт.</p>`}
         </div>
       `;
     }
 
+    function renderAll() {
+      applyVisualPrefs();
+      document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+      const cur = document.getElementById('p_' + tab);
+      if (cur) cur.classList.add('active');
+      const dockKey = ['home', 'myday', 'focus', 'music'].includes(tab) ? tab : 'more';
+      document.querySelectorAll('.dtab').forEach((b) => b.classList.toggle('active', b.dataset.t === dockKey));
+      if (tab === 'home') renderHome();
+      if (tab === 'myday') renderMyDay();
+      if (tab === 'music') renderMusic();
+      if (tab === 'ai') renderAi();
+      if (tab === 'focus') renderFocus();
+      if (tab === 'infologia') renderInfologia();
+      if (tab === 'aet') renderAet();
+      if (tab === 'apps') renderApps();
+      if (tab === 'math') renderMathPage();
+      if (tab === 'remote') renderRemotePage();
+      if (tab === 'errors') renderErrorsPage();
+      if (tab === 'goal') renderGoalPage();
+      if (tab === 'calendar') renderCalendarPage();
+      if (tab === 'notes') renderNotesPage();
+      if (tab === 'settings') renderSettingsPage();
+      if (tab === 'more') renderMore();
+      updateMiniMusic();
+    }
+
+    const REMOTE_ROW_ID = 'daniyal_mylife_remote_v1';
+    let lastPcClipText = '';
+    async function readRemoteRelay() {
+      const resp = await fetch(`${SB_URL}?id=eq.${REMOTE_ROW_ID}&select=payload,updated_at`, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+      if (!resp.ok) return {};
+      const rows = await resp.json();
+      return (rows && rows[0] && rows[0].payload) ? rows[0].payload : {};
+    }
+    async function writeRemoteRelay(patch) {
+      const cur = await readRemoteRelay().catch(() => ({}));
+      const next = Object.assign({}, cur, patch, { updatedAt: Date.now() });
+      const resp = await fetch(SB_URL, {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ id: REMOTE_ROW_ID, payload: next, updated_at: new Date().toISOString() })
+      });
+      return resp.ok;
+    }
+    function setRemoteStatus(txt) { const el = document.getElementById('pcRemoteStatusLbl'); if (el) el.textContent = txt; }
     function updateLockMusicUi() {
       const lbl = document.getElementById('lockMusicLbl'), ico = document.getElementById('lockMusicIco');
       const on = FocusAudio.isPlaying();
-      if (lbl) lbl.textContent = on ? 'GTA 6 Overmono: ВКЛ' : 'Музыка: ПАУЗА';
+      if (lbl) lbl.textContent = on ? 'Музыка: ВКЛ' : 'Музыка: ПАУЗА';
       if (ico) ico.textContent = on ? '🎵' : '🔇';
     }
-
     async function requestWake() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
     function releaseWake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
 
+    function parseTimedTask(raw) {
+      const m = String(raw || '').trim().match(/^(\d{1,2}:\d{2})(?:\s*[-–]\s*(\d{1,2}:\d{2}))?\s+(.+)$/);
+      if (m) return { startTime: m[1].padStart(5, '0'), endTime: m[2] ? m[2].padStart(5, '0') : '', title: m[3].trim() };
+      return { startTime: '', endTime: '', title: String(raw || '').trim() };
+    }
+
     window.App = {
-      addShortcutPrompt: () => {
-        const name = (prompt('Название приложения или сервиса:') || '').trim();
-        if (!name) return;
-        const appUrl = (prompt('Ссылка (https://...) или схема приложения (например tg://):', 'https://') || '').trim();
-        if (!appUrl) return;
-        const webUrl = /^https?:\/\//i.test(appUrl) ? appUrl : ((prompt('Официальный сайт (если приложение не установлено):', 'https://') || '').trim());
-        const icon = (prompt('Иконка (1 эмодзи):', '🔗') || '🔗').trim();
-        const list = getShortcuts();
-        list.push({ id: 'sc_' + Date.now(), name, icon, appUrl, webUrl });
-        saveShortcuts(list);
-        renderApps();
+      openQuickAdd: (type) => {
+        qaType = type || 'task';
+        document.getElementById('quickAddSheet')?.classList.add('open');
+        renderQuickAddSheet();
       },
-      openShortcut: (id) => {
-        const s = getShortcuts().find((x) => x.id === id);
-        if (!s) return;
-        if (s.appUrl && !/^https?:\/\//i.test(s.appUrl)) {
-          const t0 = Date.now();
-          window.location.href = s.appUrl;
-          if (s.webUrl) setTimeout(() => { if (Date.now() - t0 < 1800 && !document.hidden) window.open(s.webUrl, '_blank', 'noopener,noreferrer'); }, 900);
-        } else {
-          window.open(s.appUrl || s.webUrl, '_blank', 'noopener,noreferrer');
+      setQuickAddType: (t) => { qaType = t; renderQuickAddSheet(); },
+      closeQuickAdd: () => { document.getElementById('quickAddSheet')?.classList.remove('open'); },
+      submitQuickAdd: () => {
+        const val = (document.getElementById('qaMainInp')?.value || '').trim();
+        if (!val) return;
+        haptic(14);
+        if (qaType === 'task') {
+          const parsed = parseTimedTask(val);
+          data.tasks.push({ id: 't_' + Date.now(), startTime: parsed.startTime, endTime: parsed.endTime, title: parsed.title, icon: '⚡' });
+          showToast('✅ Задача добавлена');
+        } else if (qaType === 'event') {
+          const dt = document.getElementById('qaDateInp')?.value || todayIso();
+          data.events.unshift({ id: 'e_' + Date.now(), title: val, date: dt, startDate: dt });
+          showToast('📅 Событие добавлено');
+        } else if (qaType === 'err') {
+          const sol = (document.getElementById('qaSolInp')?.value || '').trim();
+          data.errors.unshift({ id: 'er_' + Date.now(), text: val, sol, mastered: false });
+          showToast('📕 Сохранено в Банк ошибок');
+        } else if (qaType === 'note') {
+          data.notes.unshift({ id: 'n_' + Date.now(), text: val });
+          showToast('📝 Заметка сохранена');
         }
-      },
-      delShortcut: (id) => {
-        saveShortcuts(getShortcuts().filter((x) => x.id !== id));
-        renderApps();
-      },
-      go: (t) => {
-        tab = t;
-        if (t === 'ai' && !aiVoiceDone) { aiVoiceDone = true; playVoice('detrayer_ready'); }
+        save(true);
+        App.closeQuickAdd();
         renderAll();
       },
-      openInfologia: () => {
-        tab = 'infologia';
-        renderAll();
+      addShortcutPrompt: () => {
+        const name = (prompt('Название приложения или сайта:') || '').trim(); if (!name) return;
+        const appUrl = (prompt('Ссылка (https://...):', 'https://') || '').trim(); if (!appUrl) return;
+        const icon = (prompt('Иконка (1 эмодзи):', '🔗') || '🔗').trim();
+        const list = getShortcuts(); list.push({ id: 'sc_' + Date.now(), name, icon, appUrl, webUrl: appUrl });
+        saveShortcuts(list); renderApps();
       },
-      reloadInfologia: () => {
-        const f = document.getElementById('infologiaMobileFrame');
-        if (f) f.src = INFOLOGIA_PORTAL_URL;
-      },
-      openInfologiaExternal: () => {
-        window.open(INFOLOGIA_PORTAL_URL, '_blank', 'noopener,noreferrer');
-      },
+      openShortcut: (id) => { const s = getShortcuts().find((x) => x.id === id); if (s) window.open(s.appUrl || s.webUrl, '_blank', 'noopener,noreferrer'); },
+      delShortcut: (id) => { saveShortcuts(getShortcuts().filter((x) => x.id !== id)); renderApps(); },
+      go: (t) => { tab = t; if (t === 'ai' && !aiVoiceDone) { aiVoiceDone = true; playVoice('detrayer_ready'); } renderAll(); },
+      openInfologia: () => { tab = 'infologia'; renderAll(); },
+      reloadInfologia: () => { const f = document.getElementById('infologiaMobileFrame'); if (f) f.src = INFOLOGIA_PORTAL_URL; },
+      openInfologiaExternal: () => { window.open(INFOLOGIA_PORTAL_URL, '_blank', 'noopener,noreferrer'); },
       toggleAetDone: (k) => toggleAetDone(k),
+      setAetTab: (t) => { aetSubTab = t; renderAet(); },
+      setAetCalc: (k, v) => { data.aetCalc[k] = v; save(false); renderAet(); },
       sendPcCmd: async (cmd, arg) => {
         if (!navigator.onLine) { setRemoteStatus('Нет сети'); return; }
         const id = 'cmd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-        setRemoteStatus('Отправка...');
+        setRemoteStatus('Отправка...'); haptic(12);
         try {
           const ok = await writeRemoteRelay({ pendingCmd: { id, cmd, arg: arg == null ? '' : arg, at: Date.now() } });
-          setRemoteStatus(ok ? 'Отправлено ✓' : 'Ошибка');
+          setRemoteStatus(ok ? 'Готово ✓' : 'Ошибка');
           if (cmd === 'peek_screen' && ok) {
             setRemoteStatus('Жду снимок...');
             setTimeout(async () => {
               try {
                 const r = await readRemoteRelay();
                 if (r && r.screenPeek && r.screenPeek.id === id && r.screenPeek.dataUrl) {
-                  const wrap = document.getElementById('pcPeekWrap');
-                  const img = document.getElementById('pcPeekImg');
+                  const wrap = document.getElementById('pcPeekWrap'), img = document.getElementById('pcPeekImg');
                   if (img) img.src = r.screenPeek.dataUrl;
                   if (wrap) wrap.style.display = 'block';
-                  setRemoteStatus('Экран обновлён ✓');
-                } else {
-                  setRemoteStatus('ПК не ответил (проверь, что MyLife открыт)');
-                }
+                  setRemoteStatus('Снимок ✓');
+                } else setRemoteStatus('ПК не ответил');
               } catch (e) {}
             }, 6000);
           }
         } catch (e) { setRemoteStatus('Ошибка сети'); }
       },
       openUrlOnPc: () => {
-        const inp = document.getElementById('pcOpenUrlInp');
-        const u = (inp ? inp.value : '').trim();
-        if (!/^https?:\/\//i.test(u)) { setRemoteStatus('Нужна ссылка https://...'); return; }
+        const inp = document.getElementById('pcOpenUrlInp'), u = (inp ? inp.value : '').trim();
+        if (!/^https?:\/\//i.test(u)) { showToast('Нужна ссылка https://...'); return; }
         if (inp) inp.value = '';
         App.sendPcCmd('open_url', u);
       },
       pcShutdownPrompt: () => {
-        const raw = prompt('Через сколько минут выключить ПК? (введите 0 чтобы отменить таймер)', '30');
+        const raw = prompt('Через сколько минут выключить ПК? (0 — отмена)', '30');
         if (raw === null) return;
         const mins = parseInt(raw, 10);
         if (mins === 0) App.sendPcCmd('shutdown_cancel');
@@ -1565,56 +1795,41 @@
       },
       refreshPcClipboard: async () => {
         if (!navigator.onLine) { setRemoteStatus('Нет сети'); return; }
-        setRemoteStatus('Читаю буфер...');
+        setRemoteStatus('Читаю...');
         try {
           const r = await readRemoteRelay();
           const txt = (r && r.clipboardPc && r.clipboardPc.text) ? String(r.clipboardPc.text) : '';
           lastPcClipText = txt;
           const box = document.getElementById('pcClipPreview');
-          if (box) box.textContent = txt ? txt.slice(0, 400) : 'Буфер ПК пока пуст (скопируйте текст на ПК)';
-          setRemoteStatus(txt ? 'Буфер обновлён ✓' : 'Пусто');
+          if (box) box.textContent = txt ? txt.slice(0, 400) : 'Буфер ПК пуст';
+          setRemoteStatus(txt ? 'Обновлено ✓' : 'Пусто');
         } catch (e) { setRemoteStatus('Ошибка'); }
       },
-      copyPcClipboard: () => {
-        if (!lastPcClipText) return;
-        navigator.clipboard?.writeText(lastPcClipText).then(() => setRemoteStatus('Скопировано ✓')).catch(() => {});
-      },
+      copyPcClipboard: () => { if (lastPcClipText) navigator.clipboard?.writeText(lastPcClipText).then(() => showToast('📋 Скопировано')).catch(() => {}); },
       sendClipboardToPc: async () => {
-        const inp = document.getElementById('phoneToPcClipInp');
-        const txt = (inp ? inp.value : '').trim();
+        const inp = document.getElementById('phoneToPcClipInp'), txt = (inp ? inp.value : '').trim();
         if (!txt) return;
-        const id = 'clip_' + Date.now();
-        setRemoteStatus('Отправка на ПК...');
-        const ok = await writeRemoteRelay({ clipboardPhone: { id, text: txt, at: Date.now() } });
+        const ok = await writeRemoteRelay({ clipboardPhone: { id: 'clip_' + Date.now(), text: txt, at: Date.now() } });
         if (ok && inp) inp.value = '';
-        setRemoteStatus(ok ? 'В буфере ПК (Ctrl+V) ✓' : 'Ошибка');
+        showToast(ok ? '📋 В буфере ПК (Ctrl+V) ✓' : '⚠️ Ошибка');
       },
-      toggleVoice: () => { data.voiceOn = data.voiceOn === false; save(false); if (data.voiceOn) playVoice('welcome'); renderMore(); },
+      toggleVoice: () => { data.voiceOn = data.voiceOn === false; save(false); if (data.voiceOn) playVoice('welcome'); renderSettingsPage(); },
       toggleTheme: () => { data.theme = data.theme === 'light' ? 'dark' : 'light'; save(false); renderAll(); },
       togglePure: () => { document.body.classList.toggle('pure-mode'); updateClocks(); },
-      toggleVideo: () => { data.videoOn = !data.videoOn; save(false); applyVisualPrefs(); if (tab === 'more') renderMore(); },
+      toggleVideo: () => { data.videoOn = !data.videoOn; save(false); applyVisualPrefs(); if (tab === 'settings') renderSettingsPage(); },
       setOpacity: (v) => { data.opacity = Number(v) || 54; save(false); applyVisualPrefs(); const l = document.getElementById('opLbl'); if (l) l.textContent = data.opacity + '%'; },
       dismissInstall: () => { data.installDismissed = true; save(false); renderInstallBanner(); },
       triggerInstall: async () => { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); deferredInstallPrompt = null; renderInstallBanner(); },
-      syncCloud: async (manual) => { await pullCloud(manual); await pushCloud(); },
+      syncCloud: async (manual) => { await pullCloud(manual); await pushCloud(); if (manual) showToast('☁️ Синхронизировано'); },
       exportMobileBackup: () => {
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'mylife-phone-backup-' + todayIso() + '.json';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mylife-phone-' + todayIso() + '.json'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000); showToast('📥 Бэкап скачан');
       },
       forceAppUpdate: async () => {
         try {
-          if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            for (const r of regs) await r.update();
-          }
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map((k) => caches.delete(k)));
-          }
+          if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); for (const r of regs) await r.update(); }
+          if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); }
         } catch (e) {}
         location.reload();
       },
@@ -1622,30 +1837,17 @@
         if (!file) return;
         const isImg = file.type && file.type.startsWith('image/');
         customBgType = isImg ? 'image' : 'video';
-        await saveMediaBlob('bg_media', file);
-        await saveMediaBlob('bg_type', customBgType);
+        await saveMediaBlob('bg_media', file); await saveMediaBlob('bg_type', customBgType);
         const url = URL.createObjectURL(file);
-        if (isImg) {
-          const img = document.getElementById('bgPhoto');
-          if (img) img.src = url;
-        } else {
-          const vid = document.getElementById('bgVideo');
-          if (vid) { vid.src = url; vid.play().catch(() => {}); }
-        }
-        data.videoOn = true; save(false); applyVisualPrefs();
-        alert('✅ Ваш фон сохранён в памяти телефона! Он будет включаться автоматически даже после блокировки экрана.');
+        if (isImg) { const img = document.getElementById('bgPhoto'); if (img) img.src = url; }
+        else { const vid = document.getElementById('bgVideo'); if (vid) { vid.src = url; vid.play().catch(() => {}); } }
+        data.videoOn = true; save(false); applyVisualPrefs(); showToast('✅ Фон сохранён');
       },
       onMusicInput: (val) => {
         musicState.query = val;
-        const cb = document.getElementById('spClearBtn');
-        if (cb) cb.classList.toggle('show', Boolean(val));
+        const cb = document.getElementById('spClearBtn'); if (cb) cb.classList.toggle('show', Boolean(val));
         clearTimeout(spSearchDebounce);
-        if (!val.trim()) {
-          musicState.results = [];
-          renderMusicList();
-          if (navigator.onLine) App.loadSpotifyFeed();
-          return;
-        }
+        if (!val.trim()) { musicState.results = []; renderMusicList(); if (navigator.onLine) App.loadSpotifyFeed(); return; }
         spSearchDebounce = setTimeout(() => App.searchMusicOnline(), 360);
       },
       loadSpotifyFeed: async () => {
@@ -1655,103 +1857,59 @@
           const j = await resp.json();
           if (!musicState.query) {
             musicState.results = (j.results || []).filter((x) => x.previewUrl).map((x) => ({
-              id: 'it_' + x.trackId,
-              title: x.trackName || '',
-              artist: x.artistName || '',
-              url: x.previewUrl,
-              art: (x.artworkUrl100 || '').replace('100x100', '600x600')
+              id: 'it_' + x.trackId, title: x.trackName || '', artist: x.artistName || '', url: x.previewUrl, art: (x.artworkUrl100 || '').replace('100x100', '600x600')
             }));
             renderMusicList();
           }
         } catch (e) {}
       },
       searchMusicOnline: async () => {
-        const inp = document.getElementById('musicSearchInp');
-        const q = (inp ? inp.value : musicState.query).trim();
-        musicState.query = q;
-        if (!q || !navigator.onLine) return;
+        const inp = document.getElementById('musicSearchInp'), q = (inp ? inp.value : musicState.query).trim();
+        musicState.query = q; if (!q || !navigator.onLine) return;
         musicState.searching = true; renderMusicList();
         let found = [];
         try {
           const resp = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=25&term=' + encodeURIComponent(q));
           const j = await resp.json();
           found = (j.results || []).filter((x) => x.previewUrl).map((x) => ({
-            id: 'it_' + x.trackId,
-            title: x.trackName || '',
-            artist: x.artistName || '',
-            url: x.previewUrl,
-            art: (x.artworkUrl100 || '').replace('100x100', '600x600')
+            id: 'it_' + x.trackId, title: x.trackName || '', artist: x.artistName || '', url: x.previewUrl, art: (x.artworkUrl100 || '').replace('100x100', '600x600')
           }));
         } catch (e) {}
-        if (!found.length) {
-          try {
-            const r2 = await fetch('https://discoveryprovider.audius.co/v1/tracks/search?app_name=mylife&query=' + encodeURIComponent(q));
-            const j2 = await r2.json();
-            found = (j2.data || []).slice(0, 20).map((x) => ({
-              id: 'au_' + x.id,
-              title: x.title || '',
-              artist: (x.user && x.user.name) || '',
-              url: 'https://discoveryprovider.audius.co/v1/tracks/' + encodeURIComponent(x.id) + '/stream?app_name=mylife',
-              art: (x.artwork && (x.artwork['480x480'] || x.artwork['150x150'])) || ''
-            }));
-          } catch (e) {}
-        }
-        musicState.results = found;
-        musicState.searching = false;
-        renderMusicList();
+        musicState.results = found; musicState.searching = false; renderMusicList();
       },
       clearMusicSearch: () => {
-        musicState.query = '';
-        musicState.results = [];
+        musicState.query = ''; musicState.results = [];
         const inp = document.getElementById('musicSearchInp'); if (inp) { inp.value = ''; inp.focus(); }
         const cb = document.getElementById('spClearBtn'); if (cb) cb.classList.remove('show');
-        renderMusicList();
-        if (navigator.onLine) App.loadSpotifyFeed();
+        renderMusicList(); if (navigator.onLine) App.loadSpotifyFeed();
       },
       toggleLikeTrack: (idx) => {
         const list = musicState.query ? musicState.results : (musicState.results.length ? musicState.results : musicState.liked);
-        const tr = list[idx];
-        if (!tr) return;
-        if (isLiked(tr.id)) musicState.liked = musicState.liked.filter((x) => x.id !== tr.id);
-        else musicState.liked.unshift(tr);
+        const tr = list[idx]; if (!tr) return;
+        if (isLiked(tr.id)) musicState.liked = musicState.liked.filter((x) => x.id !== tr.id); else musicState.liked.unshift(tr);
         try { localStorage.setItem('mylife_sp_liked_v1', JSON.stringify(musicState.liked.slice(0, 100))); } catch (e) {}
         renderMusicNow(); renderMusicList();
       },
       toggleLikeCurrent: () => {
-        const cur = musicState.current;
-        if (!cur) return;
-        if (isLiked(cur.id)) musicState.liked = musicState.liked.filter((x) => x.id !== cur.id);
-        else musicState.liked.unshift(cur);
+        const cur = musicState.current; if (!cur) return;
+        if (isLiked(cur.id)) musicState.liked = musicState.liked.filter((x) => x.id !== cur.id); else musicState.liked.unshift(cur);
         try { localStorage.setItem('mylife_sp_liked_v1', JSON.stringify(musicState.liked.slice(0, 100))); } catch (e) {}
         renderMusicNow(); renderMusicList();
       },
       toggleShuffle: () => { musicState.shuffle = !musicState.shuffle; renderMusicNow(); },
       toggleRepeat: () => { musicState.repeat = !musicState.repeat; renderMusicNow(); },
-      musicSeek: (val) => {
-        const audio = document.getElementById('musicPlayerAudio');
-        if (audio) { audio.currentTime = Number(val) || 0; tickMusicProgress(); }
-      },
+      musicSeek: (val) => { const audio = document.getElementById('musicPlayerAudio'); if (audio) { audio.currentTime = Number(val) || 0; tickMusicProgress(); } },
       playTrackFromList: (idx) => {
         const list = musicState.query ? musicState.results : (musicState.results.length ? musicState.results : musicState.liked);
-        const tr = list[idx];
-        if (!tr) return;
+        const tr = list[idx]; if (!tr) return;
         musicState.queue = list.slice();
-        const audio = document.getElementById('musicPlayerAudio');
-        if (!audio) return;
-        if (musicState.current && musicState.current.id === tr.id) {
-          App.musicToggle();
-          return;
-        }
-        musicState.current = tr;
-        audio.src = tr.url;
+        const audio = document.getElementById('musicPlayerAudio'); if (!audio) return;
+        if (musicState.current && musicState.current.id === tr.id) { App.musicToggle(); return; }
+        musicState.current = tr; audio.src = tr.url;
         audio.play().then(() => {
           musicState.playing = true;
           if ('mediaSession' in navigator) {
-            navigator.mediaSession.metadata = new MediaMetadata({
-              title: tr.title,
-              artist: tr.artist,
-              artwork: [{ src: tr.art || './apple-touch-icon.png', sizes: '600x600', type: 'image/jpeg' }]
-            });
+            navigator.mediaSession.metadata = new MediaMetadata({ title: tr.title, artist: tr.artist, artwork: [{ src: tr.art || './apple-touch-icon.png', sizes: '600x600', type: 'image/jpeg' }] });
             navigator.mediaSession.setActionHandler('play', () => App.musicToggle());
             navigator.mediaSession.setActionHandler('pause', () => App.musicToggle());
             navigator.mediaSession.setActionHandler('nexttrack', () => App.musicNext());
@@ -1761,26 +1919,19 @@
         }).catch(() => {});
       },
       musicToggle: () => {
-        const audio = document.getElementById('musicPlayerAudio');
-        if (!audio) return;
+        const audio = document.getElementById('musicPlayerAudio'); if (!audio) return;
         if (!musicState.current) { App.playTrackFromList(0); return; }
-        if (audio.paused) { audio.play().catch(() => {}); musicState.playing = true; }
-        else { audio.pause(); musicState.playing = false; }
+        if (audio.paused) { audio.play().catch(() => {}); musicState.playing = true; } else { audio.pause(); musicState.playing = false; }
         renderMusicNow(); renderMusicList(); updateMiniMusic();
       },
       musicNext: () => {
         const q = musicState.queue.length ? musicState.queue : (musicState.results.length ? musicState.results : musicState.liked);
         if (!q.length) return;
-        if (musicState.repeat && musicState.current) {
-          const audio = document.getElementById('musicPlayerAudio');
-          if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
-        }
+        if (musicState.repeat && musicState.current) { const a = document.getElementById('musicPlayerAudio'); if (a) { a.currentTime = 0; a.play().catch(() => {}); return; } }
         const curIdx = q.findIndex((x) => musicState.current && x.id === musicState.current.id);
-        const nextIdx = musicState.shuffle && q.length > 1 ? Math.floor(Math.random() * q.length) : (curIdx + 1) % q.length;
-        const tr = q[nextIdx];
+        const tr = q[musicState.shuffle && q.length > 1 ? Math.floor(Math.random() * q.length) : (curIdx + 1) % q.length];
         if (!tr) return;
-        const audio = document.getElementById('musicPlayerAudio');
-        if (!audio) return;
+        const audio = document.getElementById('musicPlayerAudio'); if (!audio) return;
         musicState.current = tr; audio.src = tr.url;
         audio.play().then(() => { musicState.playing = true; renderMusicNow(); renderMusicList(); updateMiniMusic(); }).catch(() => {});
       },
@@ -1788,184 +1939,154 @@
         const q = musicState.queue.length ? musicState.queue : (musicState.results.length ? musicState.results : musicState.liked);
         if (!q.length) return;
         const curIdx = q.findIndex((x) => musicState.current && x.id === musicState.current.id);
-        const prevIdx = (curIdx - 1 + q.length) % q.length;
-        const tr = q[prevIdx];
+        const tr = q[(curIdx - 1 + q.length) % q.length];
         if (!tr) return;
-        const audio = document.getElementById('musicPlayerAudio');
-        if (!audio) return;
+        const audio = document.getElementById('musicPlayerAudio'); if (!audio) return;
         musicState.current = tr; audio.src = tr.url;
         audio.play().then(() => { musicState.playing = true; renderMusicNow(); renderMusicList(); updateMiniMusic(); }).catch(() => {});
       },
-      loadCustomAudio: async (file) => {
-        if (!file) return;
-        await saveMediaBlob('focus_audio', file);
-        customAudioUrl = URL.createObjectURL(file);
-        alert('✅ Трек сохранён!');
-      },
+      loadCustomAudio: async (file) => { if (!file) return; await saveMediaBlob('focus_audio', file); customAudioUrl = URL.createObjectURL(file); showToast('✅ Трек сохранён'); },
       toggleTask: (id) => {
         const k = todayIso(), s = new Set(data.doneByDate[k] || []);
         const wasDone = s.has(id);
         if (wasDone) s.delete(id); else s.add(id);
-        data.doneByDate[k] = Array.from(s);
-        if (!wasDone) {
-          if (data.tasks.length > 0 && s.size >= data.tasks.length) playVoice('all_done');
-          else playVoice('task_done');
-        }
+        data.doneByDate[k] = Array.from(s); haptic(10);
+        if (!wasDone) { if (data.tasks.length > 0 && s.size >= data.tasks.length) playVoice('all_done'); else playVoice('task_done'); }
         save(true); renderAll();
       },
+      resetDoneToday: () => { data.doneByDate[todayIso()] = []; save(true); renderAll(); showToast('↺ Галочки сброшены'); },
       addTask: () => {
-        const inp = document.getElementById('newTaskInp'), v = inp ? inp.value.trim() : '';
-        if (!v) return;
-        data.tasks.push({ id: 't_' + Date.now(), startTime: '', endTime: '', title: v, icon: '⚡' });
-        save(true); renderMyDay();
+        const inp = document.getElementById('newTaskInp'), v = inp ? inp.value.trim() : ''; if (!v) return;
+        const parsed = parseTimedTask(v);
+        data.tasks.push({ id: 't_' + Date.now(), startTime: parsed.startTime, endTime: parsed.endTime, title: parsed.title, icon: '⚡' });
+        haptic(12); save(true); renderMyDay();
       },
       delTask: (id) => { data.tasks = data.tasks.filter((t) => t.id !== id); save(true); renderMyDay(); },
       addMath: (n) => {
         const inc = Math.max(1, Number(n) || 1);
         data.mathDone = Math.min(data.mathTotal, (data.mathDone || 0) + inc);
         data.mathByDate = (data.mathByDate && typeof data.mathByDate === 'object') ? data.mathByDate : {};
-        const iso = todayIso();
-        data.mathByDate[iso] = (Number(data.mathByDate[iso]) || 0) + inc;
-        playVoice('goal_up');
-        save(true);
-        if (tab === 'home') renderHome();
-        else renderMore();
+        data.mathByDate[todayIso()] = (Number(data.mathByDate[todayIso()]) || 0) + inc;
+        haptic(12); playVoice('goal_up'); save(true);
+        if (tab === 'home') renderHome(); else if (tab === 'math') renderMathPage(); else renderAll();
+        showToast(`📘 +${inc} есеп • Сегодня: ${getTodayMathDone()}/${MATH_DAILY_GOAL}`);
       },
+      setErrFilter: (f) => { errFilter = f; renderErrorsPage(); },
+      setErrSearch: (v) => { errSearch = v || ''; renderErrorsPage(); },
+      toggleErrHide: () => { errHideSol = !errHideSol; errRevealed = {}; renderErrorsPage(); },
+      revealErr: (id) => { errRevealed[id] = true; renderErrorsPage(); },
+      toggleErrDone: (id) => { const e = (data.errors || []).find((x) => x.id === id); if (e) { e.mastered = !e.mastered; haptic(10); save(true); renderErrorsPage(); } },
       addErr: () => {
-        const inp = document.getElementById('newErrInp'), v = inp ? inp.value.trim() : '';
-        if (!v) return;
-        data.errors.unshift({ id: 'er_' + Date.now(), text: v });
-        save(true); renderMore();
+        const v = (document.getElementById('newErrInp')?.value || '').trim(); if (!v) return;
+        const sol = (document.getElementById('newErrSolInp')?.value || '').trim();
+        data.errors.unshift({ id: 'er_' + Date.now(), text: v, sol, mastered: false });
+        haptic(12); save(true); renderErrorsPage(); showToast('📕 Добавлено');
       },
-      delErr: (id) => { data.errors = data.errors.filter((e) => e.id !== id); save(true); renderMore(); },
+      delErr: (id) => { data.errors = data.errors.filter((e) => e.id !== id); save(true); renderErrorsPage(); },
       addEvent: () => {
-        const inp = document.getElementById('newEvInp'), v = inp ? inp.value.trim() : '';
-        if (!v) return;
-        data.events.unshift({ id: 'e_' + Date.now(), title: v, date: todayIso(), startDate: todayIso() });
-        save(true); renderMore();
+        const v = (document.getElementById('newEvInp')?.value || '').trim(); if (!v) return;
+        const dt = document.getElementById('newEvDateInp')?.value || todayIso();
+        data.events.unshift({ id: 'e_' + Date.now(), title: v, date: dt, startDate: dt });
+        haptic(12); save(true); renderCalendarPage(); showToast('📅 Событие добавлено');
       },
-      delEvent: (id) => { data.events = data.events.filter((e) => e.id !== id); save(true); renderMore(); },
+      delEvent: (id) => { data.events = data.events.filter((e) => e.id !== id); save(true); renderCalendarPage(); },
       enableCalReminders: async () => {
-        if (!('Notification' in window)) { alert('Уведомления поддерживаются после добавления MyLife на экран Домой.'); return; }
+        if (!('Notification' in window)) { showToast('Добавь MyLife на экран Домой'); return; }
         const perm = await Notification.requestPermission();
-        if (perm === 'granted') {
-          playVoice('reminder');
-          new Notification('📅 Напоминания Календаря MyLife включены!', { body: 'События синхронизируются с ПК и будут напоминать вовремя.', icon: './apple-touch-icon.png' });
-        } else {
-          alert('Разрешите уведомления в настройках телефона для MyLife.');
-        }
+        if (perm === 'granted') { playVoice('reminder'); new Notification('📅 Напоминания MyLife включены ✓', { icon: './apple-touch-icon.png' }); showToast('🔔 Напоминания ВКЛ'); }
+        else showToast('Разреши уведомления в настройках');
       },
       addNote: () => {
-        const inp = document.getElementById('newNoteInp'), v = inp ? inp.value.trim() : '';
-        if (!v) return;
-        data.notes.unshift({ id: 'n_' + Date.now(), text: v });
-        save(true); renderMore();
+        const v = (document.getElementById('newNoteInp')?.value || '').trim(); if (!v) return;
+        data.notes.unshift({ id: 'n_' + Date.now(), text: v }); haptic(12); save(true); renderNotesPage();
       },
-      delNote: (id) => { data.notes = data.notes.filter((n) => n.id !== id); save(true); renderMore(); },
-      adjustMoney: (sign) => {
-        const inp = document.getElementById('addMoneyInp'), val = Math.abs(Number(inp ? inp.value : 0));
-        if (!val) return;
-        const delta = sign < 0 ? -val : val;
+      copyNoteText: (id) => { const n = (data.notes || []).find((x) => x.id === id); if (n) navigator.clipboard?.writeText(n.text).then(() => showToast('📋 Скопировано')).catch(() => {}); },
+      sendNoteToPc: async (id) => {
+        const n = (data.notes || []).find((x) => x.id === id); if (!n) return;
+        const ok = await writeRemoteRelay({ clipboardPhone: { id: 'clip_' + Date.now(), text: n.text, at: Date.now() } });
+        showToast(ok ? '💻 Отправлено в буфер ПК ✓' : '⚠️ Ошибка сети');
+      },
+      delNote: (id) => { data.notes = data.notes.filter((n) => n.id !== id); save(true); renderNotesPage(); },
+      editGoalTarget: () => {
+        const t = prompt('Название цели:', data.goal.title || 'Копилка');
+        if (t !== null && t.trim()) data.goal.title = t.trim();
+        const amt = prompt('Целевая сумма (₸):', String(data.goal.target || 150000));
+        if (amt !== null && Number(amt) > 0) data.goal.target = Math.round(Number(amt));
+        save(true); renderGoalPage();
+      },
+      quickMoney: (delta) => {
         data.goal.saved = Math.max(0, (data.goal.saved || 0) + delta);
-        if (delta > 0) playVoice('goal_up');
-        save(true); renderMore();
+        data.goal.txs = data.goal.txs || [];
+        data.goal.txs.unshift({ d: delta, date: todayIso() });
+        data.goal.txs = data.goal.txs.slice(0, 30);
+        haptic(14); if (delta > 0) playVoice('goal_up');
+        save(true); renderGoalPage(); showToast(`${delta > 0 ? '+' : '−'}${Math.abs(delta).toLocaleString('ru-RU')} ₸`);
       },
-      addMoney: () => App.adjustMoney(1),
+      adjustMoney: (sign) => {
+        const val = Math.abs(Number(document.getElementById('addMoneyInp')?.value || 0));
+        if (!val) return;
+        App.quickMoney(sign < 0 ? -val : val);
+      },
       setPomo: (m) => {
         const mins = Math.max(1, Math.min(180, Number(m) || 50));
         clearInterval(pomo.timer);
-        pomo = { mins, secLeft: mins * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null };
-        saveFocusSession();
-        renderFocus();
+        pomo = { mins, secLeft: mins * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null, label: 'Фокус' };
+        saveFocusSession(); renderFocus();
       },
       toggleFocusMusicPref: () => { data.focusMusicOn = !data.focusMusicOn; save(false); renderFocus(); },
       toggleFocusMusic: () => { if (FocusAudio.isPlaying()) FocusAudio.stop(); else FocusAudio.start(); updateLockMusicUi(); },
-      startFocusLock: (minsArg) => {
+      startFocusLock: (minsArg, labelArg) => {
         const mins = Math.max(1, Math.min(180, Number(minsArg) || pomo.mins || 50));
         clearInterval(pomo.timer);
         const now = Date.now();
-        pomo = {
-          mins,
-          secLeft: mins * 60,
-          running: true,
-          paused: false,
-          minimized: false,
-          startedAt: now,
-          endsAt: now + mins * 60 * 1000,
-          timer: null
-        };
+        pomo = { mins, secLeft: mins * 60, running: true, paused: false, minimized: false, startedAt: now, endsAt: now + mins * 60 * 1000, timer: null, label: labelArg || 'Фокус' };
         saveFocusSession();
         document.getElementById('lockOverlay')?.classList.add('open');
         document.getElementById('miniFocusPill')?.classList.remove('show');
-        syncFocusClock();
-        playVoice('focus_start');
+        syncFocusClock(); playVoice('focus_start');
         if (data.focusMusicOn) FocusAudio.start();
-        updateLockMusicUi();
-        requestWake();
+        updateLockMusicUi(); requestWake();
         pomo.timer = setInterval(syncFocusClock, 250);
         if (tab === 'focus') renderFocus();
       },
       toggleFocusPause: () => {
         if (!pomo.running) return;
-        if (pomo.paused) {
-          pomo.paused = false;
-          pomo.endsAt = Date.now() + pomo.secLeft * 1000;
-          if (data.focusMusicOn) FocusAudio.start();
-          requestWake();
-        } else {
-          syncFocusClock();
-          pomo.paused = true;
-          pomo.endsAt = 0;
-          FocusAudio.stop();
-          releaseWake();
-        }
-        saveFocusSession();
-        syncFocusClock();
-        if (tab === 'focus') renderFocus();
+        if (pomo.paused) { pomo.paused = false; pomo.endsAt = Date.now() + pomo.secLeft * 1000; if (data.focusMusicOn) FocusAudio.start(); requestWake(); }
+        else { syncFocusClock(); pomo.paused = true; pomo.endsAt = 0; FocusAudio.stop(); releaseWake(); }
+        saveFocusSession(); syncFocusClock(); if (tab === 'focus') renderFocus();
       },
       addFocusMins: (delta) => {
         if (!pomo.running) return;
         const addSec = (Number(delta) || 5) * 60;
-        pomo.mins += (Number(delta) || 5);
-        pomo.secLeft += addSec;
+        pomo.mins += (Number(delta) || 5); pomo.secLeft += addSec;
         if (!pomo.paused && pomo.endsAt > 0) pomo.endsAt += addSec * 1000;
-        saveFocusSession();
-        syncFocusClock();
+        saveFocusSession(); syncFocusClock();
       },
       minimizeFocus: () => {
         if (!pomo.running) return;
-        pomo.minimized = true;
-        saveFocusSession();
+        pomo.minimized = true; saveFocusSession();
         document.getElementById('lockOverlay')?.classList.remove('open');
         document.getElementById('miniFocusPill')?.classList.add('show');
-        syncFocusClock();
-        if (tab === 'focus') renderFocus();
+        syncFocusClock(); if (tab === 'focus') renderFocus();
       },
       restoreFocus: () => {
         if (!pomo.running) return;
-        pomo.minimized = false;
-        saveFocusSession();
+        pomo.minimized = false; saveFocusSession();
         document.getElementById('miniFocusPill')?.classList.remove('show');
         document.getElementById('lockOverlay')?.classList.add('open');
         syncFocusClock();
       },
-      exitFocusLock: (finishedNaturally) => {
-        if (pomo.running && !pomo.paused && pomo.endsAt > 0) {
-          pomo.secLeft = Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000));
-        }
+      exitFocusLock: () => {
+        if (pomo.running && !pomo.paused && pomo.endsAt > 0) pomo.secLeft = Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000));
         const elapsedMins = Math.floor(((pomo.mins * 60) - pomo.secLeft) / 60);
         if (elapsedMins >= 1) {
-          const iso = todayIso();
-          data.focusMinsByDate = data.focusMinsByDate || {};
-          data.focusMinsByDate[iso] = Number(data.focusMinsByDate[iso] || 0) + elapsedMins;
-          save(true);
+          const iso = todayIso(); data.focusMinsByDate = data.focusMinsByDate || {};
+          data.focusMinsByDate[iso] = Number(data.focusMinsByDate[iso] || 0) + elapsedMins; save(true);
         }
         clearInterval(pomo.timer);
         const savedMins = pomo.mins || 50;
-        pomo = { mins: savedMins, secLeft: savedMins * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null };
-        saveFocusSession();
-        FocusAudio.stop();
-        releaseWake();
+        pomo = { mins: savedMins, secLeft: savedMins * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null, label: 'Фокус' };
+        saveFocusSession(); FocusAudio.stop(); releaseWake();
         document.getElementById('lockOverlay')?.classList.remove('open');
         document.getElementById('miniFocusPill')?.classList.remove('show');
         renderAll();
@@ -1975,33 +2096,22 @@
         holdTimer = setInterval(() => {
           const p = Math.min(100, ((Date.now() - holdStart) / 2000) * 100);
           const f = document.getElementById('holdFill'); if (f) f.style.width = p + '%';
-          if (p >= 100) { clearInterval(holdTimer); if (f) f.style.width = '0%'; App.exitFocusLock(false); }
+          if (p >= 100) { clearInterval(holdTimer); if (f) f.style.width = '0%'; App.exitFocusLock(); }
         }, 40);
       },
       cancelHoldExit: () => { clearInterval(holdTimer); const f = document.getElementById('holdFill'); if (f) f.style.width = '0%'; },
-      quickAskHome: () => {
-        const inp = document.getElementById('homeQuickAiInp');
-        const txt = inp ? inp.value.trim() : '';
-        if (!txt) { App.go('ai'); return; }
-        App.go('ai');
-        setTimeout(() => {
-          const aiInp = document.getElementById('aiInp');
-          if (aiInp) { aiInp.value = txt; App.sendAi(); }
-        }, 80);
-      },
       promptKey: () => {
         const cur = localStorage.getItem(LS_KEY) || '';
-        const k = prompt('Вставьте ключ Google Gemini (AQ.... или AIza...):', cur);
-        if (k !== null) { if (k.trim()) localStorage.setItem(LS_KEY, k.trim()); else localStorage.removeItem(LS_KEY); renderAi(); }
+        const k = prompt('Ключ Google Gemini (AQ... или AIza...):', cur);
+        if (k !== null) { if (k.trim()) localStorage.setItem(LS_KEY, k.trim()); else localStorage.removeItem(LS_KEY); renderAi(); showToast('🔑 Ключ обновлён'); }
       },
       sendAi: async () => {
         const inp = document.getElementById('aiInp'), txt = inp ? inp.value.trim() : '';
         if (!txt || aiBusy) return;
-        if (!navigator.onLine) { data.aiMsgs.push({ r: 'a', t: '⚡ Нет интернета. Остальные разделы и музыка работают оффлайн.' }); renderAi(); return; }
+        if (!navigator.onLine) { data.aiMsgs.push({ r: 'a', t: '⚡ Нет интернета.' }); renderAi(); return; }
         const key = localStorage.getItem(LS_KEY);
         if (!key) { App.promptKey(); return; }
-        data.aiMsgs.push({ r: 'u', t: txt });
-        aiBusy = true; save(false); renderAi();
+        data.aiMsgs.push({ r: 'u', t: txt }); aiBusy = true; save(false); renderAi();
         try {
           const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
             method: 'POST',
@@ -2009,81 +2119,208 @@
             body: JSON.stringify({
               model: 'gemini-3.1-flash-lite',
               messages: [
-                { role: 'system', content: 'Ты — Detrayer, личный ИИ-ассистент Данияла (10 В, Мат-Инф, подготовка к ҰБТ 2028 и InfoLoiga). Отвечай кратко, чётко, без LaTeX ($ и \\).' },
+                { role: 'system', content: 'Ты — Detrayer, личный ИИ-ассистент Данияла (10 В, подготовка к ҰБТ, AET и InfoLoiga). Отвечай кратко и без LaTeX.' },
                 ...data.aiMsgs.slice(-10).map((m) => ({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t }))
               ]
             })
           });
           const j = await resp.json();
           const ans = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-          data.aiMsgs.push({ r: 'a', t: ans || ('Ошибка API: ' + JSON.stringify(j).slice(0, 140)) });
+          data.aiMsgs.push({ r: 'a', t: ans || 'Ошибка API' });
         } catch (e) { data.aiMsgs.push({ r: 'a', t: 'Ошибка сети: ' + e.message }); }
         aiBusy = false; save(false); renderAi();
       }
     };
+
+    /* ==================== 🎄 MOBILE NEW YEAR 2027 LAYER ==================== */
+    (function initMobileNewYear() {
+      const NY_END = new Date('2027-01-02T15:00:00+05:00').getTime();
+      const NY_MID = new Date('2027-01-01T00:00:00+05:00').getTime();
+      if (Date.now() >= NY_END) return;
+
+      let nyOff = false, nyPaused = false, nyRaf = null, nyTick = null, nySantaTm = null;
+      const cvs = document.createElement('canvas'); cvs.id = 'nyMobCanvas'; document.body.appendChild(cvs);
+      const ctx = cvs.getContext('2d');
+      let cw = 0, ch = 0;
+      const flakes = [], sparks = [];
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        cw = window.innerWidth; ch = window.innerHeight;
+        cvs.width = Math.floor(cw * dpr); cvs.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      for (let i = 0; i < 34; i++) {
+        flakes.push({ x: Math.random() * cw, y: Math.random() * ch, r: 1.2 + (i % 3) * 1.0, vy: 0.45 + (i % 3) * 0.4, ph: Math.random() * 6.28, a: 0.35 + (i % 3) * 0.22 });
+      }
+      window.addEventListener('resize', resize);
+
+      // Garland
+      const gWrap = document.createElement('div'); gWrap.id = 'nyMobGarland';
+      const cols = ['#fde047', '#fb7185', '#38bdf8', '#34d399', '#fb923c', '#c084fc'];
+      let dWire = 'M 0 3', bulbs = '';
+      for (let i = 0; i < 14; i++) {
+        const x1 = i * 40, x2 = (i + 1) * 40, xm = x1 + 20;
+        dWire += ` Q ${xm} 14 ${x2} 4`;
+        const col = cols[i % cols.length];
+        bulbs += `<ellipse class="ny-m-bulb" style="--glow:${col};--dur:${(2.5 + (i % 4) * 0.45).toFixed(1)}s;--del:${((i * 0.3) % 2.4).toFixed(1)}s;" cx="${xm}" cy="14" rx="2.8" ry="4.2" fill="${col}"/>`;
+      }
+      gWrap.innerHTML = `<svg viewBox="0 0 560 32" preserveAspectRatio="none"><path d="${dWire}" fill="none" stroke="rgba(148,163,184,0.4)" stroke-width="1.4"/>${bulbs}</svg>`;
+      document.body.appendChild(gWrap);
+
+      // Flying Santa SVG
+      const sEl = document.createElement('div'); sEl.id = 'nyMobSanta';
+      sEl.innerHTML = `<svg viewBox="0 0 270 92" width="190" height="66"><path d="M96 48 Q155 56 238 38" fill="none" stroke="#fde047" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M16 74 L96 74 Q112 74 114 62" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/><path d="M20 50 Q16 65 34 65 L92 65 Q106 65 104 49 Q94 49 88 56 L34 56 Z" fill="#b91c1c" stroke="#fde047" stroke-width="1.8"/><circle cx="72" cy="46" r="10.5" fill="#dc2626"/><circle cx="74" cy="31" r="6.5" fill="#fed7aa"/><path d="M68 33 Q74 43 82 34 Z" fill="#fff"/><path d="M67 27 Q74 14 84 22 Z" fill="#ef4444"/><circle cx="85" cy="22" r="2.7" fill="#fff"/><g transform="translate(136,34)"><ellipse cx="18" cy="18" rx="13" ry="6" fill="#92400e"/><path d="M27 15 L33 6 L39 8 L30 18 Z" fill="#a16207"/></g><g transform="translate(198,25)"><ellipse cx="18" cy="18" rx="13.5" ry="6.2" fill="#b45309"/><path d="M27 15 L33 6 L41 8 L30 18 Z" fill="#c2630c"/><circle cx="42" cy="9" r="3.6" fill="#ff2e4c"/></g></svg>`;
+      document.body.appendChild(sEl);
+
+      let flight = null;
+      function launchSanta() {
+        if (nyOff || nyPaused || flight || document.hidden) return;
+        flight = { start: performance.now(), dur: 9500, baseY: 56 + Math.random() * 55, lastSp: 0 };
+        sEl.style.opacity = '1';
+      }
+      function burstFirework(n) {
+        if (nyOff || nyPaused) return;
+        for (let k = 0; k < (n || 3); k++) {
+          setTimeout(() => {
+            const cx = cw * (0.2 + Math.random() * 0.6), cy = ch * (0.18 + Math.random() * 0.28);
+            const col = cols[Math.floor(Math.random() * cols.length)];
+            for (let i = 0; i < 24; i++) {
+              const a = (Math.PI * 2 * i) / 24, sp = 1.4 + Math.random() * 2.8;
+              sparks.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col: i % 3 ? col : '#fff', life: 44, max: 44 });
+            }
+          }, k * 340);
+        }
+      }
+
+      // Countdown pill ONLY before 00:00 Jan 1 2027 (auto-vanishes at midnight!)
+      const pillHost = document.getElementById('nyMobPillHost');
+      function removePill() { if (pillHost) pillHost.innerHTML = ''; }
+      if (Date.now() < NY_MID && pillHost) {
+        pillHost.innerHTML = `
+          <div id="nyMobPill">
+            <span id="nyMobCdTxt">🎄 До 2027</span>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="ny-m-btn" onclick="window.NyMob && NyMob.santa()">🎅</button>
+              <button type="button" class="ny-m-btn" onclick="window.NyMob && NyMob.fire()">🎆</button>
+              <button type="button" class="ny-m-btn" id="nyMobPBtn" onclick="window.NyMob && NyMob.pause()">❄️</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function frame(now) {
+        if (nyOff) return;
+        nyRaf = requestAnimationFrame(frame);
+        const focusOn = Boolean(document.getElementById('lockOverlay')?.classList.contains('open'));
+        document.body.classList.toggle('ny-mob-hidden', nyPaused || focusOn);
+        if (document.hidden || nyPaused || focusOn) return;
+        ctx.clearRect(0, 0, cw, ch);
+        const light = document.documentElement.getAttribute('data-theme') === 'light';
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.ph += 0.016; f.x += Math.sin(f.ph) * 0.45; f.y += f.vy;
+          if (f.y > ch + 6) { f.y = -6; f.x = Math.random() * cw; }
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(${light ? '148,197,255' : '241,245,249'}, ${f.a})`;
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        }
+        if (flight) {
+          const p = (now - flight.start) / flight.dur;
+          if (p >= 1) { sEl.style.opacity = '0'; flight = null; }
+          else {
+            const x = -200 + (cw + 230) * p, y = flight.baseY + Math.sin(p * Math.PI * 3) * 18;
+            sEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(Math.cos(p * Math.PI * 3) * 4).toFixed(1)}deg)`;
+            if (now - flight.lastSp > 55) {
+              flight.lastSp = now;
+              sparks.push({ x: x + 20, y: y + 48, vx: -0.6, vy: 0.4, col: '#fde047', life: 28, max: 28 });
+            }
+          }
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.04; sp.life--;
+          if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.globalAlpha = sp.life / sp.max; ctx.fillStyle = sp.col;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function teardown() {
+        nyOff = true; clearInterval(nyTick); clearTimeout(nySantaTm); cancelAnimationFrame(nyRaf);
+        removePill();
+        [cvs, gWrap, sEl].forEach((n) => { try { n.remove(); } catch (e) {} });
+        window.removeEventListener('resize', resize);
+      }
+
+      function tickCd() {
+        const now = Date.now();
+        if (now >= NY_END) { teardown(); return; }
+        if (now < NY_MID) {
+          const tot = Math.ceil((NY_MID - now) / 1000);
+          const el = document.getElementById('nyMobCdTxt');
+          if (el) el.textContent = `🎄 До 2027: ${pad2(Math.floor(tot / 3600))}:${pad2(Math.floor((tot % 3600) / 60))}:${pad2(tot % 60)}`;
+        } else {
+          removePill();
+          if (localStorage.getItem('mylife_mob_ny27_fired') !== '1') {
+            try { localStorage.setItem('mylife_mob_ny27_fired', '1'); } catch (e) {}
+            burstFirework(6); launchSanta(); showToast('🎉 С Новым 2027 годом, Даниял!');
+          }
+        }
+      }
+
+      window.NyMob = {
+        santa: () => { if (nyPaused) window.NyMob.pause(); launchSanta(); },
+        fire: () => { if (nyPaused) window.NyMob.pause(); burstFirework(4); },
+        pause: () => { nyPaused = !nyPaused; const b = document.getElementById('nyMobPBtn'); if (b) b.textContent = nyPaused ? '▶️' : '❄️'; }
+      };
+
+      tickCd();
+      nyTick = setInterval(tickCd, 1000);
+      nyRaf = requestAnimationFrame(frame);
+      nySantaTm = setTimeout(function loop() { launchSanta(); nySantaTm = setTimeout(loop, 60000); }, 3200);
+    })();
 
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; renderInstallBanner(); });
     window.addEventListener('online', () => { updateNet(); pullCloud(false); if (tab === 'home') renderHome(); });
     window.addEventListener('offline', () => { updateNet(); if (tab === 'home') renderHome(); });
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').then((reg) => {
-        reg.update().catch(() => {});
-      }).catch(() => {});
-      navigator.serviceWorker.addEventListener('message', (ev) => {
-        if (ev.data && ev.data.type === 'MYLIFE_UPDATED') { location.reload(); }
-      });
+      navigator.serviceWorker.register('./sw.js').then((reg) => reg.update().catch(() => {})).catch(() => {});
+      navigator.serviceWorker.addEventListener('message', (ev) => { if (ev.data && ev.data.type === 'MYLIFE_UPDATED') location.reload(); });
     }
 
-    // Restore saved custom wallpaper (video OR photo) & saved local MP3 tracks from IndexedDB
     (async () => {
       const mType = await loadMediaBlob('bg_type');
       const mBlob = (await loadMediaBlob('bg_media')) || (await loadMediaBlob('bg_video'));
       if (mBlob) {
         const url = URL.createObjectURL(mBlob);
-        if (mType === 'image' || (mBlob.type && mBlob.type.startsWith('image/'))) {
-          customBgType = 'image';
-          const img = document.getElementById('bgPhoto');
-          if (img) img.src = url;
-        } else {
-          customBgType = 'video';
-          const vid = document.getElementById('bgVideo');
-          if (vid) { vid.src = url; vid.play().catch(() => {}); }
-        }
+        if (mType === 'image' || (mBlob.type && mBlob.type.startsWith('image/'))) { customBgType = 'image'; const img = document.getElementById('bgPhoto'); if (img) img.src = url; }
+        else { customBgType = 'video'; const vid = document.getElementById('bgVideo'); if (vid) { vid.src = url; vid.play().catch(() => {}); } }
         applyVisualPrefs();
       }
       const aBlob = await loadMediaBlob('focus_audio');
       if (aBlob) customAudioUrl = URL.createObjectURL(aBlob);
     })();
 
-    // Auto-resume custom video wallpaper AND resync Focus timer accurately on wake!
     function resumeBgOnWake() {
       if (!document.hidden && data.videoOn && customBgType === 'video') {
-        const vid = document.getElementById('bgVideo');
-        if (vid && vid.paused) vid.play().catch(() => {});
+        const vid = document.getElementById('bgVideo'); if (vid && vid.paused) vid.play().catch(() => {});
       }
-      if (pomo.running) {
-        syncFocusClock();
-        if (!pomo.paused) requestWake();
-      }
+      if (pomo.running) { syncFocusClock(); if (!pomo.paused) requestWake(); }
     }
-    // Restore active Focus session if the app reloaded while Focus was running!
     try {
       const savedF = JSON.parse(localStorage.getItem(LS_FOCUS_SESSION) || 'null');
       if (savedF && savedF.running) {
         pomo = Object.assign(pomo, savedF, { timer: null });
-        if (!pomo.paused && pomo.endsAt > 0) {
-          pomo.secLeft = Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000));
-        }
+        if (!pomo.paused && pomo.endsAt > 0) pomo.secLeft = Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000));
         if (pomo.secLeft > 0) {
           pomo.timer = setInterval(syncFocusClock, 250);
           if (pomo.minimized) document.getElementById('miniFocusPill')?.classList.add('show');
           else document.getElementById('lockOverlay')?.classList.add('open');
           syncFocusClock();
-        } else {
-          localStorage.removeItem(LS_FOCUS_SESSION);
-          pomo.running = false;
-        }
+        } else { localStorage.removeItem(LS_FOCUS_SESSION); pomo.running = false; }
       }
     } catch (e) {}
     document.addEventListener('visibilitychange', resumeBgOnWake);
@@ -2096,7 +2333,7 @@
       mpAudio.addEventListener('loadedmetadata', tickMusicProgress);
     }
 
-    setInterval(updateClocks, 1000);
+    setInterval(updateClocks, 10000);
     setInterval(() => pullCloud(false), 15000);
     updateNet();
     renderAll();
