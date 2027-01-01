@@ -308,8 +308,28 @@
     html[data-theme="light"] #nyMobPill { background: rgba(255,255,255,0.9); color: #0f172a; border-color: rgba(217,119,6,0.36); }
     .ny-m-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(148,163,184,0.28); background: rgba(255,255,255,0.1); color: inherit; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; padding: 0; }
     body.ny-mob-hidden #nyMobCanvas, body.ny-mob-hidden #nyMobGarland, body.ny-mob-hidden #nyMobSanta { opacity: 0 !important; visibility: hidden !important; }
+    /* 🇬🇧 Mobile English • ReLiTalk Flashcards, Quiz & Exam Countdowns */
+    .en-m-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .en-m-chips::-webkit-scrollbar { display: none; }
+    .en-m-chip { flex: 0 0 auto; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 0.72rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .en-m-chip.active { background: #e11d48; border-color: #fb7185; color: #fff; }
+    .en-m-flashcard { position: relative; min-height: 210px; border-radius: 20px; padding: 20px 18px; background: linear-gradient(145deg, rgba(225,29,72,0.18), var(--surface-2)); border: 1.5px solid rgba(251,113,133,0.34); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease; }
+    .en-m-flashcard:active { transform: scale(0.985); }
+    .en-m-flashcard.flipped { background: linear-gradient(145deg, rgba(16,185,129,0.18), var(--surface-2)); border-color: rgba(52,211,153,0.42); }
+    .en-m-word { font-size: 1.55rem; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2; }
+    .en-m-ru { font-size: 1.15rem; font-weight: 800; color: #34d399; line-height: 1.3; }
+    html[data-theme="light"] .en-m-ru { color: #059669; }
+    .en-m-ex { font-size: 0.8rem; color: var(--muted); line-height: 1.45; max-width: 340px; }
+    .en-m-opt { width: 100%; text-align: left; padding: 12px 13px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease; }
+    .en-m-opt.ok { background: rgba(16,185,129,0.22); border-color: #10b981; color: #34d399; }
+    .en-m-opt.bad { background: rgba(244,63,94,0.2); border-color: #f43f5e; color: #fb7185; }
+    html[data-theme="light"] .en-m-opt.ok { color: #047857; }
+    html[data-theme="light"] .en-m-opt.bad { color: #be123c; }
+    .en-m-book { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); }
+    .en-m-exam-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 13px; border-radius: 15px; border: 1px solid var(--border); background: var(--surface-2); }
+
     @media (prefers-reduced-motion: reduce) {
-      .page, .ny-m-bulb { animation: none !important; transition: none !important; }
+      .page, .ny-m-bulb, .en-m-flashcard { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -398,6 +418,7 @@
       <section id="p_focus" class="page"></section>
       <section id="p_infologia" class="page"></section>
       <section id="p_aet" class="page"></section>
+      <section id="p_english" class="page"></section>
       <section id="p_apps" class="page"></section>
       <section id="p_math" class="page"></section>
       <section id="p_remote" class="page"></section>
@@ -449,11 +470,12 @@
   <audio id="customFocusAudio" src="./gta6_focus.mp3" loop playsinline preload="auto"></audio>
   <audio id="musicPlayerAudio" playsinline preload="auto"></audio>
 
+  <script src="./english_relitalk_data.js"></script>
   <script>
   (function () {
     'use strict';
-    const APP_VER = 'v27';
-    const CACHE_VER = 'mylife-cloud-v27';
+    const APP_VER = 'v28';
+    const CACHE_VER = 'mylife-cloud-v28';
     const LS = 'mylife_cloud_studio3_v3';
     const LS_KEY = 'mylife_detrayer_mobile_key_v1';
     const IDB_NAME = 'mylife_cloud_media_v1';
@@ -492,6 +514,9 @@
       mathDone: 0, mathTotal: 4203, mathByDate: {}, entBest: 82,
       goal: { title: 'Главная цель Копилки', saved: 25000, target: 150000, txs: [] },
       aetCalc: { m1: 34, m2: 30, ent: 115, prog: 'Cybersecurity', ielts: false, toefl: false, foundEn: false, icode: false, foundCs: false },
+      englishKnown: [],
+      englishLessonsDone: [],
+      upcomingExams: [],
       aiMsgs: [], updatedAt: 0
     };
 
@@ -501,6 +526,9 @@
         data = Object.assign(data, saved);
         data.goal = Object.assign({ title: 'Главная цель Копилки', saved: 0, target: 150000, txs: [] }, saved.goal || {});
         if (!Array.isArray(data.goal.txs)) data.goal.txs = [];
+        if (!Array.isArray(data.englishKnown)) data.englishKnown = [];
+        if (!Array.isArray(data.englishLessonsDone)) data.englishLessonsDone = [];
+        if (!Array.isArray(data.upcomingExams)) data.upcomingExams = [];
         data.aetCalc = Object.assign({ m1: 34, m2: 30, ent: 115, prog: 'Cybersecurity', ielts: false, toefl: false, foundEn: false, icode: false, foundCs: false }, saved.aetCalc || {});
       }
     } catch (e) {}
@@ -508,6 +536,12 @@
     let tab = 'home', aiBusy = false, deferredInstallPrompt = null, cachePct = 0, customAudioUrl = '', wakeLock = null, holdTimer = null, holdStart = 0;
     let qaType = 'task';
     let aetSubTab = 'mods'; // mods | calc | rules
+    let enSubTab = 'cards'; // cards | quiz | books | path
+    let enTopic = 'all';
+    let enCardIdx = 0;
+    let enCardFlipped = false;
+    let enBookLvl = 'all';
+    let enQuiz = { items: [], idx: 0, score: 0, picked: null, done: false };
     let errFilter = 'all', errSearch = '', errHideSol = false, errRevealed = {};
 
     let pomo = { mins: 50, secLeft: 50 * 60, running: false, paused: false, minimized: false, endsAt: 0, startedAt: 0, timer: null, label: 'Фокус' };
@@ -625,6 +659,7 @@
               goal: data.goal,
               mathDone: data.mathDone,
               mathTotal: data.mathTotal,
+              englishKnown: Array.isArray(data.englishKnown) ? data.englishKnown : [],
               updatedAt: data.updatedAt
             },
             updated_at: new Date().toISOString()
@@ -666,6 +701,15 @@
             }
             if (rem.goal && typeof rem.goal.saved === 'number') data.goal = Object.assign({}, data.goal, rem.goal);
             if (typeof rem.mathDone === 'number' && rem.mathDone > data.mathDone) data.mathDone = rem.mathDone;
+            if (Array.isArray(rem.englishKnown) && rem.englishKnown.length) {
+              data.englishKnown = Array.from(new Set([...(data.englishKnown || []), ...rem.englishKnown]));
+            }
+            if (Array.isArray(rem.englishLessonsDone)) {
+              data.englishLessonsDone = Array.from(new Set([...(data.englishLessonsDone || []), ...rem.englishLessonsDone]));
+            }
+            if (Array.isArray(rem.upcomingExams)) {
+              data.upcomingExams = rem.upcomingExams;
+            }
             data.updatedAt = Math.max(data.updatedAt || 0, remTs);
             try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) {}
             renderAll();
@@ -784,7 +828,7 @@
 
     async function preCacheAllOffline() {
       if (!('caches' in window)) { cachePct = 100; renderInstallBanner(); return; }
-      const urls = ['./', './index.html', './manifest.json', './mylife_logo_3.svg', './nav_logo_aitu.png', './app-icon.png', './apple-touch-icon.png', './gta6_bg.mp4', './gta6_focus.mp3'];
+      const urls = ['./', './index.html', './english_relitalk_data.js', './manifest.json', './mylife_logo_3.svg', './nav_logo_aitu.png', './app-icon.png', './apple-touch-icon.png', './gta6_bg.mp4', './gta6_focus.mp3'];
       let ok = 0;
       try {
         const cache = await caches.open(CACHE_VER);
@@ -898,7 +942,7 @@
           <div style="font-size:0.72rem;color:var(--muted);font-weight:700;">Всего: ${data.mathDone.toLocaleString('ru-RU')} / ${data.mathTotal.toLocaleString('ru-RU')} (${mathPct.toFixed(1)}%)</div>
         </div>
 
-        <!-- Главные учебные входы: InfoLoiga + AITU AET -->
+        <!-- Главные учебные входы: InfoLoiga + AITU AET + English ReLiTalk -->
         <div class="kpi-grid">
           <div class="kpi" onclick="App.openInfologia()">
             <div class="kpi-l">🎓 INFOLOIGA</div>
@@ -911,6 +955,27 @@
             <div class="kpi-s">Модули • Калькулятор →</div>
           </div>
         </div>
+        ${(() => {
+          const R = window.EnglishRelitalkData;
+          const totalW = R && Array.isArray(R.VOCAB_BANK) ? R.VOCAB_BANK.length : 337;
+          const knownW = Array.isArray(data.englishKnown) ? data.englishKnown.length : 0;
+          const upEx = getUpcomingExamsList();
+          const near = upEx[0] || null;
+          return `
+            <div class="kpi-grid">
+              <div class="kpi" onclick="App.go('english')">
+                <div class="kpi-l">🇬🇧 ENGLISH • RELITALK</div>
+                <div class="kpi-v" style="color:#fb7185;">${knownW}/${totalW}</div>
+                <div class="kpi-s">Флешкарты • Квиз • 23 книги →</div>
+              </div>
+              <div class="kpi" onclick="App.go('english'); App.setEnTab('path');">
+                <div class="kpi-l">${near ? `${near.icon || '⏳'} БЛИЖАЙШИЙ` : '⏳ ЭКЗАМЕНЫ'}</div>
+                <div class="kpi-v" style="color:#a78bfa;font-size:1.05rem;">${near ? esc(formatExamLeftShort(near.startMs - Date.now())) : `${entDays} дн.`}</div>
+                <div class="kpi-s">${near ? esc(near.shortLabel || near.title) : 'ҰБТ / AET / IELTS →'}</div>
+              </div>
+            </div>
+          `;
+        })()}
       `;
       updateClocks();
     }
@@ -990,6 +1055,13 @@
         <div>
           <div class="hub-sec-lbl">🎓 Учёба</div>
           <div class="hub-grid">
+            <button type="button" class="hub-tile" onclick="App.go('english')">
+              <div class="hub-ico" style="background:rgba(225,29,72,0.16);color:#fb7185;">🇬🇧</div>
+              <div class="hub-body">
+                <div class="hub-t">English • ReLiTalk</div>
+                <div class="hub-s">Слов: ${(data.englishKnown || []).length}/${(window.EnglishRelitalkData && window.EnglishRelitalkData.VOCAB_BANK.length) || 337} • 23 книги</div>
+              </div>
+            </button>
             <button type="button" class="hub-tile" onclick="App.go('math')">
               <div class="hub-ico">📘</div>
               <div class="hub-body">
@@ -1649,6 +1721,232 @@
       `;
     }
 
+    /* ==================== 🇬🇧 ENGLISH • RELITALK & EXAM TIMERS ==================== */
+    function formatExamLeftShort(ms) {
+      if (!Number.isFinite(ms) || ms <= 0) return 'Сейчас';
+      const tot = Math.floor(ms / 1000);
+      const d = Math.floor(tot / 86400), h = Math.floor((tot % 86400) / 3600), m = Math.floor((tot % 3600) / 60);
+      if (d > 0) return `${d} дн. ${pad2(h)} ч`;
+      if (h > 0) return `${h} ч ${pad2(m)} м`;
+      return `${Math.max(1, m)} мин`;
+    }
+
+    function getUpcomingExamsList() {
+      const now = Date.now();
+      const fromSync = Array.isArray(data.upcomingExams) ? data.upcomingExams.filter((x) => x && Number(x.startMs) > now) : [];
+      if (fromSync.length) return fromSync.sort((a, b) => Number(a.startMs) - Number(b.startMs));
+      // Fallback: check calendar events tagged as exams
+      const fromCal = (data.events || [])
+        .filter((e) => e && (e.examSyncKey || e.category === 'ent' || e.category === 'ielts' || e.category === 'exam'))
+        .map((e) => {
+          const dStr = e.startDate || e.date || '';
+          const tStr = e.startTime || '09:00';
+          const dt = new Date(`${dStr}T${tStr}:00`);
+          return { id: e.id, title: e.title, shortLabel: e.title, icon: e.icon || '🎯', startMs: dt.getTime(), startDate: dStr, startTime: tStr };
+        })
+        .filter((x) => Number.isFinite(x.startMs) && x.startMs > now)
+        .sort((a, b) => a.startMs - b.startMs);
+      return fromCal;
+    }
+
+    function getEnVocabFiltered() {
+      const R = window.EnglishRelitalkData;
+      const all = (R && Array.isArray(R.VOCAB_BANK)) ? R.VOCAB_BANK : [];
+      if (enTopic === 'all') return all;
+      return all.filter((w) => w.topic === enTopic);
+    }
+
+    function enSpeakWord(text) {
+      if (!text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text));
+        u.lang = 'en-GB';
+        u.rate = 0.94;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const v = voices.find((x) => /^en-GB/i.test(x.lang)) || voices.find((x) => /^en/i.test(x.lang));
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function buildEnQuiz() {
+      const R = window.EnglishRelitalkData;
+      const all = (R && Array.isArray(R.VOCAB_BANK)) ? R.VOCAB_BANK : [];
+      if (all.length < 4) { enQuiz = { items: [], idx: 0, score: 0, picked: null, done: false }; return; }
+      const knownSet = new Set(data.englishKnown || []);
+      const pool = all.filter((w) => !knownSet.has(w.id));
+      const src = pool.length >= 10 ? pool : all;
+      const shuffled = [...src].sort(() => Math.random() - 0.5).slice(0, 10);
+      const items = shuffled.map((w) => {
+        const distractors = all.filter((x) => x.id !== w.id).sort(() => Math.random() - 0.5).slice(0, 3).map((x) => x.ru);
+        const opts = [w.ru, ...distractors].sort(() => Math.random() - 0.5);
+        return { id: w.id, word: w.word, level: w.level, correct: w.ru, opts };
+      });
+      enQuiz = { items, idx: 0, score: 0, picked: null, done: false };
+    }
+
+    function renderEnglishPage() {
+      const el = document.getElementById('p_english');
+      if (!el) return;
+      const R = window.EnglishRelitalkData;
+      if (!R) {
+        el.innerHTML = `<div class="card">${backHeader('🇬🇧 English • ReLiTalk', '')}<p style="font-size:0.82rem;color:var(--muted);margin-top:10px;">Обнови кэш приложения в Настройках, чтобы загрузить базу ReLiTalk.</p></div>`;
+        return;
+      }
+      const allWords = R.VOCAB_BANK || [];
+      const knownSet = new Set(data.englishKnown || []);
+      const knownCnt = allWords.filter((w) => knownSet.has(w.id)).length;
+      const knownPct = allWords.length ? Math.round((knownCnt / allWords.length) * 100) : 0;
+
+      let bodyHtml = '';
+      if (enSubTab === 'cards') {
+        const list = getEnVocabFiltered();
+        const unlearned = list.filter((w) => !knownSet.has(w.id));
+        const activeList = unlearned.length ? unlearned : list;
+        if (enCardIdx >= activeList.length) enCardIdx = 0;
+        const cur = activeList[enCardIdx];
+        const isKnown = cur && knownSet.has(cur.id);
+        bodyHtml = `
+          <div class="en-m-chips">
+            ${(R.VOCAB_CATEGORIES || []).map((c) => `
+              <button type="button" class="en-m-chip ${enTopic === c.id ? 'active' : ''}" onclick="App.setEnTopic('${esc(c.id)}')">${esc(c.icon)} ${esc(c.label)}</button>
+            `).join('')}
+          </div>
+          ${cur ? `
+            <div class="en-m-flashcard ${enCardFlipped ? 'flipped' : ''}" onclick="App.enFlipCard()">
+              <span class="kicker" style="background:rgba(255,255,255,0.1);border-color:var(--border);color:var(--muted);">${esc(cur.level || 'A2')} • ${enCardIdx + 1}/${activeList.length}${isKnown ? ' • ✓ Знаю' : ''}</span>
+              <div class="en-m-word">${esc(cur.word)}</div>
+              <button type="button" class="btn" style="padding:6px 12px;" onclick="event.stopPropagation(); App.enSpeak('${esc(cur.word).replace(/'/g, "\\'")}')">🔊 Произнести</button>
+              ${enCardFlipped ? `
+                <div class="en-m-ru">${esc(cur.ru)}</div>
+                ${cur.example ? `<div class="en-m-ex">«${esc(cur.example)}»</div>` : ''}
+              ` : `<div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">Нажми на карточку, чтобы увидеть перевод</div>`}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn" style="padding:12px;" onclick="App.enGradeCard(false)">↻ Повторить</button>
+              <button type="button" class="btn emerald" style="padding:12px;" onclick="App.enGradeCard(true)">✓ Знаю</button>
+            </div>
+          ` : `<div style="text-align:center;color:var(--muted);padding:16px 0;">Нет слов в этой категории</div>`}
+        `;
+      } else if (enSubTab === 'quiz') {
+        if (!enQuiz.items.length) buildEnQuiz();
+        if (enQuiz.done) {
+          bodyHtml = `
+            <div style="text-align:center;padding:18px 8px;">
+              <div style="font-size:2.2rem;">🎉</div>
+              <div style="font-size:1.35rem;font-weight:900;margin-top:6px;">Результат: ${enQuiz.score} / ${enQuiz.items.length}</div>
+              <div style="font-size:0.8rem;color:var(--muted);margin:6px 0 14px;">Верные слова автоматически добавлены в «Знаю ✓»</div>
+              <button type="button" class="btn primary" style="width:100%;padding:12px;" onclick="App.enRestartQuiz()">🔄 Новые 10 слов</button>
+            </div>
+          `;
+        } else {
+          const q = enQuiz.items[enQuiz.idx];
+          bodyHtml = `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:var(--muted);font-weight:800;">
+              <span>Вопрос ${enQuiz.idx + 1} из ${enQuiz.items.length}</span>
+              <span>Счёт: ${enQuiz.score}</span>
+            </div>
+            <div style="padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);text-align:center;margin:4px 0;">
+              <div style="font-size:1.3rem;font-weight:900;">${esc(q.word)}</div>
+              <button type="button" class="btn" style="padding:5px 10px;margin-top:8px;" onclick="App.enSpeak('${esc(q.word).replace(/'/g, "\\'")}')">🔊 Озвучить</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${q.opts.map((o, oi) => {
+                let cls = 'en-m-opt';
+                if (enQuiz.picked !== null) {
+                  if (o === q.correct) cls += ' ok';
+                  else if (enQuiz.picked === oi) cls += ' bad';
+                }
+                return `<button type="button" class="${cls}" onclick="App.enPickQuiz(${oi})">${esc(o)}</button>`;
+              }).join('')}
+            </div>
+            ${enQuiz.picked !== null ? `<button type="button" class="btn primary" style="width:100%;padding:11px;margin-top:4px;" onclick="App.enNextQuiz()">${enQuiz.idx + 1 >= enQuiz.items.length ? 'Показать результат →' : 'Дальше →'}</button>` : ''}
+          `;
+        }
+      } else if (enSubTab === 'books') {
+        const levels = [
+          { id: 'all', lbl: 'Все (23)' },
+          { id: 'dual', lbl: 'Двойной' },
+          { id: 'A1', lbl: 'A1' },
+          { id: 'A2', lbl: 'A2' },
+          { id: 'B1', lbl: 'B1' },
+          { id: 'B2-C1', lbl: 'B2–C1' }
+        ];
+        const books = (R.BOOKS || []).filter((b) => enBookLvl === 'all' || b.level === enBookLvl);
+        bodyHtml = `
+          <div class="en-m-chips">
+            ${levels.map((l) => `<button type="button" class="en-m-chip ${enBookLvl === l.id ? 'active' : ''}" onclick="App.setEnBookLvl('${l.id}')">${l.lbl}</button>`).join('')}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${books.map((b) => `
+              <div class="en-m-book">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.84rem;font-weight:800;color:var(--ink);">${esc(b.title)}</div>
+                  <div style="font-size:0.71rem;color:var(--muted);margin-top:2px;">${esc(b.author || '')} • <b>${esc(b.levelLabel || b.level)}</b></div>
+                </div>
+                <button type="button" class="btn primary" style="padding:6px 10px;flex-shrink:0;" onclick="window.open('${esc(b.url)}','_blank','noopener,noreferrer')">PDF ↗</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        // Path (Young Champions) + Upcoming Exams (ҰБТ / AET / IELTS)
+        const lvls = R.COURSE_LEVELS || [];
+        let totalL = 0, baseDone = 0;
+        lvls.forEach((lv) => { totalL += (lv.lessons || []).length; baseDone += (lv.defaultDoneCount || 0); });
+        const syncedDone = Array.isArray(data.englishLessonsDone) ? data.englishLessonsDone.length : 0;
+        const doneL = Math.max(baseDone, syncedDone);
+        const lPct = totalL ? Math.min(100, Math.round((doneL / totalL) * 100)) : 24;
+        const upExams = getUpcomingExamsList();
+        const entDays = Math.max(0, Math.ceil((new Date(2028, 4, 16, 9, 0, 0).getTime() - Date.now()) / 86400000));
+        bodyHtml = `
+          <div style="padding:12px 13px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:900;">
+              <span>🚀 Young Champions (ReLiTalk)</span>
+              <span style="color:#fb7185;">${doneL} / ${totalL} (${lPct}%)</span>
+            </div>
+            <div class="now-bar"><div class="now-fill" style="width:${lPct}%;background:linear-gradient(90deg,#e11d48,#f97316);"></div></div>
+            <div style="font-size:0.74rem;color:var(--muted);">Текущий этап: <b>Level 2 • Урок 7</b></div>
+            <button type="button" class="btn" style="width:100%;margin-top:9px;" onclick="window.open('${esc(R.RELITALK_URLS.cabinet)}','_blank','noopener,noreferrer')">Открыть кабинет ReLiTalk ↗</button>
+          </div>
+
+          <div style="font-size:0.76rem;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-top:4px;">⏳ Ближайшие экзамены</div>
+          ${upExams.length ? upExams.map((ex) => `
+            <div class="en-m-exam-card">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:0.86rem;font-weight:800;">${esc(ex.icon || '🎯')} ${esc(ex.title)}</div>
+                <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">📅 ${esc(ex.startDate)} • ⏰ ${esc(ex.startTime)}</div>
+              </div>
+              <span style="font-size:0.8rem;font-weight:900;color:var(--accent);flex-shrink:0;">${esc(formatExamLeftShort(ex.startMs - Date.now()))}</span>
+            </div>
+          `).join('') : `
+            <div class="en-m-exam-card">
+              <div>
+                <div style="font-size:0.86rem;font-weight:800;">🎯 ҰБТ 2028</div>
+                <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">Поданные заявления с ПК появятся здесь после Sync</div>
+              </div>
+              <span style="font-size:0.82rem;font-weight:900;color:var(--accent);">${entDays} дн.</span>
+            </div>
+          `}
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          ${backHeader('🇬🇧 English • ReLiTalk', `<span style="font-size:0.75rem;font-weight:900;color:#fb7185;">${knownCnt}/${allWords.length} (${knownPct}%)</span>`)}
+          <div class="now-bar" style="margin:0;"><div class="now-fill" style="width:${Math.max(3, knownPct)}%;background:linear-gradient(90deg,#e11d48,#fb7185);"></div></div>
+          <div class="ptabs" style="margin:0;">
+            <button type="button" class="ptab ${enSubTab === 'cards' ? 'active' : ''}" onclick="App.setEnTab('cards')">🃏 Карточки</button>
+            <button type="button" class="ptab ${enSubTab === 'quiz' ? 'active' : ''}" onclick="App.setEnTab('quiz')">⚡ Квиз</button>
+            <button type="button" class="ptab ${enSubTab === 'books' ? 'active' : ''}" onclick="App.setEnTab('books')">📚 Книги</button>
+            <button type="button" class="ptab ${enSubTab === 'path' ? 'active' : ''}" onclick="App.setEnTab('path')">⏳ Экзамены</button>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
     function renderAll() {
       applyVisualPrefs();
       document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
@@ -1663,6 +1961,7 @@
       if (tab === 'focus') renderFocus();
       if (tab === 'infologia') renderInfologia();
       if (tab === 'aet') renderAet();
+      if (tab === 'english') renderEnglishPage();
       if (tab === 'apps') renderApps();
       if (tab === 'math') renderMathPage();
       if (tab === 'remote') renderRemotePage();
@@ -1757,6 +2056,54 @@
       toggleAetDone: (k) => toggleAetDone(k),
       setAetTab: (t) => { aetSubTab = t; renderAet(); },
       setAetCalc: (k, v) => { data.aetCalc[k] = v; save(false); renderAet(); },
+      setEnTab: (t) => { enSubTab = t; if (t === 'quiz' && !enQuiz.items.length) buildEnQuiz(); renderEnglishPage(); },
+      setEnTopic: (tp) => { enTopic = tp || 'all'; enCardIdx = 0; enCardFlipped = false; renderEnglishPage(); },
+      enFlipCard: () => { enCardFlipped = !enCardFlipped; haptic(8); renderEnglishPage(); },
+      enSpeak: (w) => { enSpeakWord(w); },
+      enGradeCard: (known) => {
+        const list = getEnVocabFiltered();
+        const knownSet = new Set(data.englishKnown || []);
+        const unlearned = list.filter((w) => !knownSet.has(w.id));
+        const activeList = unlearned.length ? unlearned : list;
+        const cur = activeList[enCardIdx];
+        if (cur) {
+          if (known) {
+            knownSet.add(cur.id);
+            data.englishKnown = Array.from(knownSet);
+            haptic(14);
+            save(true);
+            showToast(`✓ «${cur.word}» отмечено!`);
+          } else {
+            enCardIdx = (enCardIdx + 1) % Math.max(1, activeList.length);
+            haptic(8);
+          }
+        }
+        enCardFlipped = false;
+        renderEnglishPage();
+      },
+      enPickQuiz: (oi) => {
+        if (enQuiz.picked !== null || enQuiz.done) return;
+        enQuiz.picked = oi;
+        const q = enQuiz.items[enQuiz.idx];
+        if (q && q.opts[oi] === q.correct) {
+          enQuiz.score++;
+          const knownSet = new Set(data.englishKnown || []);
+          knownSet.add(q.id);
+          data.englishKnown = Array.from(knownSet);
+          haptic(14);
+          save(true);
+        } else {
+          haptic(24);
+        }
+        renderEnglishPage();
+      },
+      enNextQuiz: () => {
+        if (enQuiz.idx + 1 >= enQuiz.items.length) enQuiz.done = true;
+        else { enQuiz.idx++; enQuiz.picked = null; }
+        renderEnglishPage();
+      },
+      enRestartQuiz: () => { buildEnQuiz(); renderEnglishPage(); },
+      setEnBookLvl: (lvl) => { enBookLvl = lvl || 'all'; renderEnglishPage(); },
       sendPcCmd: async (cmd, arg) => {
         if (!navigator.onLine) { setRemoteStatus('Нет сети'); return; }
         const id = 'cmd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
